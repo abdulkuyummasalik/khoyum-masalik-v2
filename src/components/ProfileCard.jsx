@@ -524,7 +524,8 @@ const ProfileCardComponent = ({
                  className="w-full absolute left-1/2 bottom-0 backface-hidden will-change-transform transition-transform duration-[120ms] ease-out object-cover"
                  src={avatarUrl}
                  alt={`${name || "User"} avatar`}
-                 loading="lazy"
+                 loading="eager"
+                 fetchPriority="high"
                  style={{
                    height: "100%", // Cover full height
                    width: "100%",
