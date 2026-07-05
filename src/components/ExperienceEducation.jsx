@@ -15,8 +15,7 @@ const TimelineItem = ({ item, index }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className={`relative flex items-center justify-between md:justify-normal w-full mb-12 md:mb-24 ${isEven ? 'md:flex-row-reverse' : ''
-        }`}
+      className={`relative flex items-center justify-between md:justify-normal w-full mb-12 md:mb-24 ${isEven ? 'md:flex-row-reverse' : ''}`}
     >
       {/* Content Block */}
       <div className="w-full md:w-5/12 pl-12 md:pl-0 md:px-8">
@@ -90,7 +89,16 @@ const ExperienceEducation = () => {
       try {
         const querySnapshot = await getDocs(collection(db, "experience"));
         const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        data.reverse();
+        
+        // Urutkan berdasarkan orderId jika ada (dari proses seed)
+        // Jika tidak ada, gunakan waktu pembuatan (createdAt) atau biarkan default
+        data.sort((a, b) => {
+          if (a.orderId !== undefined && b.orderId !== undefined) {
+            return a.orderId - b.orderId;
+          }
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
         setTimelineData(data);
       } catch (error) {
         console.error("Error fetching experiences:", error);

@@ -90,7 +90,7 @@ export default function ExperienceAdmin() {
         await updateDoc(doc(db, "experience", editingId), payload);
         toast.success("Data berhasil diperbarui");
       } else {
-        await addDoc(collection(db, "experience"), payload);
+        await addDoc(collection(db, "experience"), { ...payload, createdAt: Date.now() });
         toast.success("Data berhasil ditambahkan");
       }
       fetchExperiences();
@@ -127,13 +127,15 @@ export default function ExperienceAdmin() {
           try {
             for (const t of staticTimeline) {
               await addDoc(collection(db, "experience"), {
+                orderId: t.id,
                 type: t.type,
                 role: t.role,
                 company: t.company,
                 period: t.period,
                 description: t.description,
                 skills: t.skills,
-                link: t.link
+                link: t.link,
+                createdAt: Date.now()
               });
             }
             toast.success("Data berhasil di-seed!");

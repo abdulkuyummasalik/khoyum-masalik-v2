@@ -13,6 +13,7 @@ import {
   CTA,
   Contact,
   Blog,
+  Certificates,
 } from "./sections";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -40,6 +41,7 @@ const TestimonialsAdmin = lazy(() => import("./pages/admin/TestimonialsAdmin"));
 const AboutAdmin = lazy(() => import("./pages/admin/AboutAdmin"));
 const SkillsAdmin = lazy(() => import("./pages/admin/SkillsAdmin"));
 const ExperienceAdmin = lazy(() => import("./pages/admin/ExperienceAdmin"));
+const CertificatesAdmin = lazy(() => import("./pages/admin/CertificatesAdmin"));
 const SettingsAdmin = lazy(() => import("./pages/admin/SettingsAdmin"));
 
 const ScrollToTop = () => {
@@ -54,6 +56,10 @@ const ScrollToTop = () => {
 
 const Home = () => {
   const location = useLocation();
+  const { visibility } = useSettings();
+  
+  // Helper to check visibility (default true if not set)
+  const isVisible = (key) => visibility === null || visibility[key] !== false;
 
   useEffect(() => {
     const target = location.state && location.state.scrollTo;
@@ -71,18 +77,19 @@ const Home = () => {
     <main className="relative z-10">
       <Navbar />
       <Seo pageKey="home" />
-      <Hero />
-      <About />
-      <Skills />
-      <Services />
-      <Projects />
-      <ExperienceEducation />
-      <Gallery />
-      <Resume />
-      <Testimonials />
-      <Blog />
-      <Contact />
-      <CTA />
+      {isVisible("hero") && <Hero />}
+      {isVisible("about") && <About />}
+      {isVisible("skills") && <Skills />}
+      {isVisible("services") && <Services />}
+      {isVisible("projects") && <Projects />}
+      {isVisible("experience") && <ExperienceEducation />}
+      {isVisible("certificates") && <Certificates />}
+      {isVisible("gallery") && <Gallery />}
+      {isVisible("resume") && <Resume />}
+      {isVisible("testimonials") && <Testimonials />}
+      {isVisible("blog") && <Blog />}
+      {isVisible("contact") && <Contact />}
+      {isVisible("cta") && <CTA />}
       <Footer />
     </main>
   );
@@ -92,7 +99,8 @@ const AppContent = () => {
   const location = useLocation();
   const [isInitial, setIsInitial] = useState(true);
   const prevPathRef = useRef(location.pathname);
-  const { loading: dataLoading } = useSettings();
+  const { loading: dataLoading, visibility } = useSettings();
+  const isVisible = (key) => visibility === null || visibility[key] !== false;
 
   useEffect(() => {
     // Apabila path berubah dari nilai awal, matikan mode 'initial'
@@ -137,60 +145,74 @@ const AppContent = () => {
       <Suspense fallback={<PageLoader variant="route" isLoading={true} />}>
         <Routes>
           <Route path="/" element={<Home />} />
-        <Route
-          path="/projects"
-          element={
-            <>
-              <Seo pageKey="projects" />
-              <ProjectsPage />
-            </>
-          }
-        />
-        <Route
-          path="/projects/:slug"
-          element={
-            <>
-              <Seo pageKey="projects" />
-              <ProjectDetailPage />
-            </>
-          }
-        />
-        <Route
-          path="/gallery"
-          element={
-            <>
-              <Seo pageKey="gallery" />
-              <GalleryPage />
-            </>
-          }
-        />
-        <Route
-          path="/gallery/:slug"
-          element={
-            <>
-              <Seo pageKey="gallery" />
-              <GalleryDetailPage />
-            </>
-          }
-        />
-        <Route
-          path="/blog"
-          element={
-            <>
-              <Seo pageKey="blog" />
-              <BlogPage />
-            </>
-          }
-        />
-        <Route
-          path="/blog/:slug"
-          element={
-            <>
-              <Seo pageKey="blog" />
-              <BlogDetailPage />
-            </>
-          }
-        />
+        {isVisible("page_projects") && (
+          <>
+            <Route
+              path="/projects"
+              element={
+                <>
+                  <Seo pageKey="projects" />
+                  <ProjectsPage />
+                </>
+              }
+            />
+            <Route
+              path="/projects/:slug"
+              element={
+                <>
+                  <Seo pageKey="projects" />
+                  <ProjectDetailPage />
+                </>
+              }
+            />
+          </>
+        )}
+        
+        {isVisible("page_gallery") && (
+          <>
+            <Route
+              path="/gallery"
+              element={
+                <>
+                  <Seo pageKey="gallery" />
+                  <GalleryPage />
+                </>
+              }
+            />
+            <Route
+              path="/gallery/:slug"
+              element={
+                <>
+                  <Seo pageKey="gallery" />
+                  <GalleryDetailPage />
+                </>
+              }
+            />
+          </>
+        )}
+        
+        {isVisible("page_blog") && (
+          <>
+            <Route
+              path="/blog"
+              element={
+                <>
+                  <Seo pageKey="blog" />
+                  <BlogPage />
+                </>
+              }
+            />
+            <Route
+              path="/blog/:slug"
+              element={
+                <>
+                  <Seo pageKey="blog" />
+                  <BlogDetailPage />
+                </>
+              }
+            />
+          </>
+        )}
         <Route path="/login" element={<Login />} />
         <Route
           path="/admin"
@@ -209,6 +231,7 @@ const AppContent = () => {
           <Route path="about" element={<AboutAdmin />} />
           <Route path="skills" element={<SkillsAdmin />} />
           <Route path="experience" element={<ExperienceAdmin />} />
+          <Route path="certificates" element={<CertificatesAdmin />} />
           <Route path="settings" element={<SettingsAdmin />} />
         </Route>
       </Routes>

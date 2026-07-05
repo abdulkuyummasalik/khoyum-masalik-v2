@@ -32,17 +32,26 @@ export default function SettingsAdmin() {
     resume: { googleDriveId: "" }
   });
 
+  // Visibility State
+  const [visibility, setVisibility] = useState({
+    hero: true, about: true, skills: true, services: true, projects: true,
+    experience: true, certificates: true, gallery: true, resume: true,
+    testimonials: true, blog: true, contact: true, cta: true,
+    page_projects: true, page_gallery: true, page_blog: true
+  });
+
   useEffect(() => {
     fetchSettings();
   }, []);
 
   const fetchSettings = async () => {
     try {
-      const [navSnap, footerSnap, seoSnap, landingSnap] = await Promise.all([
+      const [navSnap, footerSnap, seoSnap, landingSnap, visibilitySnap] = await Promise.all([
         getDoc(doc(db, "settings", "nav")),
         getDoc(doc(db, "settings", "footer")),
         getDoc(doc(db, "settings", "seo")),
-        getDoc(doc(db, "settings", "landing"))
+        getDoc(doc(db, "settings", "landing")),
+        getDoc(doc(db, "settings", "visibility"))
       ]);
 
       if (navSnap.exists()) setNavItems(navSnap.data().items || []);
@@ -60,6 +69,9 @@ export default function SettingsAdmin() {
       }
       if (landingSnap.exists()) {
         setLanding(landingSnap.data());
+      }
+      if (visibilitySnap.exists()) {
+        setVisibility(visibilitySnap.data());
       }
     } catch (error) {
       toast.error("Gagal mengambil pengaturan: " + error.message);
@@ -96,6 +108,13 @@ export default function SettingsAdmin() {
     } catch (e) { toast.error("Error: " + e.message); }
   };
 
+  const handleSaveVisibility = async () => {
+    try {
+      await setDoc(doc(db, "settings", "visibility"), visibility);
+      toast.success("Pengaturan Tampilan berhasil disimpan!");
+    } catch (e) { toast.error("Error: " + e.message); }
+  };
+
   const handleSeed = () => {
     toast('Konfirmasi Seed', {
       description: 'Ini akan menimpa tab yang aktif dengan data default statis.',
@@ -125,6 +144,15 @@ export default function SettingsAdmin() {
               };
               await setDoc(doc(db, "settings", "landing"), seedLanding);
               setLanding(seedLanding);
+            } else if (activeTab === "visibility") {
+              const seedVisibility = {
+                hero: true, about: true, skills: true, services: true, projects: true,
+                experience: true, certificates: true, gallery: true, resume: true,
+                testimonials: true, blog: true, contact: true, cta: true,
+                page_projects: true, page_gallery: true, page_blog: true
+              };
+              await setDoc(doc(db, "settings", "visibility"), seedVisibility);
+              setVisibility(seedVisibility);
             }
             toast.success(`Data ${activeTab.toUpperCase()} berhasil di-seed!`);
           } catch (error) {
@@ -174,6 +202,7 @@ export default function SettingsAdmin() {
                 if (activeTab === "footer") handleSaveFooter();
                 if (activeTab === "seo") handleSaveSeo();
                 if (activeTab === "landing") handleSaveLanding();
+                if (activeTab === "visibility") handleSaveVisibility();
               }}
               className="flex items-center justify-center gap-2 bg-purple-500/80 text-white px-6 py-2 rounded-xl font-semibold hover:bg-purple-400 transition-colors"
             >
@@ -188,6 +217,7 @@ export default function SettingsAdmin() {
         <button onClick={() => setActiveTab("footer")} className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeTab === 'footer' ? 'bg-purple-500/20 text-purple-400' : 'text-foreground/60 hover:bg-foreground/5'}`}>Footer</button>
         <button onClick={() => setActiveTab("seo")} className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeTab === 'seo' ? 'bg-purple-500/20 text-purple-400' : 'text-foreground/60 hover:bg-foreground/5'}`}>SEO & Meta</button>
         <button onClick={() => setActiveTab("landing")} className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeTab === 'landing' ? 'bg-purple-500/20 text-purple-400' : 'text-foreground/60 hover:bg-foreground/5'}`}>Landing & Kontak</button>
+        <button onClick={() => setActiveTab("visibility")} className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${activeTab === 'visibility' ? 'bg-purple-500/20 text-purple-400' : 'text-foreground/60 hover:bg-foreground/5'}`}>Tampilan</button>
       </div>
 
       <div className="bg-foreground/[0.02] border border-foreground/10 p-4 sm:p-6 rounded-2xl">
@@ -285,6 +315,53 @@ export default function SettingsAdmin() {
                 }}
                 className="w-full bg-background border border-foreground/10 p-3 rounded-xl text-xs font-mono"
               />
+            </div>
+          </div>
+        )}
+
+        {activeTab === "visibility" && (
+          <div className="space-y-6">
+            <div className="bg-sky-500/10 border border-sky-500/20 p-4 rounded-xl mb-4">
+              <h3 className="font-semibold text-sky-400 mb-1">Pengaturan Tampilan (Visibilitas)</h3>
+              <p className="text-xs text-foreground/70">Nyalakan atau matikan bagian yang ingin ditampilkan ke publik. Halaman spesifik dan Section Beranda diatur secara terpisah.</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-4">
+                <h4 className="font-medium text-sm border-b border-foreground/10 pb-2">Bagian Beranda (Home Sections)</h4>
+                {["about", "skills", "services", "projects", "experience", "certificates", "gallery", "resume", "testimonials", "blog", "contact", "cta"].map((key) => (
+                  <div key={key} className="flex items-center justify-between p-3 bg-foreground/5 rounded-xl border border-foreground/5">
+                    <span className="text-sm font-medium capitalize">{key === 'cta' ? 'Call to Action' : key === 'experience' ? 'Pengalaman' : key === 'skills' ? 'Keahlian' : key === 'services' ? 'Layanan' : key === 'projects' ? 'Proyek' : key === 'certificates' ? 'Sertifikat' : key === 'gallery' ? 'Galeri' : key === 'testimonials' ? 'Testimoni' : key === 'about' ? 'Tentang' : key === 'contact' ? 'Kontak' : key}</span>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        className="sr-only peer" 
+                        checked={visibility[key] ?? true}
+                        onChange={(e) => setVisibility({...visibility, [key]: e.target.checked})}
+                      />
+                      <div className="w-9 h-5 bg-foreground/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-500"></div>
+                    </label>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-4">
+                <h4 className="font-medium text-sm border-b border-foreground/10 pb-2">Halaman Khusus (Dedicated Pages)</h4>
+                {["page_projects", "page_gallery", "page_blog"].map((key) => (
+                  <div key={key} className="flex items-center justify-between p-3 bg-foreground/5 rounded-xl border border-foreground/5">
+                    <span className="text-sm font-medium capitalize">Halaman {key.replace('page_', '')}</span>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        className="sr-only peer" 
+                        checked={visibility[key] ?? true}
+                        onChange={(e) => setVisibility({...visibility, [key]: e.target.checked})}
+                      />
+                      <div className="w-9 h-5 bg-foreground/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-500"></div>
+                    </label>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}

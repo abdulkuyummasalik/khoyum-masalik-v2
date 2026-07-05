@@ -2,7 +2,7 @@ import { Link, useLocation, Outlet, useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { toast } from "sonner";
-import { Folder, Image as ImageIcon, Box, LogOut, Menu, X, FileText, MessageSquare, User, Code2, GraduationCap, Settings, Home } from "lucide-react";
+import { Folder, Image as ImageIcon, Box, LogOut, Menu, X, FileText, MessageSquare, User, Code2, GraduationCap, Settings, Home, Award } from "lucide-react";
 import { useState } from "react";
 
 export default function AdminLayout() {
@@ -31,6 +31,7 @@ export default function AdminLayout() {
     { label: "Tentang", icon: User, path: "/admin/about" },
     { label: "Keahlian", icon: Code2, path: "/admin/skills" },
     { label: "Pengalaman", icon: GraduationCap, path: "/admin/experience" },
+    { label: "Sertifikat", icon: Award, path: "/admin/certificates" },
     { label: "Pengaturan", icon: Settings, path: "/admin/settings" },
   ];
 

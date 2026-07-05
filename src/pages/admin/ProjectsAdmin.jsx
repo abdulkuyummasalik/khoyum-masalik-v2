@@ -3,6 +3,7 @@ import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase
 import { db } from "../../lib/firebase";
 import { AdminTable } from "../../components/ui/AdminTable";
 import { AdminModal } from "../../components/ui/AdminModal";
+import ImageUpload from "../../components/ui/ImageUpload";
 import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
@@ -140,12 +141,18 @@ export default function ProjectsAdmin() {
     });
   };
 
+  const getThumbnailUrl = (url) => {
+    if (!url) return '';
+    if (url.toLowerCase().endsWith('.pdf')) return url.replace(/\.pdf$/i, '.jpg');
+    return url;
+  };
+
   const columns = [
     {
       header: "Gambar",
       cell: (row) => (
-        <div className="w-12 h-12 rounded-lg overflow-hidden border border-foreground/10 bg-foreground/5">
-          {row.image ? <img src={row.image} alt={row.title} className="w-full h-full object-cover" /> : null}
+        <div className="w-12 h-12 rounded-lg overflow-hidden border border-foreground/10 bg-foreground/5 flex-shrink-0">
+          {row.image ? <img src={getThumbnailUrl(row.image)} alt={row.title} className="w-full h-full object-cover" /> : null}
         </div>
       )
     },
@@ -245,8 +252,12 @@ export default function ProjectsAdmin() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs text-foreground/70">URL Gambar</label>
-              <input required type="text" value={formData.image} onChange={e => setFormData({...formData, image: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm" />
+              <label className="text-xs text-foreground/70">Gambar Proyek</label>
+              <ImageUpload 
+                value={formData.image}
+                onChange={(val) => setFormData({...formData, image: val})}
+                moduleName="proyek"
+              />
             </div>
 
             <div className="space-y-1">

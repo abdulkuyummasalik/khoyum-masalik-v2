@@ -12,6 +12,7 @@ export const SettingsProvider = ({ children }) => {
     nav: null,
     footer: null,
     seo: null,
+    visibility: null,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -21,11 +22,12 @@ export const SettingsProvider = ({ children }) => {
     
     const fetchSettings = async () => {
       try {
-        const [landingSnap, navSnap, footerSnap, seoSnap] = await Promise.all([
+        const [landingSnap, navSnap, footerSnap, seoSnap, visibilitySnap] = await Promise.all([
           getDoc(doc(db, "settings", "landing")),
           getDoc(doc(db, "settings", "nav")),
           getDoc(doc(db, "settings", "footer")),
           getDoc(doc(db, "settings", "seo")),
+          getDoc(doc(db, "settings", "visibility")),
         ]);
 
         if (isMounted) {
@@ -34,6 +36,7 @@ export const SettingsProvider = ({ children }) => {
             nav: navSnap.exists() ? navSnap.data() : null,
             footer: footerSnap.exists() ? footerSnap.data() : null,
             seo: seoSnap.exists() ? seoSnap.data() : null,
+            visibility: visibilitySnap.exists() ? visibilitySnap.data() : null,
           });
           setLoading(false);
         }

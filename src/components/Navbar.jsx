@@ -11,8 +11,25 @@ const Navbar = () => {
   const [active, setActive] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { nav } = useSettings();
-  const navItems = nav?.items || [];
+  const { nav, visibility } = useSettings();
+  const rawNavItems = nav?.items || [];
+  
+  // Sembunyikan item navigasi jika section/page-nya dinonaktifkan
+  const navItems = rawNavItems.filter(item => {
+    if (!visibility) return true;
+    if (item.type === "section" && item.target) {
+      const key = item.target; // karena target tidak menggunakan #
+      if (visibility[key] === false) return false;
+    }
+    if (item.type === "page" && item.path) {
+      const key = `page_${item.path.replace("/", "")}`;
+      if (visibility[key] === false) return false;
+    }
+    return true;
+  });
+
+  const isContactVisible = !visibility || visibility.contact !== false;
+  
   const mobileRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -193,38 +210,22 @@ const Navbar = () => {
           <div className="flex items-center gap-2 flex-shrink-0">
 
             {/* Contact */}
-            <ElectricBorder color="#3b82f6" speed={1} chaos={0.1} style={{ borderRadius: 10, display: "inline-block" }}>
-              <a
-                href="/#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleSectionNav(CONTACT_SECTION);
-                }}
-                className="hidden sm:inline-flex items-center px-5 py-2 text-xs font-bold text-foreground tracking-widest uppercase transition-all duration-200"
-                style={{
-                  borderRadius: "10px",
-                  background: "linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%)",
-                  boxShadow:
-                    "0 0 18px rgba(59,130,246,0.35), inset 0 1px 0 rgba(255,255,255,0.15)",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background =
-                    "linear-gradient(135deg, #2563eb 0%, #60a5fa 100%)";
-                  e.currentTarget.style.boxShadow =
-                    "0 0 28px rgba(59,130,246,0.55), inset 0 1px 0 rgba(255,255,255,0.2)";
-                  e.currentTarget.style.transform = "translateY(-1px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background =
-                    "linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%)";
-                  e.currentTarget.style.boxShadow =
-                    "0 0 18px rgba(59,130,246,0.35), inset 0 1px 0 rgba(255,255,255,0.15)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }}
-              >
-                Kontak
-              </a>
-            </ElectricBorder>
+            {isContactVisible && (
+              <ElectricBorder color="#3b82f6" speed={1} chaos={0.1} style={{ borderRadius: 10, display: "inline-block" }}>
+                <a
+                  href="/#contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleSectionNav(CONTACT_SECTION);
+                  }}
+                  className="hidden md:flex relative items-center gap-2 px-5 py-2 font-semibold text-white transition-all duration-300 bg-blue-600/90 hover:bg-blue-500 rounded-lg group"
+                >
+                  <span className="relative text-sm tracking-wide">
+                    Hubungi Saya
+                  </span>
+                </a>
+              </ElectricBorder>
+            )}
 
             {/* Hamburger */}
             <button

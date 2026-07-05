@@ -11,6 +11,7 @@ const CardGlare = ({
   glareSize = 220,
   transitionDuration = 600,
   playOnce = false,
+  onClick,
 }) => {
   const hex = glareColor.replace("#", "");
   let rgba = glareColor;
@@ -70,6 +71,7 @@ const CardGlare = ({
       style={{ ...style }}
       onMouseEnter={animateIn}
       onMouseLeave={animateOut}
+      onClick={onClick}
     >
       {children}
       <div ref={overlayRef} style={overlayStyle} />

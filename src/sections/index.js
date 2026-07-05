@@ -10,3 +10,4 @@ export { default as Testimonials } from "../components/Testimonials";
 export { default as Blog } from "../components/Blog";
 export { default as CTA } from "../components/CTA";
 export { default as Contact } from "../components/Contact";
+export { default as Certificates } from "../components/Certificates";
