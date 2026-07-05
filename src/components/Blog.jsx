@@ -4,12 +4,31 @@ import ElectricBorder from "./ElectricBorder";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 import { Link } from "react-router-dom";
-import { posts } from "../datas/blog";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
 
 const CARD_GAP = 24; // px, matches gap-6
 const AUTO_PLAY_INTERVAL = 3500; // ms
 
 const Blog = () => {
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "blog"));
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setPosts(data);
+      } catch (error) {
+        console.error("Error fetching blogs", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPosts();
+  }, []);
+
   const filtered = posts;
 
   const trackRef = useRef(null);
@@ -135,10 +154,18 @@ const Blog = () => {
             }}
           />
 
-          {/* Scrollable Track */}
-          <div
-            ref={trackRef}
-            onScroll={handleScroll}
+          {loading ? (
+            <div className="w-full py-20 flex justify-center relative z-10">
+               <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="w-full py-20 flex justify-center text-foreground/50 relative z-10">Belum ada blog.</div>
+          ) : (
+            <>
+              {/* Scrollable Track */}
+              <div
+                ref={trackRef}
+                onScroll={handleScroll}
             className="snap-x snap-mandatory overflow-x-auto pb-4 scrollbar-none"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
@@ -236,8 +263,10 @@ const Blog = () => {
                 Lihat semua tulisan
                 <ArrowRight className="w-4 h-4" />
               </Link>
-            </ElectricBorder>
-          </div>
+              </ElectricBorder>
+            </div>
+          </>
+          )}
         </div>
       </div>
     </section>

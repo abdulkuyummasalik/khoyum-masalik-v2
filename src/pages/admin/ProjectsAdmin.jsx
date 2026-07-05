@@ -1,0 +1,298 @@
+import { useState, useEffect } from "react";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+import { AdminTable } from "../../components/ui/AdminTable";
+import { AdminModal } from "../../components/ui/AdminModal";
+import ElectricBorder from "../../components/ElectricBorder";
+import { toast } from "sonner";
+import { Plus } from "lucide-react";
+import { featuredProjects } from "../../datas/projects";
+
+export default function ProjectsAdmin() {
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    image: "",
+    tags: "",
+    liveUrl: "",
+    repoUrl: "",
+    category: "",
+    slug: "",
+    overview: "",
+    techDesc: "",
+    roles: ""
+  });
+
+  const fetchProjects = async () => {
+    try {
+      const querySnapshot = await getDocs(collection(db, "projects"));
+      const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setProjects(data);
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal mengambil data proyek");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProjects();
+  }, []);
+
+  const handleOpenModal = (project = null) => {
+    if (project) {
+      setEditingId(project.id);
+      setFormData({
+        ...project,
+        tags: project.tags?.join(", ") || "",
+        roles: project.roles?.join(", ") || "",
+        overview: project.overview || "",
+        techDesc: project.techDesc || ""
+      });
+    } else {
+      setEditingId(null);
+      setFormData({
+        title: "", description: "", image: "", tags: "", liveUrl: "", repoUrl: "", category: "", slug: "", overview: "", techDesc: "", roles: ""
+      });
+    }
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingId(null);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const payload = {
+      ...formData,
+      tags: formData.tags.split(",").map(t => t.trim()).filter(t => t),
+      roles: formData.roles.split(",").map(t => t.trim()).filter(t => t),
+      overview: formData.overview.split("\n\n").map(t => t.trim()).filter(t => t)
+    };
+
+    try {
+      if (editingId) {
+        await updateDoc(doc(db, "projects", editingId), payload);
+        toast.success("Proyek berhasil diperbarui");
+      } else {
+        await addDoc(collection(db, "projects"), payload);
+        toast.success("Proyek berhasil ditambahkan");
+      }
+      fetchProjects();
+      handleCloseModal();
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal menyimpan data");
+    }
+  };
+
+  const handleDelete = (item) => {
+    toast(`Apakah Anda yakin ingin menghapus proyek "${item.title}"?`, {
+      action: {
+        label: 'Hapus',
+        onClick: async () => {
+          try {
+            await deleteDoc(doc(db, "projects", item.id));
+            toast.success("Proyek berhasil dihapus");
+            fetchProjects();
+          } catch (error) {
+            toast.error("Terjadi kesalahan: " + error.message);
+          }
+        }
+      },
+      cancel: {
+        label: 'Batal'
+      }
+    });
+  };
+
+  const handleSeed = () => {
+    toast('Konfirmasi Seed', {
+      description: 'Ini akan memasukkan data default ke database.',
+      action: {
+        label: 'Mulai',
+        onClick: async () => {
+          try {
+            for (const p of featuredProjects) {
+              await addDoc(collection(db, "projects"), {
+                ...p,
+                overview: ["Proyek ini dirancang sebagai studi kasus untuk menampilkan bagaimana sebuah antarmuka modern dapat membantu pengguna berinteraksi dengan data secara nyaman, terstruktur, dan efisien di berbagai ukuran layar.", "Fokus utama berada pada pengalaman pengguna, kecepatan render, serta konsistensi visual antara bagian publik dan dashboard internal."],
+                techDesc: "Setiap teknologi dipilih agar mudah dirawat, mendukung pengembangan jangka panjang, dan nyaman untuk kolaborasi dengan developer lain.",
+                roles: ["Perancangan struktur layout dan komponen UI.", "Implementasi state dan alur interaksi utama.", "Optimasi performa untuk halaman dengan konten dinamis.", "Penyesuaian tampilan responsif di berbagai perangkat."]
+              });
+            }
+            toast.success("Data berhasil di-seed!");
+            fetchProjects();
+          } catch (error) {
+            toast.error("Gagal seed: " + error.message);
+          }
+        }
+      },
+      cancel: { label: 'Batal' }
+    });
+  };
+
+  const columns = [
+    {
+      header: "Gambar",
+      cell: (row) => (
+        <div className="w-12 h-12 rounded-lg overflow-hidden border border-foreground/10 bg-foreground/5">
+          {row.image ? <img src={row.image} alt={row.title} className="w-full h-full object-cover" /> : null}
+        </div>
+      )
+    },
+    {
+      header: "Judul",
+      cell: (row) => <span className="font-medium">{row.title}</span>
+    },
+    {
+      header: "Kategori",
+      cell: (row) => <span className="text-foreground/70">{row.category}</span>
+    },
+    {
+      header: "Tags",
+      cell: (row) => (
+        <div className="flex gap-1 flex-wrap">
+          {row.tags?.map((t, i) => (
+            <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-400/10 text-emerald-400">
+              {t}
+            </span>
+          ))}
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="p-4 sm:p-0">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div>
+          <h2 className="text-xl font-heading font-semibold">Manajemen Proyek</h2>
+          <p className="text-sm text-foreground/60">Kelola semua portofolio proyek Anda</p>
+        </div>
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <button
+            onClick={handleSeed}
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-foreground/5 text-foreground px-4 py-2 rounded-xl font-semibold hover:bg-foreground/10 transition-colors border border-foreground/10"
+          >
+            Seed Data
+          </button>
+          <div className="flex-1 sm:flex-none">
+            <ElectricBorder color="#10b981" speed={1} chaos={0.12} style={{ borderRadius: 12, display: "block" }}>
+              <button
+                onClick={() => handleOpenModal()}
+                className="w-full flex items-center justify-center gap-2 bg-emerald-500/80 text-white px-4 py-2 rounded-xl font-semibold hover:bg-emerald-400 transition-colors"
+              >
+                <Plus className="w-4 h-4" /> Tambah Proyek
+              </button>
+            </ElectricBorder>
+          </div>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="animate-pulse flex space-x-4">
+          <div className="flex-1 space-y-6 py-1">
+            <div className="h-2 bg-foreground/10 rounded"></div>
+            <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="h-2 bg-foreground/10 rounded col-span-2"></div>
+                <div className="h-2 bg-foreground/10 rounded col-span-1"></div>
+              </div>
+              <div className="h-2 bg-foreground/10 rounded"></div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <AdminTable
+          columns={columns}
+          data={projects}
+          keyExtractor={(row) => row.id}
+          onEdit={handleOpenModal}
+          onDelete={handleDelete}
+        />
+      )}
+
+      {isModalOpen && (
+        <AdminModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          title={editingId ? "Edit Proyek" : "Tambah Proyek"}
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs text-foreground/70">Judul</label>
+                <input required type="text" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-foreground/70">Slug</label>
+                <input required type="text" value={formData.slug} onChange={e => setFormData({...formData, slug: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm" />
+              </div>
+            </div>
+            
+            <div className="space-y-1">
+              <label className="text-xs text-foreground/70">Deskripsi</label>
+              <textarea required value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm h-24 resize-none" />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs text-foreground/70">URL Gambar</label>
+              <input required type="text" value={formData.image} onChange={e => setFormData({...formData, image: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm" />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs text-foreground/70">Tags (pisahkan dengan koma)</label>
+              <input type="text" value={formData.tags} onChange={e => setFormData({...formData, tags: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm" placeholder="React, Node.js, dll" />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs text-foreground/70">Gambaran Umum (Enter 2x untuk paragraf baru)</label>
+              <textarea value={Array.isArray(formData.overview) ? formData.overview.join("\n\n") : formData.overview} onChange={e => setFormData({...formData, overview: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm h-24 resize-none" />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs text-foreground/70">Deskripsi Teknologi</label>
+              <textarea value={formData.techDesc} onChange={e => setFormData({...formData, techDesc: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm h-16 resize-none" />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs text-foreground/70">Peran & Fokus (Pisahkan dengan koma)</label>
+              <textarea value={Array.isArray(formData.roles) ? formData.roles.join(", ") : formData.roles} onChange={e => setFormData({...formData, roles: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm h-16 resize-none" />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs text-foreground/70">Kategori</label>
+                <input required type="text" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-foreground/70">Live URL</label>
+                <input type="text" value={formData.liveUrl} onChange={e => setFormData({...formData, liveUrl: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-foreground/70">Repo URL</label>
+                <input type="text" value={formData.repoUrl} onChange={e => setFormData({...formData, repoUrl: e.target.value})} className="w-full bg-foreground/5 border border-foreground/10 rounded-lg p-2.5 text-sm" />
+              </div>
+            </div>
+
+            <div className="pt-4 flex justify-end gap-3">
+              <button type="button" onClick={handleCloseModal} className="px-4 py-2 rounded-lg text-sm font-medium hover:bg-foreground/5">Batal</button>
+              <ElectricBorder color="#10b981" speed={1} chaos={0.12} style={{ borderRadius: 8, display: "inline-block" }}>
+                <button type="submit" className="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-500/80 text-white hover:bg-emerald-400">Simpan</button>
+              </ElectricBorder>
+            </div>
+          </form>
+        </AdminModal>
+      )}
+    </div>
+  );
+}

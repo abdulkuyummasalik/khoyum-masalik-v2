@@ -1,8 +1,6 @@
-import { Code2, Layers, Rocket, RefreshCw } from "lucide-react";
-
-export const services = [
+export const servicesData = [
   {
-    icon: <Code2 className="w-5 h-5 text-blue-300" />,
+    icon: "Code2",
     title: "Custom Software Development",
     number: "01",
     desc: "Membangun aplikasi web custom dari tahap perencanaan hingga deployment. Mulai dari website perusahaan, sistem informasi, dashboard aplikasi, hingga REST API — semuanya dirancang agar fungsional, cepat, dan siap mendukung kebutuhan bisnis Anda.",
@@ -13,7 +11,7 @@ export const services = [
     chipColor: "rgba(59,130,246,0.15)",
   },
   {
-    icon: <Layers className="w-5 h-5 text-emerald-300" />,
+    icon: "Layers",
     title: "Fullstack Development",
     number: "02",
     desc: "Mengembangkan aplikasi secara menyeluruh mulai dari frontend, backend, database, hingga integrasi sistem. Saya memastikan setiap layer aplikasi bekerja harmonis dan sesuai standar pengembangan modern.",
@@ -24,7 +22,7 @@ export const services = [
     chipColor: "rgba(52,211,153,0.12)",
   },
   {
-    icon: <RefreshCw className="w-5 h-5 text-amber-300" />,
+    icon: "RefreshCw",
     title: "Maintenance & Pengembangan Sistem",
     number: "03",
     desc: "Membantu meningkatkan dan menjaga kualitas aplikasi yang sudah berjalan. Mulai dari perbaikan bug, penambahan fitur baru, optimasi performa, hingga refactoring kode agar sistem tetap stabil dan mutakhir.",
@@ -35,7 +33,7 @@ export const services = [
     chipColor: "rgba(252,211,77,0.10)",
   },
   {
-    icon: <Rocket className="w-5 h-5 text-sky-400" />,
+    icon: "Rocket",
     title: "Deployment & Infrastruktur",
     number: "04",
     desc: "Membantu proses publikasi aplikasi agar siap digunakan. Saya menangani seluruh proses deployment mulai dari setup hosting, konfigurasi server, pengaturan domain dan SSL, hingga memastikan aplikasi berjalan optimal di production.",

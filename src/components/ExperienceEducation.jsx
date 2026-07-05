@@ -1,10 +1,10 @@
-import { useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion as Motion, useScroll, useTransform } from 'motion/react';
 import SectionHeader from './SectionHeader';
 import { Briefcase, GraduationCap, Calendar, ArrowUpRight } from 'lucide-react';
 import CardGlare from './CardGlare';
-
-import { timelineData } from '../datas/experienceEducation';
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
 
 const TimelineItem = ({ item, index }) => {
   const isEven = index % 2 === 0;
@@ -46,7 +46,7 @@ const TimelineItem = ({ item, index }) => {
             </p>
 
             <div className={`flex flex-wrap gap-2 mt-4 ${isEven ? 'justify-start' : 'md:justify-end'}`}>
-              {item.skills.map((skill, i) => (
+              {item.skills && item.skills.map((skill, i) => (
                 <span
                   key={i}
                   className="px-3 py-1 text-xs rounded-full bg-muted border border-white/10 text-foreground/80 hover:bg-white/10 hover:border-emerald-500/30 hover:text-emerald-500 transition-all duration-300"
@@ -75,12 +75,31 @@ const TimelineItem = ({ item, index }) => {
 
 const ExperienceEducation = () => {
   const containerRef = useRef(null);
+  const [timelineData, setTimelineData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end start"]
   });
 
   const height = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+
+  useEffect(() => {
+    const fetchExperiences = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "experience"));
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        data.reverse();
+        setTimelineData(data);
+      } catch (error) {
+        console.error("Error fetching experiences:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchExperiences();
+  }, []);
 
   return (
     <section ref={containerRef} className="w-full py-24 relative overflow-hidden scroll-mt-28" id="experience">
@@ -104,11 +123,17 @@ const ExperienceEducation = () => {
             className="absolute left-0 md:left-1/2 top-0 w-px bg-emerald-500 transform -translate-x-1/2 origin-top"
           />
 
-          <div className="space-y-8">
-            {timelineData.map((item, index) => (
-              <TimelineItem key={item.id} item={item} index={index} />
-            ))}
-          </div>
+          {loading ? (
+            <div className="w-full py-20 flex justify-center">
+              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {timelineData.map((item, index) => (
+                <TimelineItem key={item.id || index} item={item} index={index} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

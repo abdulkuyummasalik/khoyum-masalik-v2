@@ -1,18 +1,21 @@
 import { Github, Linkedin, Mail } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import ImageTrail from "./ImageTrail";
-
-import { FOOTER_TRAIL_IMAGES, footerNav as nav, footerBio } from "../datas/footer";
+import { useSettings } from "../context/SettingsContext";
 
 const Footer = () => {
   const year = new Date().getFullYear();
-
-
+  const { footer } = useSettings();
+  const footerData = {
+    images: footer?.images || [],
+    nav: footer?.nav || [],
+    bio: footer?.bio || ""
+  };
   return (
     <footer className="w-full text-foreground relative overflow-hidden border-t border-foreground/10 min-h-[420px]">
       {/* Background: ImageTrail (layer belakang, tetap terlihat) */}
       <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden>
-        <ImageTrail items={FOOTER_TRAIL_IMAGES} variant={2} />
+        {footerData.images.length > 0 && <ImageTrail items={footerData.images} variant={2} />}
       </div>
       {/* Overlay tipis supaya teks terbaca, trail tetap kelihatan; pointer-events-none agar mouse ke trail */}
       <div className="absolute inset-0 z-[1] bg-background/75 pointer-events-none" aria-hidden />
@@ -22,41 +25,41 @@ const Footer = () => {
           <div className="pointer-events-auto">
             <div className="text-xl font-semibold font-heading">Khoyum Masalik</div>
             <p className="mt-2 text-foreground/70">
-              {footerBio}
+              {footerData.bio}
             </p>
             <div className="mt-4 flex items-center gap-3">
-                <a
-                  href="https://github.com/abdulkuyummasalik"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 transition-colors"
-                  aria-label="GitHub"
-                >
-                  <Github className="w-5 h-5" />
-                </a>
-                <a
-                  href="https://www.linkedin.com"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 transition-colors"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin className="w-5 h-5" />
-                </a>
-                <a
-                  href="mailto:khoyum28@gmail.com"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 transition-colors"
-                  aria-label="Email"
-                >
-                  <Mail className="w-5 h-5" />
-                </a>
+              <a
+                href="https://github.com/abdulkuyummasalik"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 transition-colors"
+                aria-label="GitHub"
+              >
+                <Github className="w-5 h-5" />
+              </a>
+              <a
+                href="https://www.linkedin.com"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 transition-colors"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="w-5 h-5" />
+              </a>
+              <a
+                href="mailto:abdulkuyummasalik@gmail.com"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 transition-colors"
+                aria-label="Email"
+              >
+                <Mail className="w-5 h-5" />
+              </a>
             </div>
           </div>
 
           <div className="pointer-events-auto">
             <div className="text-lg font-semibold mb-3 font-heading">Navigasi</div>
             <ul className="grid grid-cols-2 gap-2 text-foreground/80">
-              {nav.map((n) => (
+              {footerData.nav.map((n) => (
                 <li key={n.href}>
                   <a href={n.href} className="hover:text-foreground transition-colors">
                     {n.label}

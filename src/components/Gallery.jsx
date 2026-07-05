@@ -4,8 +4,8 @@ import SectionHeader from "./SectionHeader";
 import { Link } from "react-router-dom";
 import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
-import { galleryProjects } from "../datas/gallery";
-
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
 // 3D perspective carousel — inspired by the reference image
 // Center card faces forward, side cards tilt away with depth
 
@@ -17,9 +17,27 @@ const Gallery = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [loadedMap, setLoadedMap] = useState({});
   const [isDragging, setIsDragging] = useState(false);
+  const [galleryProjects, setGalleryProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchGallery = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "gallery"));
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setGalleryProjects(data);
+      } catch (error) {
+        console.error("Error fetching gallery", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchGallery();
+  }, []);
+
   const dragStartX = useRef(null);
   const autoRef = useRef(null);
-  const total = galleryProjects.length;
+  const total = galleryProjects.length || 0;
 
   const markLoaded = (i) => setLoadedMap((m) => ({ ...m, [i]: true }));
 
@@ -141,7 +159,16 @@ const Gallery = () => {
             onTouchStart={onPointerDown}
             onTouchEnd={onPointerUp}
           >
-            {galleryProjects.map((img, i) => {
+            {loading ? (
+              <div className="w-full h-96 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+              </div>
+            ) : galleryProjects.length === 0 ? (
+              <div className="w-full h-96 flex items-center justify-center text-white/50">
+                Belum ada galeri.
+              </div>
+            ) : (
+              galleryProjects.map((img, i) => {
               const offset = getOffset(i);
               const isCenter = offset === 0;
 
@@ -226,7 +253,8 @@ const Gallery = () => {
                   </CardGlare>
                 </div>
               );
-            })}
+            })
+            )}
 
             {/* Left / Right nav arrows — positioned over carousel */}
             <button

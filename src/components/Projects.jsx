@@ -4,13 +4,12 @@ import { ArrowLeft, ArrowRight, ExternalLink, Github } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
 import SectionHeader from "./SectionHeader";
-import { featuredProjects } from "../datas/projects";
-
-// ─── Featured Slider ──────────────────────────────────────────────────────────
-const FeaturedSlider = () => {
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
+const FeaturedSlider = ({ featuredProjects }) => {
   const [current, setCurrent] = useState(0);
   const [animKey, setAnimKey] = useState(0);
-  const total = featuredProjects.length;
+  const total = featuredProjects?.length || 0;
   const autoRef = useRef(null);
   const isPausedRef = useRef(false);
 
@@ -39,6 +38,8 @@ const FeaturedSlider = () => {
     setAnimKey((k) => k + 1);
     startAuto();
   };
+
+  if (!featuredProjects || featuredProjects.length === 0) return null;
 
   const proj = featuredProjects[current];
 
@@ -326,6 +327,23 @@ export const ProjectCard = ({ p }) => (
 
 // ─── Main Export ──────────────────────────────────────────────────────────────
 const Projects = () => {
+  const [featured, setFeatured] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "projects"));
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setFeatured(data.slice(0, 6)); // take first 6 as featured
+      } catch (error) {
+        console.error("Error fetching projects", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProjects();
+  }, []);
 
   return (
     <section
@@ -347,7 +365,13 @@ const Projects = () => {
 
       {/* ── Featured Slider ────────────────────────────────────────────── */}
       <div className="km-container relative z-10 mb-12">
-        <FeaturedSlider />
+        {loading ? (
+          <div className="w-full h-96 flex items-center justify-center">
+             <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+          </div>
+        ) : (
+          <FeaturedSlider featuredProjects={featured} />
+        )}
       </div>
     </section>
   );

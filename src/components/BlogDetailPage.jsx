@@ -6,22 +6,38 @@ import Footer from "./Footer";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
-import { posts } from "../datas/blog";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
 
 const BlogDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [visible, setVisible] = useState(false);
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setVisible(true);
+    const fetchPosts = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "blog"));
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setPosts(data);
+      } catch (error) {
+        console.error("Error fetching blogs", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPosts();
   }, []);
 
   const { current, others } = useMemo(() => {
+    if (posts.length === 0) return { current: null, others: [] };
     const article = posts.find((p) => p.slug === slug) || posts[0];
     const rest = posts.filter((p) => p.slug !== article.slug).slice(0, 3);
     return { current: article, others: rest };
-  }, [slug]);
+  }, [slug, posts]);
 
   return (
     <>
@@ -55,68 +71,65 @@ const BlogDetailPage = () => {
               transition: "opacity 0.5s ease, transform 0.5s ease",
             }}
           >
-            <CardGlare roundedClass="rounded-2xl">
-              <article className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden">
-                <div className="relative w-full" style={{ aspectRatio: "16/7" }}>
-                  <img
-                    src={current.image}
-                    alt={current.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
+            {loading ? (
+              <div className="w-full py-20 flex justify-center">
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+              </div>
+            ) : !current ? (
+              <div className="w-full py-20 flex justify-center text-foreground/50">Blog tidak ditemukan.</div>
+            ) : (
+              <>
+                <CardGlare roundedClass="rounded-2xl">
+                  <article className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden">
+                    <div className="relative w-full" style={{ aspectRatio: "16/7" }}>
+                      <img
+                        src={current.image}
+                        alt={current.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
 
-                  <div className="absolute left-4 right-4 sm:left-6 sm:right-6 bottom-5 sm:bottom-7">
-                    <div className="flex flex-col gap-3 max-w-3xl">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs text-white/70">
-                        <span className="px-2 py-0.5 rounded-full bg-white/10 border border-white/20">
-                          {current.tags?.[0] || "Artikel"}
-                        </span>
-                        <span>{current.date}</span>
-                        <span>{current.readTime}</span>
-                      </div>
-                      <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold leading-tight">
-                        {current.title}
-                      </h1>
-                      <p className="text-sm sm:text-base text-white/70 max-w-2xl">
-                        {current.excerpt}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {current.tags?.map((tag) => (
-                          <span
-                            key={tag}
-                            className="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-black/50 border border-white/20 text-white/85"
-                          >
-                            {tag}
-                          </span>
-                        ))}
+                      <div className="absolute left-4 right-4 sm:left-6 sm:right-6 bottom-5 sm:bottom-7">
+                        <div className="flex flex-col gap-3 max-w-3xl">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs text-white/70">
+                            <span className="px-2 py-0.5 rounded-full bg-white/10 border border-white/20">
+                              {current.tags?.[0] || "Artikel"}
+                            </span>
+                            <span>{current.date}</span>
+                            <span>{current.readTime}</span>
+                          </div>
+                          <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold leading-tight">
+                            {current.title}
+                          </h1>
+                          <p className="text-sm sm:text-base text-white/70 max-w-2xl">
+                            {current.excerpt}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {current.tags?.map((tag) => (
+                              <span
+                                key={tag}
+                                className="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-black/50 border border-white/20 text-white/85"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
 
-                <div className="px-5 sm:px-8 md:px-10 py-6 sm:py-8 md:py-10 max-w-3xl space-y-4 text-sm sm:text-base text-foreground/75 leading-relaxed">
-                  <p>
-                    Artikel ini ditulis sebagai rangkuman praktik yang sering digunakan
-                    ketika membangun antarmuka modern. Fokus utamanya adalah membuat
-                    setiap interaksi terasa halus, responsif, dan selaras dengan
-                    identitas brand.
-                  </p>
-                  <p>
-                    Pendekatan yang digunakan menyeimbangkan antara sisi visual dan
-                    teknis. Setiap animasi, komponen, dan layout dipikirkan agar tidak
-                    mengorbankan performa, terutama di perangkat mobile dengan koneksi
-                    terbatas.
-                  </p>
-                  <p>
-                    Selain itu, struktur komponen dan penamaan juga dibuat rapi agar
-                    mudah dipelihara dan dikembangkan oleh tim di masa depan. Dengan
-                    demikian, artikel ini bukan hanya bicara tampilan, tetapi juga
-                    bagaimana menjaganya tetap scalable.
-                  </p>
-                </div>
-              </article>
-            </CardGlare>
+                    <div className="px-5 sm:px-8 md:px-10 py-6 sm:py-8 md:py-10 max-w-3xl space-y-4 text-sm sm:text-base text-foreground/75 leading-relaxed">
+                      {current.content && current.content.length > 0 ? (
+                        current.content.map((p, idx) => <p key={idx}>{p}</p>)
+                      ) : (
+                        <p>Konten artikel belum ditambahkan.</p>
+                      )}
+                    </div>
+                  </article>
+                </CardGlare>
+              </>
+            )}
           </div>
 
           <div className="km-container">

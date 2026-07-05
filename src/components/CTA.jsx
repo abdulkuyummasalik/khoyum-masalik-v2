@@ -1,14 +1,18 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
+import { useSettings } from "../context/SettingsContext";
 
 const CTA = () => {
+  const { landing } = useSettings();
+  const ctaData = landing?.cta;
+
   const wa =
-    "https://wa.me/6280000000000?text=Halo%20Khoyum%2C%20saya%20tertarik%20kolaborasi";
+    ctaData?.whatsappUrl || "https://wa.me/6282246108750?text=Halo%20Khoyum%2C%20saya%20tertarik%20kolaborasi";
   const mail =
-    "mailto:khoyum28@gmail.com?subject=Kolaborasi%20Proyek&body=Hai%20Khoyum%2C";
+    ctaData?.emailUrl || "mailto:abdulkuyummasalik@gmail.com?subject=Kolaborasi%20Proyek&body=Hai%20Khoyum%2C";
 
   const sectionRef = useRef(null);
 
@@ -174,7 +178,7 @@ const CTA = () => {
                   href={mail}
                   className="text-foreground/40 hover:text-foreground/70 transition-colors underline underline-offset-2"
                 >
-                  khoyum28@gmail.com
+                  {ctaData?.emailUrl ? ctaData.emailUrl.replace("mailto:", "").split("?")[0] : "abdulkuyummasalik@gmail.com"}
                 </a>
               </p>
             </div>

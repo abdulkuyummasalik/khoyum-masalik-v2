@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
@@ -6,15 +6,38 @@ import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import { ProjectCard } from "./Projects";
-import { allProjects, projectCategories } from "../datas/projects";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
 
 const ProjectsPage = () => {
   const [active, setActive] = useState("Semua");
+  const [allProjects, setAllProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "projects"));
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setAllProjects(data);
+      } catch (error) {
+        console.error("Error fetching projects", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProjects();
+  }, []);
+
+  const projectCategories = useMemo(() => {
+    const cats = new Set(allProjects.map(p => p.category));
+    return ["Semua", ...Array.from(cats).filter(Boolean)];
+  }, [allProjects]);
 
   const filtered = useMemo(() => {
     if (active === "Semua") return allProjects;
     return allProjects.filter((p) => p.category === active);
-  }, [active]);
+  }, [active, allProjects]);
 
   return (
     <>
@@ -69,11 +92,19 @@ const ProjectsPage = () => {
           </div>
 
           <div className="km-container">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filtered.map((p, i) => (
-                <ProjectCard key={`${p.slug}-${i}`} p={p} />
-              ))}
-            </div>
+            {loading ? (
+              <div className="w-full py-20 flex justify-center">
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="w-full py-20 flex justify-center text-foreground/50">Tidak ada proyek yang ditemukan.</div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filtered.map((p, i) => (
+                  <ProjectCard key={`${p.slug}-${i}`} p={p} />
+                ))}
+              </div>
+            )}
 
             <div className="mt-10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-foreground/60">
               <div>

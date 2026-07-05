@@ -9,6 +9,9 @@ export const featuredProjects = [
     liveUrl: "#",
     repoUrl: "#",
     slug: "sistem-manajemen-apotek",
+    overview: ["Proyek ini dirancang sebagai studi kasus untuk menampilkan bagaimana sebuah antarmuka modern dapat membantu pengguna berinteraksi dengan data secara nyaman, terstruktur, dan efisien di berbagai ukuran layar.", "Fokus utama berada pada pengalaman pengguna, kecepatan render, serta konsistensi visual antara bagian publik dan dashboard internal."],
+    techDesc: "Setiap teknologi dipilih agar mudah dirawat, mendukung pengembangan jangka panjang, dan nyaman untuk kolaborasi dengan developer lain.",
+    roles: ["Perancangan struktur layout dan komponen UI.", "Implementasi state dan alur interaksi utama.", "Optimasi performa untuk halaman dengan konten dinamis.", "Penyesuaian tampilan responsif di berbagai perangkat."]
   },
   {
     title: "Perpustakaan Digital",
@@ -20,6 +23,9 @@ export const featuredProjects = [
     liveUrl: "#",
     repoUrl: "#",
     slug: "perpustakaan-digital",
+    overview: ["Proyek ini dirancang sebagai studi kasus untuk menampilkan bagaimana sebuah antarmuka modern dapat membantu pengguna berinteraksi dengan data secara nyaman, terstruktur, dan efisien di berbagai ukuran layar.", "Fokus utama berada pada pengalaman pengguna, kecepatan render, serta konsistensi visual antara bagian publik dan dashboard internal."],
+    techDesc: "Setiap teknologi dipilih agar mudah dirawat, mendukung pengembangan jangka panjang, dan nyaman untuk kolaborasi dengan developer lain.",
+    roles: ["Perancangan struktur layout dan komponen UI.", "Implementasi state dan alur interaksi utama.", "Optimasi performa untuk halaman dengan konten dinamis.", "Penyesuaian tampilan responsif di berbagai perangkat."]
   },
   {
     title: "E-Commerce UMKM",
@@ -31,6 +37,9 @@ export const featuredProjects = [
     liveUrl: "#",
     repoUrl: "#",
     slug: "e-commerce-umkm",
+    overview: ["Proyek ini dirancang sebagai studi kasus untuk menampilkan bagaimana sebuah antarmuka modern dapat membantu pengguna berinteraksi dengan data secara nyaman, terstruktur, dan efisien di berbagai ukuran layar.", "Fokus utama berada pada pengalaman pengguna, kecepatan render, serta konsistensi visual antara bagian publik dan dashboard internal."],
+    techDesc: "Setiap teknologi dipilih agar mudah dirawat, mendukung pengembangan jangka panjang, dan nyaman untuk kolaborasi dengan developer lain.",
+    roles: ["Perancangan struktur layout dan komponen UI.", "Implementasi state dan alur interaksi utama.", "Optimasi performa untuk halaman dengan konten dinamis.", "Penyesuaian tampilan responsif di berbagai perangkat."]
   },
   {
     title: "Task Manager Pro",
@@ -42,6 +51,9 @@ export const featuredProjects = [
     liveUrl: "#",
     repoUrl: "#",
     slug: "task-manager-pro",
+    overview: ["Proyek ini dirancang sebagai studi kasus untuk menampilkan bagaimana sebuah antarmuka modern dapat membantu pengguna berinteraksi dengan data secara nyaman, terstruktur, dan efisien di berbagai ukuran layar.", "Fokus utama berada pada pengalaman pengguna, kecepatan render, serta konsistensi visual antara bagian publik dan dashboard internal."],
+    techDesc: "Setiap teknologi dipilih agar mudah dirawat, mendukung pengembangan jangka panjang, dan nyaman untuk kolaborasi dengan developer lain.",
+    roles: ["Perancangan struktur layout dan komponen UI.", "Implementasi state dan alur interaksi utama.", "Optimasi performa untuk halaman dengan konten dinamis.", "Penyesuaian tampilan responsif di berbagai perangkat."]
   },
   {
     title: "Landing Page Animatif",
@@ -53,6 +65,9 @@ export const featuredProjects = [
     liveUrl: "#",
     repoUrl: "#",
     slug: "landing-page-animatif",
+    overview: ["Proyek ini dirancang sebagai studi kasus untuk menampilkan bagaimana sebuah antarmuka modern dapat membantu pengguna berinteraksi dengan data secara nyaman, terstruktur, dan efisien di berbagai ukuran layar.", "Fokus utama berada pada pengalaman pengguna, kecepatan render, serta konsistensi visual antara bagian publik dan dashboard internal."],
+    techDesc: "Setiap teknologi dipilih agar mudah dirawat, mendukung pengembangan jangka panjang, dan nyaman untuk kolaborasi dengan developer lain.",
+    roles: ["Perancangan struktur layout dan komponen UI.", "Implementasi state dan alur interaksi utama.", "Optimasi performa untuk halaman dengan konten dinamis.", "Penyesuaian tampilan responsif di berbagai perangkat."]
   },
   {
     title: "UI Components Kit",
@@ -64,6 +79,9 @@ export const featuredProjects = [
     liveUrl: "#",
     repoUrl: "#",
     slug: "ui-components-kit",
+    overview: ["Proyek ini dirancang sebagai studi kasus untuk menampilkan bagaimana sebuah antarmuka modern dapat membantu pengguna berinteraksi dengan data secara nyaman, terstruktur, dan efisien di berbagai ukuran layar.", "Fokus utama berada pada pengalaman pengguna, kecepatan render, serta konsistensi visual antara bagian publik dan dashboard internal."],
+    techDesc: "Setiap teknologi dipilih agar mudah dirawat, mendukung pengembangan jangka panjang, dan nyaman untuk kolaborasi dengan developer lain.",
+    roles: ["Perancangan struktur layout dan komponen UI.", "Implementasi state dan alur interaksi utama.", "Optimasi performa untuk halaman dengan konten dinamis.", "Penyesuaian tampilan responsif di berbagai perangkat."]
   },
 ];
 

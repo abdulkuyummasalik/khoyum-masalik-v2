@@ -38,27 +38,29 @@ const loaders = [
   ),
 ];
 
-const AVATAR_URL = "https://www.abdulkuyummasalik.my.id/khoyum.jpg";
+const AVATAR_URL = "/km.png";
 
-export default function PageLoader({ variant = "initial" }) {
+export default function PageLoader({ variant = "initial", isLoading = false }) {
   const [phase, setPhase] = useState("visible");
   const [loaderIndex, setLoaderIndex] = useState(0);
+  const [minTimePassed, setMinTimePassed] = useState(false);
   const Loader = loaders[loaderIndex];
+  
   const isInitial = variant === "initial";
-  const showDuration = isInitial ? 900 : 450;
+  const showDuration = isInitial ? 1000 : 450;
   const fadeDuration = isInitial ? 400 : 250;
 
   useEffect(() => {
-    let hide;
-    const start = requestAnimationFrame(() => {
-      setLoaderIndex(Math.floor(Math.random() * loaders.length));
-      hide = setTimeout(() => setPhase("fading"), showDuration);
-    });
-    return () => {
-      cancelAnimationFrame(start);
-      if (hide) clearTimeout(hide);
-    };
+    setLoaderIndex(Math.floor(Math.random() * loaders.length));
+    const timer = setTimeout(() => setMinTimePassed(true), showDuration);
+    return () => clearTimeout(timer);
   }, [showDuration]);
+
+  useEffect(() => {
+    if (minTimePassed && !isLoading && phase === "visible") {
+      setPhase("fading");
+    }
+  }, [minTimePassed, isLoading, phase]);
 
   useEffect(() => {
     if (phase !== "fading") return;
@@ -100,7 +102,7 @@ export default function PageLoader({ variant = "initial" }) {
 
       {isInitial ? (
         <div className="relative z-10 w-full max-w-sm sm:max-w-md px-6">
-          <div className="relative rounded-[28px] border border-foreground/10 bg-foreground/[0.04] backdrop-blur-2xl px-6 py-6 sm:px-8 sm:py-8 shadow-[0_24px_80px_rgba(0,0,0,0.7)]">
+          <div className="relative overflow-hidden rounded-[28px] border border-foreground/10 bg-foreground/[0.04] backdrop-blur-2xl px-6 py-6 sm:px-8 sm:py-8 shadow-[0_24px_80px_rgba(0,0,0,0.7)]">
             <div
               className="absolute inset-0 pointer-events-none"
               style={{

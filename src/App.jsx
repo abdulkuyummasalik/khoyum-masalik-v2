@@ -26,6 +26,21 @@ import GalleryDetailPage from "./components/GalleryDetailPage";
 import BlogPage from "./components/BlogPage";
 import BlogDetailPage from "./components/BlogDetailPage";
 import Seo from "./components/Seo";
+import { Toaster } from "sonner";
+import { SettingsProvider, useSettings } from "./context/SettingsContext";
+import Login from "./pages/admin/Login";
+import AdminLayout from "./layouts/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import ProtectedRoute from "./components/ProtectedRoute";
+import ProjectsAdmin from "./pages/admin/ProjectsAdmin";
+import GalleryAdmin from "./pages/admin/GalleryAdmin";
+import ServicesAdmin from "./pages/admin/ServicesAdmin";
+import BlogAdmin from "./pages/admin/BlogAdmin";
+import TestimonialsAdmin from "./pages/admin/TestimonialsAdmin";
+import AboutAdmin from "./pages/admin/AboutAdmin";
+import SkillsAdmin from "./pages/admin/SkillsAdmin";
+import ExperienceAdmin from "./pages/admin/ExperienceAdmin";
+import SettingsAdmin from "./pages/admin/SettingsAdmin";
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -77,6 +92,7 @@ const AppContent = () => {
   const location = useLocation();
   const [isInitial, setIsInitial] = useState(true);
   const prevPathRef = useRef(location.pathname);
+  const { loading: dataLoading } = useSettings();
 
   useEffect(() => {
     // Apabila path berubah dari nilai awal, matikan mode 'initial'
@@ -90,10 +106,12 @@ const AppContent = () => {
 
   return (
     <>
+      <Toaster theme="dark" position="top-center" richColors />
       <ScrollToTop />
       <PageLoader
         key={loaderKey}
         variant={isInitial ? "initial" : "route"}
+        isLoading={isInitial ? dataLoading : false}
       />
       <div className="fixed inset-0 z-0 bg-neutral-950">
         <DotGrid
@@ -172,6 +190,26 @@ const AppContent = () => {
             </>
           }
         />
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<AdminDashboard />} />
+          <Route path="projects" element={<ProjectsAdmin />} />
+          <Route path="gallery" element={<GalleryAdmin />} />
+          <Route path="services" element={<ServicesAdmin />} />
+          <Route path="blog" element={<BlogAdmin />} />
+          <Route path="testimonials" element={<TestimonialsAdmin />} />
+          <Route path="about" element={<AboutAdmin />} />
+          <Route path="skills" element={<SkillsAdmin />} />
+          <Route path="experience" element={<ExperienceAdmin />} />
+          <Route path="settings" element={<SettingsAdmin />} />
+        </Route>
       </Routes>
     </>
   );
@@ -180,7 +218,9 @@ const AppContent = () => {
 function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <AppContent />
+      <SettingsProvider>
+        <AppContent />
+      </SettingsProvider>
     </BrowserRouter>
   );
 }

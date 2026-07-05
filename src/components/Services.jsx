@@ -12,8 +12,10 @@ import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
 import SectionHeader from "./SectionHeader";
 
-
-import { services } from "../datas/services";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
+import { useState, useEffect } from "react";
+import * as LucideIcons from "lucide-react";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STICKY_TOP_BASE = 88; // px below viewport top where first card pins
@@ -84,7 +86,10 @@ const ServiceCard = ({ s, index }) => {
                 boxShadow: `0 0 20px ${s.accent}`,
               }}
             >
-              {s.icon}
+              {(() => {
+                const IconComp = LucideIcons[s.icon] || LucideIcons.HelpCircle;
+                return <IconComp className="w-5 h-5" style={{ color: s.glow || "currentColor" }} />;
+              })()}
             </div>
             <span
               className="text-xs font-mono mt-1.5 px-2.5 py-1 rounded-full border border-white/10"
@@ -166,6 +171,23 @@ const ServiceCard = ({ s, index }) => {
 
 // ─── Section ──────────────────────────────────────────────────────────────────
 const Services = () => {
+  const [services, setServices] = useState([]);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "services"));
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        // Sort by number
+        data.sort((a, b) => a.number.localeCompare(b.number));
+        setServices(data);
+      } catch (error) {
+        console.error("Error fetching services", error);
+      }
+    };
+    fetchServices();
+  }, []);
+
   return (
     <section
       id="services"
@@ -183,9 +205,15 @@ const Services = () => {
 
       {/* ── Sticky stack ── */}
       <div className="km-container relative z-10">
-        {services.map((s, i) => (
-          <ServiceCard key={i} s={s} index={i} />
-        ))}
+        {services.length === 0 ? (
+          <div className="w-full py-20 flex justify-center">
+             <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+          </div>
+        ) : (
+          services.map((s, i) => (
+            <ServiceCard key={s.id || i} s={s} index={i} />
+          ))
+        )}
       </div>
     </section>
   );

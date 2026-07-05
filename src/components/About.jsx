@@ -10,7 +10,9 @@ import {
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
-import { techStack } from "../datas/about";
+import * as LucideIcons from "lucide-react";
+import { collection, getDoc, doc } from "firebase/firestore";
+import { db } from "../lib/firebase";
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
 const StatCard = ({ number = 0, label = "", delay = 0 }) => {
@@ -88,6 +90,33 @@ const StatCard = ({ number = 0, label = "", delay = 0 }) => {
 const About = () => {
   const [visible, setVisible] = useState(false);
   const sectionRef = useRef(null);
+  
+  const [techStack, setTechStack] = useState([]);
+  const [stats, setStats] = useState([]);
+  const [profile, setProfile] = useState(null);
+  const [vision, setVision] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAboutData = async () => {
+      try {
+        const docRef = doc(db, "about", "data");
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.techStack) setTechStack(data.techStack);
+          if (data.stats) setStats(data.stats);
+          if (data.profile) setProfile(data.profile);
+          if (data.vision) setVision(data.vision);
+        }
+      } catch (error) {
+        console.error("Error fetching about data", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAboutData();
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -118,14 +147,14 @@ const About = () => {
             <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
           </div>
           <h3 className="text-lg sm:text-xl font-semibold text-foreground">
-            Perjalanan Saya
+            {profile?.title || "Perjalanan Saya"}
           </h3>
         </div>
         <p className="text-muted-foreground text-sm leading-relaxed">
-          Saya adalah lulusan SMK Wikrama Bogor tahun 2026 dari jurusan Pengembangan Perangkat Lunak dan Gim (PPLG).
+          {profile?.p1 || "Saya adalah lulusan SMK Wikrama Bogor tahun 2026 dari jurusan Pengembangan Perangkat Lunak dan Gim (PPLG)."}
         </p>
         <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
-          Saat ini saya aktif sebagai Freelance Web Developer dengan fokus membangun aplikasi web, sistem informasi, dan solusi digital. Saya berpengalaman membangun aplikasi end-to-end baik di sisi frontend maupun backend.
+          {profile?.p2 || "Saat ini saya aktif sebagai Freelance Web Developer dengan fokus membangun aplikasi web, sistem informasi, dan solusi digital. Saya berpengalaman membangun aplikasi end-to-end baik di sisi frontend maupun backend."}
         </p>
       </div>
       <div className="mt-6 h-px w-full bg-gradient-to-r from-emerald-400/40 via-cyan-400/20 to-transparent" />
@@ -152,19 +181,19 @@ const About = () => {
               <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300" />
             </div>
             <h3 className="text-lg sm:text-xl font-semibold text-foreground">
-              Visi & Misi
+              {vision?.title || "Visi & Misi"}
             </h3>
           </div>
           <p className="text-foreground/80 text-sm leading-relaxed">
-            Menciptakan produk dan layanan digital yang fungsional, inovatif, dan mampu memberikan dampak positif yang nyata bagi penggunanya.
+            {vision?.desc || "Menciptakan produk dan layanan digital yang fungsional, inovatif, dan mampu memberikan dampak positif yang nyata bagi penggunanya."}
           </p>
           <ul className="mt-3 space-y-1.5">
-            {[
+            {(vision?.list || [
               "Problem solving dalam pengembangan software",
               "Membangun sistem yang scalable",
               "Mengikuti perkembangan teknologi modern",
               "Menjaga kualitas dan maintainability kode",
-            ].map((item, i) => (
+            ]).map((item, i) => (
               <li
                 key={i}
                 className="flex items-center gap-2 text-sm text-muted-foreground"
@@ -203,29 +232,32 @@ const About = () => {
     >
       <div className="flex items-center gap-3 mb-5 sm:mb-6">
         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-400/10 flex items-center justify-center flex-shrink-0">
-          <Code className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
+          <LucideIcons.Code className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
         </div>
         <h3 className="text-lg sm:text-xl font-semibold text-foreground">
           Tech Stack
         </h3>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
-        {techStack.map((tech, i) => (
-          <div
-            key={i}
-            className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-muted border border-white/5 hover:border-white/20 transition-all group cursor-default"
-          >
-            <span
-              style={{ color: tech.color }}
-              className="opacity-80 group-hover:opacity-100 transition-opacity flex-shrink-0"
+        {techStack.map((tech, i) => {
+          const IconComp = LucideIcons[tech.iconName] || LucideIcons.HelpCircle;
+          return (
+            <div
+              key={i}
+              className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-muted border border-white/5 hover:border-white/20 transition-all group cursor-default"
             >
-              {tech.icon}
-            </span>
-            <span className="text-xs sm:text-sm text-foreground/80 font-medium truncate">
-              {tech.label}
-            </span>
-          </div>
-        ))}
+              <span
+                style={{ color: tech.color }}
+                className="opacity-80 group-hover:opacity-100 transition-opacity flex-shrink-0"
+              >
+                <IconComp className="w-4 h-4" />
+              </span>
+              <span className="text-xs sm:text-sm text-foreground/80 font-medium truncate">
+                {tech.label}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -260,13 +292,8 @@ const About = () => {
 
           {/* Stats 2×2 */}
           <div className="grid grid-cols-2 gap-4">
-            {[
-              { n: 5, l: "Proyek Selesai", d: 2 },
-              { n: 10, l: "Teknologi Dikuasai", d: 3 },
-              { n: 3, l: "Tahun Pengalaman", d: 4 },
-              { n: 10, l: "Sertifikat", d: 5 },
-            ].map(({ n, l, d }) => (
-              <CardGlare key={l} roundedClass="rounded-2xl" className="h-full">
+            {stats.map(({ n, l, d }, i) => (
+              <CardGlare key={`${l}-${i}`} roundedClass="rounded-2xl" className="h-full">
                 <StatCard number={n} label={l} delay={d} />
               </CardGlare>
             ))}
@@ -294,12 +321,11 @@ const About = () => {
 
           {/* Row 2 kanan: stats 2x1 */}
           <div className="grid grid-cols-2 gap-4">
-            <CardGlare roundedClass="rounded-2xl" className="h-full">
-              <StatCard number={10} label="Proyek Selesai" delay={2} />
-            </CardGlare>
-            <CardGlare roundedClass="rounded-2xl" className="h-full">
-              <StatCard number={10} label="Teknologi Dikuasai" delay={3} />
-            </CardGlare>
+            {stats.slice(0, 2).map((s, i) => (
+              <CardGlare key={i} roundedClass="rounded-2xl" className="h-full">
+                <StatCard number={s.n} label={s.l} delay={s.d} />
+              </CardGlare>
+            ))}
           </div>
 
           {/* Row 3: Tech + stats 2x1 */}
@@ -309,12 +335,11 @@ const About = () => {
             </CardGlare>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <CardGlare roundedClass="rounded-2xl" className="h-full">
-              <StatCard number={1} label="Tahun Pengalaman" delay={300} />
-            </CardGlare>
-            <CardGlare roundedClass="rounded-2xl" className="h-full">
-              <StatCard number={20} label="Sertifikat" delay={400} />
-            </CardGlare>
+            {stats.slice(2, 4).map((s, i) => (
+              <CardGlare key={i} roundedClass="rounded-2xl" className="h-full">
+                <StatCard number={s.n} label={s.l} delay={s.d} />
+              </CardGlare>
+            ))}
           </div>
         </div>
 
@@ -349,24 +374,28 @@ const About = () => {
           </div>
 
           {/* [3] Stat — Proyek Selesai — col 6–8, row 4–6 */}
-          <div
-            className="h-full"
-            style={{ gridColumn: "6 / 9", gridRow: "4 / 6" }}
-          >
-            <CardGlare roundedClass="rounded-2xl" className="h-full">
-              <StatCard number={5} label="Proyek Selesai" delay={2} />
-            </CardGlare>
-          </div>
+          {stats[0] && (
+            <div
+              className="h-full"
+              style={{ gridColumn: "6 / 9", gridRow: "4 / 6" }}
+            >
+              <CardGlare roundedClass="rounded-2xl" className="h-full">
+                <StatCard number={stats[0].n} label={stats[0].l} delay={stats[0].d} />
+              </CardGlare>
+            </div>
+          )}
 
           {/* [5] Stat — Teknologi Dikuasai — col 9–12, row 4–6 */}
-          <div
-            className="h-full"
-            style={{ gridColumn: "9 / 13", gridRow: "4 / 6" }}
-          >
-            <CardGlare roundedClass="rounded-2xl" className="h-full">
-              <StatCard number={10} label="Teknologi Dikuasai" delay={3} />
-            </CardGlare>
-          </div>
+          {stats[1] && (
+            <div
+              className="h-full"
+              style={{ gridColumn: "9 / 13", gridRow: "4 / 6" }}
+            >
+              <CardGlare roundedClass="rounded-2xl" className="h-full">
+                <StatCard number={stats[1].n} label={stats[1].l} delay={stats[1].d} />
+              </CardGlare>
+            </div>
+          )}
 
           {/* [2] Tech Stack — col 1–5, row 5–8 */}
           <div
@@ -379,24 +408,28 @@ const About = () => {
           </div>
 
           {/* [4] Stat — Tahun Pengalaman — col 6–8, row 6–8 */}
-          <div
-            className="h-full"
-            style={{ gridColumn: "6 / 9", gridRow: "6 / 8" }}
-          >
-            <CardGlare roundedClass="rounded-2xl" className="h-full">
-              <StatCard number={3} label="Tahun Pengalaman" delay={4} />
-            </CardGlare>
-          </div>
+          {stats[2] && (
+            <div
+              className="h-full"
+              style={{ gridColumn: "6 / 9", gridRow: "6 / 8" }}
+            >
+              <CardGlare roundedClass="rounded-2xl" className="h-full">
+                <StatCard number={stats[2].n} label={stats[2].l} delay={stats[2].d} />
+              </CardGlare>
+            </div>
+          )}
 
           {/* [6] Stat — Sertifikat — col 9–12, row 6–8 */}
-          <div
-            className="h-full"
-            style={{ gridColumn: "9 / 13", gridRow: "6 / 8" }}
-          >
-            <CardGlare roundedClass="rounded-2xl" className="h-full">
-              <StatCard number={10} label="Sertifikat" delay={5} />
-            </CardGlare>
-          </div>
+          {stats[3] && (
+            <div
+              className="h-full"
+              style={{ gridColumn: "9 / 13", gridRow: "6 / 8" }}
+            >
+              <CardGlare roundedClass="rounded-2xl" className="h-full">
+                <StatCard number={stats[3].n} label={stats[3].l} delay={stats[3].d} />
+              </CardGlare>
+            </div>
+          )}
         </div>
       </div>
     </section>

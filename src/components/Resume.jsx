@@ -3,16 +3,18 @@ import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import { useState } from "react";
 import { ExternalLink, Download, FileText } from "lucide-react";
-
-// ── Google Drive ──────────────────────────────────────────────────────────────
-const FILE_ID = "1COEkK-j47JoWD9KfBH_u7AVGci3kZKRf";
-const PREVIEW_URL = `https://drive.google.com/file/d/${FILE_ID}/preview`;
-const DOWNLOAD_URL = `https://drive.google.com/uc?export=download&id=${FILE_ID}`;
-const OPEN_URL = `https://drive.google.com/file/d/${FILE_ID}/view`;
+import { useSettings } from "../context/SettingsContext";
 
 // ── Component ─────────────────────────────────────────────────────────────────
 const Resume = () => {
   const [loaded, setLoaded] = useState(false);
+  const { landing } = useSettings();
+  const resumeData = landing?.resume;
+
+  const FILE_ID = resumeData?.googleDriveId || "1CGPTaiaD5y3ZHa7e4zaVy7-3jkgxHIXp";
+  const PREVIEW_URL = `https://drive.google.com/file/d/${FILE_ID}/preview`;
+  const DOWNLOAD_URL = `https://drive.google.com/uc?export=download&id=${FILE_ID}`;
+  const OPEN_URL = `https://drive.google.com/file/d/${FILE_ID}/view`;
 
   return (
     <section

@@ -3,15 +3,30 @@ import Footer from "./Footer";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
-import { posts } from "../datas/blog";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
 
 const BlogPage = () => {
   const [visible, setVisible] = useState(false);
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setVisible(true);
+    const fetchPosts = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "blog"));
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setPosts(data);
+      } catch (error) {
+        console.error("Error fetching blogs", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPosts();
   }, []);
 
   return (
@@ -36,51 +51,59 @@ const BlogPage = () => {
               transition: "opacity 0.5s ease, transform 0.5s ease",
             }}
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
-              {posts.map((p) => (
-                <Link key={p.id} to={`/blog/${p.slug}`}>
-                  <CardGlare roundedClass="rounded-2xl">
-                    <article className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden flex flex-col h-full">
-                      <div className="w-full h-44 sm:h-52 md:h-56 overflow-hidden">
-                        <img
-                          src={p.image}
-                          alt={p.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                        />
-                      </div>
-                      <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">
-                        <div className="flex items-center justify-between text-[11px] sm:text-xs text-foreground/60">
-                          <span className="px-2 py-0.5 rounded-full bg-foreground/5 border border-foreground/10 text-foreground/75">
-                            {p.tags?.[0] || "Artikel"}
-                          </span>
-                          <span>{p.readTime}</span>
+            {loading ? (
+              <div className="w-full py-20 flex justify-center">
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+              </div>
+            ) : posts.length === 0 ? (
+              <div className="w-full py-20 flex justify-center text-foreground/50">Belum ada blog.</div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
+                {posts.map((p) => (
+                  <Link key={p.id} to={`/blog/${p.slug}`}>
+                    <CardGlare roundedClass="rounded-2xl">
+                      <article className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden flex flex-col h-full">
+                        <div className="w-full h-44 sm:h-52 md:h-56 overflow-hidden">
+                          <img
+                            src={p.image}
+                            alt={p.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                          />
                         </div>
-                        <h2 className="text-base sm:text-lg font-semibold leading-snug">
-                          {p.title}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-foreground/65 leading-relaxed flex-1">
-                          {p.excerpt}
-                        </p>
-                        <div className="flex items-center justify-between text-[11px] sm:text-xs text-foreground/55">
-                          <span>{p.date}</span>
-                          <span className="flex flex-wrap gap-1">
-                            {p.tags?.slice(0, 2).map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2 py-0.5 rounded-full bg-foreground/5 border border-foreground/10"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </span>
+                        <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">
+                          <div className="flex items-center justify-between text-[11px] sm:text-xs text-foreground/60">
+                            <span className="px-2 py-0.5 rounded-full bg-foreground/5 border border-foreground/10 text-foreground/75">
+                              {p.tags?.[0] || "Artikel"}
+                            </span>
+                            <span>{p.readTime}</span>
+                          </div>
+                          <h2 className="text-base sm:text-lg font-semibold leading-snug">
+                            {p.title}
+                          </h2>
+                          <p className="text-xs sm:text-sm text-foreground/65 leading-relaxed flex-1">
+                            {p.excerpt}
+                          </p>
+                          <div className="flex items-center justify-between text-[11px] sm:text-xs text-foreground/55">
+                            <span>{p.date}</span>
+                            <span className="flex flex-wrap gap-1">
+                              {p.tags?.slice(0, 2).map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="px-2 py-0.5 rounded-full bg-foreground/5 border border-foreground/10"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </article>
-                  </CardGlare>
-                </Link>
-              ))}
-            </div>
+                      </article>
+                    </CardGlare>
+                  </Link>
+                ))}
+              </div>
+            )}
 
             <div className="mt-10 flex items-center justify-center">
               <ElectricBorder

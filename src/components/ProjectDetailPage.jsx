@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Github } from "lucide-react";
 import Navbar from "./Navbar";
@@ -7,28 +7,37 @@ import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
 import { ProjectCard } from "./Projects";
-import { featuredProjects, allProjects } from "../datas/projects";
-
-const buildProjectData = () => {
-  const map = new Map();
-  [...featuredProjects, ...allProjects].forEach((p) => {
-    if (!map.has(p.slug)) {
-      map.set(p.slug, p);
-    }
-  });
-  return Array.from(map.values());
-};
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
 
 const ProjectDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
 
+  const [allProjects, setAllProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "projects"));
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setAllProjects(data);
+      } catch (error) {
+        console.error("Error fetching projects", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProjects();
+  }, []);
+
   const { current, others } = useMemo(() => {
-    const list = buildProjectData();
-    const proj = list.find((p) => p.slug === slug) || list[0];
-    const rest = list.filter((p) => p.slug !== proj.slug).slice(0, 3);
+    if (allProjects.length === 0) return { current: null, others: [] };
+    const proj = allProjects.find((p) => p.slug === slug) || allProjects[0];
+    const rest = allProjects.filter((p) => p.slug !== proj.slug).slice(0, 3);
     return { current: proj, others: rest };
-  }, [slug]);
+  }, [slug, allProjects]);
 
   return (
     <>
@@ -54,7 +63,15 @@ const ProjectDetailPage = () => {
             />
           </div>
 
-          <div className="km-container mb-10">
+          {loading ? (
+            <div className="w-full py-20 flex justify-center">
+              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+            </div>
+          ) : !current ? (
+            <div className="w-full py-20 flex justify-center text-foreground/50">Proyek tidak ditemukan.</div>
+          ) : (
+            <>
+              <div className="km-container mb-10">
             <CardGlare roundedClass="rounded-2xl">
               <div className="rounded-2xl border border-foreground/10 overflow-hidden bg-foreground/[0.03] backdrop-blur-sm">
                 <div className="relative w-full" style={{ aspectRatio: "16/8" }}>
@@ -138,17 +155,27 @@ const ProjectDetailPage = () => {
                     <h2 className="text-sm font-semibold text-foreground/80 tracking-wide uppercase">
                       Gambaran umum
                     </h2>
-                    <p className="text-sm sm:text-base text-foreground/70 leading-relaxed">
-                      Proyek ini dirancang sebagai studi kasus untuk menampilkan
-                      bagaimana sebuah antarmuka modern dapat membantu pengguna
-                      berinteraksi dengan data secara nyaman, terstruktur, dan
-                      efisien di berbagai ukuran layar.
-                    </p>
-                    <p className="text-sm sm:text-base text-foreground/65 leading-relaxed">
-                      Fokus utama berada pada pengalaman pengguna, kecepatan
-                      render, serta konsistensi visual antara bagian publik dan
-                      dashboard internal.
-                    </p>
+                    {current.overview && current.overview.length > 0 ? (
+                      current.overview.map((p, i) => (
+                        <p key={i} className="text-sm sm:text-base text-foreground/70 leading-relaxed">
+                          {p}
+                        </p>
+                      ))
+                    ) : (
+                      <>
+                        <p className="text-sm sm:text-base text-foreground/70 leading-relaxed">
+                          Proyek ini dirancang sebagai studi kasus untuk menampilkan
+                          bagaimana sebuah antarmuka modern dapat membantu pengguna
+                          berinteraksi dengan data secara nyaman, terstruktur, dan
+                          efisien di berbagai ukuran layar.
+                        </p>
+                        <p className="text-sm sm:text-base text-foreground/65 leading-relaxed">
+                          Fokus utama berada pada pengalaman pengguna, kecepatan
+                          render, serta konsistensi visual antara bagian publik dan
+                          dashboard internal.
+                        </p>
+                      </>
+                    )}
                   </div>
 
                   <div className="space-y-3">
@@ -166,9 +193,7 @@ const ProjectDetailPage = () => {
                       ))}
                     </div>
                     <p className="text-sm sm:text-base text-foreground/65 leading-relaxed">
-                      Setiap teknologi dipilih agar mudah dirawat, mendukung
-                      pengembangan jangka panjang, dan nyaman untuk kolaborasi
-                      dengan developer lain.
+                      {current.techDesc || "Setiap teknologi dipilih agar mudah dirawat, mendukung pengembangan jangka panjang, dan nyaman untuk kolaborasi dengan developer lain."}
                     </p>
                   </div>
 
@@ -177,10 +202,16 @@ const ProjectDetailPage = () => {
                       Peran dan fokus
                     </h2>
                     <ul className="space-y-1.5 text-sm sm:text-base text-foreground/70 leading-relaxed">
-                      <li>Perancangan struktur layout dan komponen UI.</li>
-                      <li>Implementasi state dan alur interaksi utama.</li>
-                      <li>Optimasi performa untuk halaman dengan konten dinamis.</li>
-                      <li>Penyesuaian tampilan responsif di berbagai perangkat.</li>
+                      {current.roles && current.roles.length > 0 ? (
+                        current.roles.map((r, i) => <li key={i}>{r}</li>)
+                      ) : (
+                        <>
+                          <li>Perancangan struktur layout dan komponen UI.</li>
+                          <li>Implementasi state dan alur interaksi utama.</li>
+                          <li>Optimasi performa untuk halaman dengan konten dinamis.</li>
+                          <li>Penyesuaian tampilan responsif di berbagai perangkat.</li>
+                        </>
+                      )}
                     </ul>
                   </div>
                 </div>
@@ -195,12 +226,14 @@ const ProjectDetailPage = () => {
               highlightClassName="text-sky-400"
               description="Beberapa proyek lain yang memiliki pendekatan serupa dalam hal desain dan pengalaman pengguna."
             />
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {others.map((p) => (
-                <ProjectCard key={p.slug} p={p} />
-              ))}
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {others.map((p) => (
+                  <ProjectCard key={p.slug} p={p} />
+                ))}
+              </div>
             </div>
-          </div>
+          </>
+          )}
         </section>
       </main>
       <Footer />

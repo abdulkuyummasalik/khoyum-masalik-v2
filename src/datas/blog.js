@@ -11,6 +11,11 @@ export const posts = [
     readTime: "5 min read",
     url: "#",
     slug: "animasi-halus-react-ux",
+    content: [
+      "Artikel ini ditulis sebagai rangkuman praktik yang sering digunakan ketika membangun antarmuka modern. Fokus utamanya adalah membuat setiap interaksi terasa halus, responsif, dan selaras dengan identitas brand.",
+      "Pendekatan yang digunakan menyeimbangkan antara sisi visual dan teknis. Setiap animasi, komponen, dan layout dipikirkan agar tidak mengorbankan performa, terutama di perangkat mobile dengan koneksi terbatas.",
+      "Selain itu, struktur komponen dan penamaan juga dibuat rapi agar mudah dipelihara dan dikembangkan oleh tim di masa depan. Dengan demikian, artikel ini bukan hanya bicara tampilan, tetapi juga bagaimana menjaganya tetap scalable."
+    ]
   },
   {
     id: 2,
@@ -24,6 +29,11 @@ export const posts = [
     readTime: "7 min read",
     url: "#",
     slug: "design-system-kecil-untuk-tim",
+    content: [
+      "Artikel ini ditulis sebagai rangkuman praktik yang sering digunakan ketika membangun antarmuka modern. Fokus utamanya adalah membuat setiap interaksi terasa halus, responsif, dan selaras dengan identitas brand.",
+      "Pendekatan yang digunakan menyeimbangkan antara sisi visual dan teknis. Setiap animasi, komponen, dan layout dipikirkan agar tidak mengorbankan performa, terutama di perangkat mobile dengan koneksi terbatas.",
+      "Selain itu, struktur komponen dan penamaan juga dibuat rapi agar mudah dipelihara dan dikembangkan oleh tim di masa depan. Dengan demikian, artikel ini bukan hanya bicara tampilan, tetapi juga bagaimana menjaganya tetap scalable."
+    ]
   },
   {
     id: 3,
@@ -37,6 +47,11 @@ export const posts = [
     readTime: "6 min read",
     url: "#",
     slug: "optimasi-web-bundle-caching-lazy-loading",
+    content: [
+      "Artikel ini ditulis sebagai rangkuman praktik yang sering digunakan ketika membangun antarmuka modern. Fokus utamanya adalah membuat setiap interaksi terasa halus, responsif, dan selaras dengan identitas brand.",
+      "Pendekatan yang digunakan menyeimbangkan antara sisi visual dan teknis. Setiap animasi, komponen, dan layout dipikirkan agar tidak mengorbankan performa, terutama di perangkat mobile dengan koneksi terbatas.",
+      "Selain itu, struktur komponen dan penamaan juga dibuat rapi agar mudah dipelihara dan dikembangkan oleh tim di masa depan. Dengan demikian, artikel ini bukan hanya bicara tampilan, tetapi juga bagaimana menjaganya tetap scalable."
+    ]
   },
   {
     id: 4,
@@ -50,6 +65,11 @@ export const posts = [
     readTime: "8 min read",
     url: "#",
     slug: "memahami-css-grid-flexbox-mendalam",
+    content: [
+      "Artikel ini ditulis sebagai rangkuman praktik yang sering digunakan ketika membangun antarmuka modern. Fokus utamanya adalah membuat setiap interaksi terasa halus, responsif, dan selaras dengan identitas brand.",
+      "Pendekatan yang digunakan menyeimbangkan antara sisi visual dan teknis. Setiap animasi, komponen, dan layout dipikirkan agar tidak mengorbankan performa, terutama di perangkat mobile dengan koneksi terbatas.",
+      "Selain itu, struktur komponen dan penamaan juga dibuat rapi agar mudah dipelihara dan dikembangkan oleh tim di masa depan. Dengan demikian, artikel ini bukan hanya bicara tampilan, tetapi juga bagaimana menjaganya tetap scalable."
+    ]
   },
 ];
 

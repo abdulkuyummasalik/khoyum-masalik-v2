@@ -2,16 +2,17 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
+import { useSettings } from "../context/SettingsContext";
 
-import { NAV_ITEMS } from "../datas/nav";
-
-const LOGO = "https://www.abdulkuyummasalik.my.id/khoyum.jpg";
+const LOGO = "/km.png";
 const CONTACT_SECTION = "contact";
 
 const Navbar = () => {
   const [active, setActive] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { nav } = useSettings();
+  const navItems = nav?.items || [];
   const mobileRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -134,7 +135,7 @@ const Navbar = () => {
 
           {/* ── Desktop nav ── */}
           <ul className="hidden md:flex items-center gap-0.5 flex-1 justify-center list-none m-0 p-0">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isPage = item.type === "page";
               const isSection = item.type === "section";
               const isActive =
@@ -277,7 +278,7 @@ const Navbar = () => {
           }}
         >
           <div className="p-2 flex flex-col gap-1">
-            {[...NAV_ITEMS, { label: "Kontak", type: "section", target: CONTACT_SECTION }].map(
+            {[...navItems, { label: "Kontak", type: "section", target: CONTACT_SECTION }].map(
               (item) => {
                 const isPage = item.type === "page";
                 const isSection = item.type === "section";
