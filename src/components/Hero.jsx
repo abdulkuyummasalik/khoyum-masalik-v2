@@ -43,7 +43,6 @@ const Hero = () => {
             enableMobileTilt={true}
             onContactClick={() => console.log("Kontak diklik")}
             behindGlowColor="rgba(125, 190, 255, 0.67)"
-            iconUrl="/assets/demo/iconpattern.png"
             behindGlowEnabled
             innerGradient="linear-gradient(145deg, #60496e8c 0%, #71C4FF44 100%)"
           />
