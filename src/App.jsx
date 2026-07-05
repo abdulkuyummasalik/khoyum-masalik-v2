@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import {
   Hero,
   About,
@@ -16,31 +16,31 @@ import {
 } from "./sections";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import SplashCursor from "./components/SplashCursor";
-import DotGrid from "./components/DotGrid";
-import PageLoader from "./components/PageLoader";
-import ProjectsPage from "./components/ProjectsPage";
-import ProjectDetailPage from "./components/ProjectDetailPage";
-import GalleryPage from "./components/GalleryPage";
-import GalleryDetailPage from "./components/GalleryDetailPage";
-import BlogPage from "./components/BlogPage";
-import BlogDetailPage from "./components/BlogDetailPage";
 import Seo from "./components/Seo";
 import { Toaster } from "sonner";
 import { SettingsProvider, useSettings } from "./context/SettingsContext";
-import Login from "./pages/admin/Login";
-import AdminLayout from "./layouts/AdminLayout";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import ProtectedRoute from "./components/ProtectedRoute";
-import ProjectsAdmin from "./pages/admin/ProjectsAdmin";
-import GalleryAdmin from "./pages/admin/GalleryAdmin";
-import ServicesAdmin from "./pages/admin/ServicesAdmin";
-import BlogAdmin from "./pages/admin/BlogAdmin";
-import TestimonialsAdmin from "./pages/admin/TestimonialsAdmin";
-import AboutAdmin from "./pages/admin/AboutAdmin";
-import SkillsAdmin from "./pages/admin/SkillsAdmin";
-import ExperienceAdmin from "./pages/admin/ExperienceAdmin";
-import SettingsAdmin from "./pages/admin/SettingsAdmin";
+import SplashCursor from "./components/SplashCursor";
+import DotGrid from "./components/DotGrid";
+import PageLoader from "./components/PageLoader";
+const ProjectsPage = lazy(() => import("./components/ProjectsPage"));
+const ProjectDetailPage = lazy(() => import("./components/ProjectDetailPage"));
+const GalleryPage = lazy(() => import("./components/GalleryPage"));
+const GalleryDetailPage = lazy(() => import("./components/GalleryDetailPage"));
+const BlogPage = lazy(() => import("./components/BlogPage"));
+const BlogDetailPage = lazy(() => import("./components/BlogDetailPage"));
+const Login = lazy(() => import("./pages/admin/Login"));
+const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
+const ProjectsAdmin = lazy(() => import("./pages/admin/ProjectsAdmin"));
+const GalleryAdmin = lazy(() => import("./pages/admin/GalleryAdmin"));
+const ServicesAdmin = lazy(() => import("./pages/admin/ServicesAdmin"));
+const BlogAdmin = lazy(() => import("./pages/admin/BlogAdmin"));
+const TestimonialsAdmin = lazy(() => import("./pages/admin/TestimonialsAdmin"));
+const AboutAdmin = lazy(() => import("./pages/admin/AboutAdmin"));
+const SkillsAdmin = lazy(() => import("./pages/admin/SkillsAdmin"));
+const ExperienceAdmin = lazy(() => import("./pages/admin/ExperienceAdmin"));
+const SettingsAdmin = lazy(() => import("./pages/admin/SettingsAdmin"));
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -134,8 +134,9 @@ const AppContent = () => {
         CURL={0.5}
         COLOR_UPDATE_SPEED={15}
       />
-      <Routes>
-        <Route path="/" element={<Home />} />
+      <Suspense fallback={<PageLoader variant="route" isLoading={true} />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
         <Route
           path="/projects"
           element={
@@ -211,6 +212,7 @@ const AppContent = () => {
           <Route path="settings" element={<SettingsAdmin />} />
         </Route>
       </Routes>
+      </Suspense>
     </>
   );
 };

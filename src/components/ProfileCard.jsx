@@ -372,6 +372,7 @@ const ProfileCardComponent = ({
 
   // Complex styles that require CSS variables and can't be done with Tailwind
   const shineStyle = {
+    display: iconUrl ? "block" : "none",
     maskImage: "var(--icon)",
     maskMode: "luminance",
     maskRepeat: "repeat",

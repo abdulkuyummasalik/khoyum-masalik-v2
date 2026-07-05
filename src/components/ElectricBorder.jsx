@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, memo } from "react";
 
 function hexToRgba(hex, alpha = 1) {
   if (!hex) return `rgba(0,0,0,${alpha})`;
@@ -364,4 +364,4 @@ const ElectricBorder = ({
   );
 };
 
-export default ElectricBorder;
+export default memo(ElectricBorder);

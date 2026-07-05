@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, memo } from "react";
 import { gsap } from "gsap";
 
 function lerp(a, b, n) {
@@ -1085,7 +1085,7 @@ const variantMap = {
   8: ImageTrailVariant8,
 };
 
-export default function ImageTrail({ items = [], variant = 1 }) {
+const ImageTrailComponent = ({ items = [], variant = 1 }) => {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -1114,3 +1114,5 @@ export default function ImageTrail({ items = [], variant = 1 }) {
     </div>
   );
 }
+
+export default memo(ImageTrailComponent);
