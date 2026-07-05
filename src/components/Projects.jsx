@@ -355,8 +355,8 @@ const Projects = () => {
       <div className="relative z-10">
         <div className="km-container text-center">
           <SectionHeader
-            titlePrefix="Proyek yang"
-            titleHighlight="saya kerjakan"
+            titlePrefix="Kontribusi yang"
+            titleHighlight="Saya Berikan"
             highlightClassName="text-emerald-400"
             description="Beberapa proyek pilihan yang menunjukkan kualitas, performa, dan perhatian penuh pada detail."
           />
@@ -367,7 +367,7 @@ const Projects = () => {
       <div className="km-container relative z-10 mb-12">
         {loading ? (
           <div className="w-full h-96 flex items-center justify-center">
-             <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+            <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
           </div>
         ) : (
           <FeaturedSlider featuredProjects={featured} />

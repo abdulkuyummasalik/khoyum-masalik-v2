@@ -6,7 +6,7 @@ import { AdminModal } from "../../components/ui/AdminModal";
 import ImageUpload from "../../components/ui/ImageUpload";
 import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { featuredProjects } from "../../datas/projects";
 
 export default function ProjectsAdmin() {
@@ -19,6 +19,7 @@ export default function ProjectsAdmin() {
     title: "",
     description: "",
     image: "",
+    gallery: [],
     tags: "",
     liveUrl: "",
     repoUrl: "",
@@ -51,6 +52,7 @@ export default function ProjectsAdmin() {
       setEditingId(project.id);
       setFormData({
         ...project,
+        gallery: project.gallery || [],
         tags: project.tags?.join(", ") || "",
         roles: project.roles?.join(", ") || "",
         overview: project.overview || "",
@@ -59,7 +61,7 @@ export default function ProjectsAdmin() {
     } else {
       setEditingId(null);
       setFormData({
-        title: "", description: "", image: "", tags: "", liveUrl: "", repoUrl: "", category: "", slug: "", overview: "", techDesc: "", roles: ""
+        title: "", description: "", image: "", gallery: [], tags: "", liveUrl: "", repoUrl: "", category: "", slug: "", overview: "", techDesc: "", roles: ""
       });
     }
     setIsModalOpen(true);
@@ -252,12 +254,50 @@ export default function ProjectsAdmin() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs text-foreground/70">Gambar Proyek</label>
+              <label className="text-xs text-foreground/70">Gambar Utama (Thumbnail/Banner)</label>
               <ImageUpload 
                 value={formData.image}
                 onChange={(val) => setFormData({...formData, image: val})}
                 moduleName="proyek"
               />
+            </div>
+
+            <div className="space-y-2 border border-foreground/10 p-4 rounded-xl bg-foreground/5">
+              <label className="text-xs font-semibold text-foreground/90 block mb-2">Galeri Proyek (Opsional - Multi Foto)</label>
+              {formData.gallery.map((url, i) => (
+                <div key={i} className="flex gap-3 items-start bg-background/50 p-3 rounded-lg border border-foreground/10">
+                  <div className="flex-1">
+                    <ImageUpload 
+                      value={url}
+                      onChange={(val) => {
+                        const newG = [...formData.gallery];
+                        newG[i] = val;
+                        setFormData({...formData, gallery: newG});
+                      }}
+                      moduleName="proyek"
+                    />
+                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => {
+                      const newG = [...formData.gallery];
+                      newG.splice(i, 1);
+                      setFormData({...formData, gallery: newG});
+                    }}
+                    className="p-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg transition-colors flex-shrink-0"
+                    title="Hapus foto galeri ini"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+              <button 
+                type="button"
+                onClick={() => setFormData({...formData, gallery: [...formData.gallery, ""]})}
+                className="w-full py-3 border border-dashed border-foreground/20 rounded-lg text-sm text-foreground/60 hover:text-foreground/90 hover:bg-foreground/5 hover:border-foreground/40 transition-colors flex items-center justify-center gap-2 mt-2 font-medium"
+              >
+                <Plus className="w-4 h-4" /> Tambah Foto Galeri
+              </button>
             </div>
 
             <div className="space-y-1">

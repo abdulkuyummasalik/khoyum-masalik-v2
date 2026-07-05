@@ -219,6 +219,30 @@ const ProjectDetailPage = () => {
             </CardGlare>
           </div>
 
+          {current.gallery && current.gallery.length > 0 && (
+            <div className="km-container mb-12 sm:mb-16">
+              <SectionHeader
+                titlePrefix="Galeri"
+                titleHighlight="Proyek"
+                highlightClassName="text-fuchsia-400"
+                description="Kumpulan tangkapan layar dan dokumentasi tambahan untuk proyek ini."
+              />
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {current.gallery.map((url, i) => (
+                  <CardGlare key={i} roundedClass="rounded-xl">
+                    <div className="w-full h-full rounded-xl overflow-hidden border border-foreground/10 bg-foreground/[0.02]">
+                      <img
+                        src={url}
+                        alt={`${current.title} screenshot ${i+1}`}
+                        className="w-full h-48 sm:h-56 object-cover hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                  </CardGlare>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="km-container">
             <SectionHeader
               titlePrefix="Proyek"
