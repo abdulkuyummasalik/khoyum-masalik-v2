@@ -45,7 +45,7 @@ export default function PageLoader({ variant = "initial", isLoading = false }) {
   const [loaderIndex, setLoaderIndex] = useState(0);
   const [minTimePassed, setMinTimePassed] = useState(false);
   const Loader = loaders[loaderIndex];
-  
+
   const isInitial = variant === "initial";
   const showDuration = isInitial ? 1000 : 450;
   const fadeDuration = isInitial ? 400 : 250;
@@ -135,7 +135,7 @@ export default function PageLoader({ variant = "initial", isLoading = false }) {
                   Khoyum Masalik
                 </p>
                 <p className="text-xs sm:text-sm text-foreground/65">
-                  Frontend Web Developer
+                  Software Engineer
                 </p>
               </div>
             </div>
