@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 function SplashCursor({
   SIM_RESOLUTION = 128,
@@ -18,8 +18,22 @@ function SplashCursor({
   TRANSPARENT = true,
 }) {
   const canvasRef = useRef(null);
+  const [isMobileOrTouch, setIsMobileOrTouch] = useState(false);
 
   useEffect(() => {
+    const checkDevice = () => {
+      const hasTouch = window.matchMedia("(pointer: coarse)").matches ||
+                       (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+                       window.innerWidth < 768;
+      setIsMobileOrTouch(hasTouch);
+    };
+    checkDevice();
+    window.addEventListener("resize", checkDevice);
+    return () => window.removeEventListener("resize", checkDevice);
+  }, []);
+
+  useEffect(() => {
+    if (isMobileOrTouch) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -1240,6 +1254,8 @@ function SplashCursor({
     BACK_COLOR,
     TRANSPARENT,
   ]);
+
+  if (isMobileOrTouch) return null;
 
   return (
     <div className="fixed top-0 left-0 z-50 pointer-events-none w-full h-full">
