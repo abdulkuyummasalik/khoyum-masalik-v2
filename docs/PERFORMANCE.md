@@ -28,3 +28,27 @@ Temuan utama baseline:
 - `import * as SiIcons from "react-icons/si"` membawa seluruh pack (~5 MB) ke publik; `import * as LucideIcons` serupa.
 - reCAPTCHA & Firebase Analytics dimuat saat load (third-party cookies → Best Practices 77).
 - Source map tidak valid / inspector issues; font Google tanpa preload; tidak ada header cache.
+
+## Sesudah optimasi (Fase 1–4)
+
+Metode sama (Lighthouse CLI, build produksi lokal, `/`).
+
+| Metrik | Mobile sebelum → sesudah | Desktop sebelum → sesudah |
+|---|---|---|
+| Performance | 26 → **90** | 53 → **91** |
+| Accessibility | 96 → 97 | 100 → 100 |
+| Best Practices | 77 → **100** | 77 → **100** |
+| SEO | 100 → 100 | 100 → 100 |
+| FCP | 5.0 s → 1.5 s | 0.4 s → 0.3 s |
+| LCP | 11.3 s → 1.7 s | 2.8 s → 1.2 s |
+| TBT | 51.700 ms → 370 ms | 530 ms → 180 ms |
+| CLS | 0.016 → 0.021 | 0.005 → 0.002 |
+| Speed Index | 22.1 s → 3.4 s | 7.1 s → 1.4 s |
+| Transfer | 6.242 KiB → 479 KiB | 6.153 KiB → 488 KiB |
+
+Bundle: entry `index-*.js` 1.560 kB → ±107 kB; pack ikon 4,9 MB tidak lagi dimuat di halaman publik (hanya fallback lazy).
+
+Penyebab utama perbaikan: animasi canvas/rAF hanya berjalan saat terlihat (ElectricBorder dll), pemecahan chunk + ikon tree-shaken, Firestore Lite + Auth/Analytics dipisah, reCAPTCHA & iframe Drive lazy, font self-host, avatar WebP.
+
+Sisa: `target-size` (a11y mobile 97) pada elemen kecil lain, TBT mobile 370 ms, CLS mobile 0.021 (masih di bawah 0.1).
+Catatan: skor di mesin/jaringan Anda bisa berbeda; ukur ulang di PageSpeed Insights setelah deploy (header cache Vercel baru efektif di produksi).

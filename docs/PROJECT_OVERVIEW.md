@@ -213,3 +213,18 @@ Duplikasi pola: halaman daftar/detail (Projects/Gallery/Blog) masing-masing `get
 | Fase 1 — Bug & SEO | og-meta: escape HTML/JSON-LD, sanitasi path, tanpa redirect; vercel.json: bot rewrite tidak menangkap aset statis; jobTitle → "Software Engineer"; `lang="id"`; halaman 404; dialog ketik-nama-modul untuk semua Seed (+ Seed Semua); helper `shared/firestore.js` |
 | Fase 2 — Performa | DotGrid/SplashCursor hanya desktop & non-admin & non-reduced-motion (lazy); reduced-motion untuk AnimatedContent/TextType/ImageTrail; lazy-load section & Footer dengan retry scroll `state.scrollTo`; `loading="lazy" decoding="async"` |
 | Fase 3 — Pembersihan | Hapus 7 dependency tak terpakai, `react.svg`, CV pdf; `@apply` duplikat; env Cloudinary di `.env.example`; fix URL Unsplash gallery. `LogoLoop.jsx` dipertahankan (dipakai Skills) |
+
+### Update: logo pengalaman
+- Koleksi `experience` punya field opsional `logo` (URL gambar). `ExperienceEducation.jsx` menampilkannya di kotak putih rounded 40px (`object-contain`, Cloudinary f_auto,q_auto,w_96); tanpa logo tampilan lama.
+- Admin Experience: input logo via `ImageUpload` (modul `pengalaman`).
+- Seed `datas/experienceEducation.js`: ditambah entri id 0 (PT Anagile Kharisma Utama, Application Developer IBM Maximo, Okt 2026 – Sekarang) dan logo untuk 5 instansi. Sorting memakai `orderId` naik, jadi id 0 tampil paling atas.
+- JSON-LD (`Seo.jsx`, `og-meta.js`) tidak memakai data pengalaman — tidak terpengaruh.
+
+## Update optimasi (putaran 2)
+- **Struktur baru:** `shared/firestore.js`; `scripts/prerender-routes.js` (HTML statis /projects /gallery /blog; build = vite build → generate-sitemap → prerender); `src/lib/{data,image,url,iconRegistry,firebaseAuth,typedConfirm}.js`; `src/hooks/useMediaQuery.js`; `src/components/{DynamicIcon,NoIndex,NotFound}.jsx`.
+- **Aset (public/):** favicon.ico/16/32/48, apple-touch-icon, icon-192/512, icon-maskable-512, site.webmanifest, og-default.png (1200×630), km.webp (+ km.png terkompres), fonts/*.woff2 (self-host, latin).
+- **Data:** komponen publik memakai `lib/data.js` (cache + dedupe, query `where slug` + `limit(1)`, landing proyek `limit(6)`); Firestore **Lite**; Auth hanya di chunk admin; Analytics lazy.
+- **Cache (vercel.json):** `/assets`, `/fonts` immutable 1 tahun; gambar statis 30 hari; index/sitemap/robots/manifest must-revalidate; header keamanan dasar. `SettingsContext` cache localStorage v3 + TTL + SWR.
+- **SEO:** `Seo.jsx` baru (JSON-LD + BreadcrumbList, noindex admin/login/404), sitemap dengan image + lastmod.
+- Temuan selesai: lint bersih, ElectricBorder/animasi berhenti di luar viewport, bundle utama ±107 kB.
+- Riwayat: Fase 0–4 + logo pengalaman; hasil ukur di `docs/PERFORMANCE.md`.
