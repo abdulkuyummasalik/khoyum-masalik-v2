@@ -5,7 +5,7 @@ import ElectricBorder from "./ElectricBorder";
 
 export default function NotFound() {
   return (
-    <main className="relative z-10 min-h-screen flex items-center justify-center px-4 text-center">
+    <main id="main-content" className="relative z-10 min-h-screen flex items-center justify-center px-4 text-center">
       <Helmet>
         <title>404 — Halaman Tidak Ditemukan | Khoyum Masalik</title>
         <meta name="robots" content="noindex, nofollow" />

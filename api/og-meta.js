@@ -81,7 +81,10 @@ export default async function handler(req, res) {
         const seoDoc = await seoRes.json();
         const seoData = parseFirestoreDoc(seoDoc);
         if (seoData && seoData.site) {
-          if (seoData.site.defaultImage) metaImage = seoData.site.defaultImage;
+          // abaikan foto stok lama; pakai gambar brand lokal
+          if (seoData.site.defaultImage && !/photo-1498050108023/.test(seoData.site.defaultImage)) {
+            metaImage = seoData.site.defaultImage;
+          }
         }
         const pageKey = segments[0] || "home";
         if (seoData && seoData.pages && seoData.pages[pageKey]) {
@@ -264,9 +267,8 @@ export default async function handler(req, res) {
           "image": metaImage,
           "author": { "@id": `${BASE_URL}/#person` },
           ...(schemaType === "SoftwareApplication" ? {
-            "applicationCategory": "Web Application",
-            "operatingSystem": "All, Web Browser",
-            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser"
           } : {})
         }
       ]
@@ -299,12 +301,12 @@ export default async function handler(req, res) {
   <meta property="og:locale" content="id_ID" />
 
   <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="${eUrl}" />
-  <meta property="twitter:title" content="${eTitle}" />
-  <meta property="twitter:description" content="${eDesc}" />
-  <meta property="twitter:image" content="${eImage}" />
-  <meta property="twitter:creator" content="@khoyum_28" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="${eUrl}" />
+  <meta name="twitter:title" content="${eTitle}" />
+  <meta name="twitter:description" content="${eDesc}" />
+  <meta name="twitter:image" content="${eImage}" />
+  <meta name="twitter:creator" content="@khoyum_28" />
 
   <!-- JSON-LD Structured Data for Crawlers -->
   <script type="application/ld+json">${safeJsonLd(jsonLdGraph)}</script>

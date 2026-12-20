@@ -611,7 +611,7 @@ const ProfileCardComponent = ({
                         gridArea: "auto",
                       }}
                       type="button"
-                      aria-label={`Contact ${name || "user"}`}
+                      aria-label={`${contactText} — ${name || "pemilik portofolio"}`}
                     >
                       {contactText}
                     </button>

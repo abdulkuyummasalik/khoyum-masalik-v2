@@ -212,7 +212,7 @@ const About = () => {
           >
             <button
               className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 text-sm font-medium transition-colors"
-              onClick={() => window.open("mailto:khoyummasalik@gmail.com", "_blank")}
+              onClick={() => { window.location.href = "mailto:khoyummasalik@gmail.com"; }}
             >
               <Mail className="w-4 h-4" />
               <span>Mari berkolaborasi</span>

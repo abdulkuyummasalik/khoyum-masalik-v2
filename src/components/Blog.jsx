@@ -237,17 +237,22 @@ const Blog = () => {
                   <button
                     key={i}
                     onClick={() => handleDotClick(i)}
-                    className="transition-all duration-300 rounded-full"
-                    style={{
-                      width: currentIndex === i ? "20px" : "6px",
-                      height: "6px",
-                      background:
-                        currentIndex === i
-                          ? "linear-gradient(90deg, #34d399, #60a5fa)"
-                          : "rgba(255,255,255,0.2)",
-                    }}
+                    className="p-[9px] -m-[9px] flex items-center justify-center"
                     aria-label={`Go to slide ${i + 1}`}
-                  />
+                    aria-current={currentIndex === i ? "true" : undefined}
+                  >
+                    <span
+                      className="block transition-all duration-300 rounded-full"
+                      style={{
+                        width: currentIndex === i ? "20px" : "6px",
+                        height: "6px",
+                        background:
+                          currentIndex === i
+                            ? "linear-gradient(90deg, #34d399, #60a5fa)"
+                            : "rgba(255,255,255,0.2)",
+                      }}
+                    />
+                  </button>
                 ))}
               </div>
             </div>

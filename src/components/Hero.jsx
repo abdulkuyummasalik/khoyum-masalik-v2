@@ -48,6 +48,10 @@ const Hero = () => {
           />
         </div>
 
+        <h1 className="sr-only">
+          {heroData?.name || "Khoyum Masalik"} — {heroData?.title || "Software Engineer"}
+        </h1>
+
         {/* Text content */}
         <div className="text-center md:text-left w-full max-w-[90%] md:w-[550px] flex flex-col justify-center relative z-10">
           {/* ── Headline — cepat, sekali ketik, tidak loop ── */}
@@ -99,7 +103,7 @@ const Hero = () => {
           >
             <button
               className="w-full px-6 py-3 bg-transparent text-foreground rounded-lg transition-colors cursor-pointer hover:bg-foreground/5"
-              onClick={() => window.open(`mailto:${heroData?.email || "abdulkuyummasalik@gmail.com"}`, "_blank")}
+              onClick={() => { window.location.href = `mailto:${heroData?.email || "abdulkuyummasalik@gmail.com"}`; }}
             >
               <Mail className="inline-block mr-2" />
               Hubungi Saya

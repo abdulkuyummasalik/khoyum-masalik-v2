@@ -23,6 +23,7 @@ import { SettingsProvider, useSettings } from "./context/SettingsContext";
 const SplashCursor = lazy(() => import("./components/SplashCursor"));
 const DotGrid = lazy(() => import("./components/DotGrid"));
 import PageLoader from "./components/PageLoader";
+import NoIndex from "./components/NoIndex";
 import { useMediaQuery, REDUCED_MOTION_QUERY, SMALL_OR_TOUCH_QUERY } from "./hooks/useMediaQuery";
 const ProjectsPage = lazy(() => import("./components/ProjectsPage"));
 const ProjectDetailPage = lazy(() => import("./components/ProjectDetailPage"));
@@ -83,9 +84,10 @@ const Home = () => {
   }, [location.key, location.state]);
 
   return (
-    <main className="relative z-10">
+    <div className="relative z-10">
       <Navbar />
       <Seo pageKey="home" />
+      <main id="main-content" tabIndex={-1} className="outline-none">
       {isVisible("hero") && <Hero />}
       <Suspense fallback={<div className="min-h-screen" aria-hidden />}>
       {isVisible("about") && <About />}
@@ -100,9 +102,12 @@ const Home = () => {
       {isVisible("blog") && <Blog />}
       {isVisible("contact") && <Contact />}
       {isVisible("cta") && <CTA />}
-      <Footer />
       </Suspense>
-    </main>
+      </main>
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
+    </div>
   );
 };
 
@@ -132,7 +137,14 @@ const AppContent = () => {
   return (
     <>
       <Toaster theme="dark" position="top-center" richColors />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10001] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-background focus:text-foreground focus:border focus:border-foreground/30"
+      >
+        Lewati ke konten utama
+      </a>
       <ScrollToTop />
+      {isAppRoute && <NoIndex />}
       <PageLoader
         key={loaderKey}
         variant={isInitial ? "initial" : "route"}
@@ -183,12 +195,7 @@ const AppContent = () => {
             />
             <Route
               path="/projects/:slug"
-              element={
-                <>
-                  <Seo pageKey="projects" />
-                  <ProjectDetailPage />
-                </>
-              }
+              element={<ProjectDetailPage />}
             />
           </>
         )}
@@ -206,12 +213,7 @@ const AppContent = () => {
             />
             <Route
               path="/gallery/:slug"
-              element={
-                <>
-                  <Seo pageKey="gallery" />
-                  <GalleryDetailPage />
-                </>
-              }
+              element={<GalleryDetailPage />}
             />
           </>
         )}
@@ -229,12 +231,7 @@ const AppContent = () => {
             />
             <Route
               path="/blog/:slug"
-              element={
-                <>
-                  <Seo pageKey="blog" />
-                  <BlogDetailPage />
-                </>
-              }
+              element={<BlogDetailPage />}
             />
           </>
         )}

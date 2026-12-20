@@ -6,6 +6,7 @@ import CardGlare from "./CardGlare";
 import SectionHeader from "./SectionHeader";
 import { getCollection } from "../lib/data";
 import { responsive } from "../lib/image";
+import { isHttpUrl } from "../lib/url";
 const FeaturedSlider = ({ featuredProjects }) => {
   const [current, setCurrent] = useState(0);
   const [animKey, setAnimKey] = useState(0);
@@ -129,38 +130,42 @@ const FeaturedSlider = ({ featuredProjects }) => {
             {proj.description}
           </p>
           <div className="mt-4 sm:mt-5 flex items-center gap-3 flex-wrap">
-            <ElectricBorder
-              color="#10b981"
-              speed={1}
-              chaos={0.1}
-              style={{ borderRadius: 9999, display: "inline-block" }}
-            >
-              <a
-                href={proj.liveUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-emerald-600/80 hover:bg-emerald-500 transition-colors text-sm font-semibold text-white"
+            {isHttpUrl(proj.liveUrl) && (
+              <ElectricBorder
+                color="#10b981"
+                speed={1}
+                chaos={0.1}
+                style={{ borderRadius: 9999, display: "inline-block" }}
               >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>Kunjungi</span>
-              </a>
-            </ElectricBorder>
-            <ElectricBorder
-              color="#3b82f6"
-              speed={1}
-              chaos={0.1}
-              style={{ borderRadius: 9999, display: "inline-block" }}
-            >
-              <a
-                href={proj.repoUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 transition-colors text-sm text-white"
+                <a
+                  href={proj.liveUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-emerald-600/80 hover:bg-emerald-500 transition-colors text-sm font-semibold text-white"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Kunjungi</span>
+                </a>
+              </ElectricBorder>
+            )}
+            {isHttpUrl(proj.repoUrl) && (
+              <ElectricBorder
+                color="#3b82f6"
+                speed={1}
+                chaos={0.1}
+                style={{ borderRadius: 9999, display: "inline-block" }}
               >
-                <Github className="w-3.5 h-3.5" />
-                <span>Kode</span>
-              </a>
-            </ElectricBorder>
+                <a
+                  href={proj.repoUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 transition-colors text-sm text-white"
+                >
+                  <Github className="w-3.5 h-3.5" />
+                  <span>Kode</span>
+                </a>
+              </ElectricBorder>
+            )}
             <ElectricBorder
               color="#f43f5e"
               speed={1}
@@ -237,17 +242,22 @@ const FeaturedSlider = ({ featuredProjects }) => {
             <button
               key={i}
               onClick={() => goTo(i)}
-              className="rounded-full transition-all duration-300"
-              style={{
-                width: i === current ? "24px" : "7px",
-                height: "7px",
-                background:
-                  i === current
-                    ? "linear-gradient(90deg, #10b981, #34d399)"
-                    : "rgba(255,255,255,0.2)",
-              }}
+              className="p-[9px] -m-[9px] flex items-center justify-center"
               aria-label={`Slide ${i + 1}`}
-            />
+              aria-current={i === current ? "true" : undefined}
+            >
+              <span
+                className="block rounded-full transition-all duration-300"
+                style={{
+                  width: i === current ? "24px" : "7px",
+                  height: "7px",
+                  background:
+                    i === current
+                      ? "linear-gradient(90deg, #10b981, #34d399)"
+                      : "rgba(255,255,255,0.2)",
+                }}
+              />
+            </button>
           ))}
         </div>
       </div>
@@ -302,36 +312,40 @@ export const ProjectCard = ({ p }) => (
             </Link>
           </ElectricBorder>
           <div className="grid grid-cols-2 gap-2.5">
-            <ElectricBorder
-              color="#10b981"
-              speed={1}
-              chaos={0.12}
-              style={{ borderRadius: 10, display: "block" }}
-            >
-              <a
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-foreground/10 hover:bg-foreground/20 transition-colors px-3 py-2 text-sm text-foreground"
-                href={p.liveUrl}
-                target="_blank"
-                rel="noreferrer noopener"
+            {isHttpUrl(p.liveUrl) && (
+              <ElectricBorder
+                color="#10b981"
+                speed={1}
+                chaos={0.12}
+                style={{ borderRadius: 10, display: "block" }}
               >
-                <ExternalLink className="w-3.5 h-3.5" /> Kunjungi
-              </a>
-            </ElectricBorder>
-            <ElectricBorder
-              color="#3b82f6"
-              speed={1}
-              chaos={0.12}
-              style={{ borderRadius: 10, display: "block" }}
-            >
-              <a
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-foreground/10 hover:bg-foreground/10 transition-colors px-3 py-2 text-sm text-foreground"
-                href={p.repoUrl}
-                target="_blank"
-                rel="noreferrer noopener"
+                <a
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-foreground/10 hover:bg-foreground/20 transition-colors px-3 py-2 text-sm text-foreground"
+                  href={p.liveUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> Kunjungi
+                </a>
+              </ElectricBorder>
+            )}
+            {isHttpUrl(p.repoUrl) && (
+              <ElectricBorder
+                color="#3b82f6"
+                speed={1}
+                chaos={0.12}
+                style={{ borderRadius: 10, display: "block" }}
               >
-                <Github className="w-3.5 h-3.5" /> Kode
-              </a>
-            </ElectricBorder>
+                <a
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-foreground/10 hover:bg-foreground/10 transition-colors px-3 py-2 text-sm text-foreground"
+                  href={p.repoUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <Github className="w-3.5 h-3.5" /> Kode
+                </a>
+              </ElectricBorder>
+            )}
           </div>
         </div>
       </div>

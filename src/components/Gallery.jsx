@@ -283,17 +283,22 @@ const Gallery = () => {
               <button
                 key={i}
                 onClick={() => { setActiveIndex(i); resetAuto(); }}
-                className="transition-all duration-300"
-                style={{
-                  width: i === activeIndex ? 20 : 6,
-                  height: 6,
-                  borderRadius: 3,
-                  background: i === activeIndex
-                    ? "rgba(96,165,250,0.9)"
-                    : "rgba(255,255,255,0.25)",
-                }}
+                className="p-[9px] -m-[9px] flex items-center justify-center"
                 aria-label={`Go to slide ${i + 1}`}
-              />
+                aria-current={i === activeIndex ? "true" : undefined}
+              >
+                <span
+                  className="block transition-all duration-300"
+                  style={{
+                    width: i === activeIndex ? 20 : 6,
+                    height: 6,
+                    borderRadius: 3,
+                    background: i === activeIndex
+                      ? "rgba(96,165,250,0.9)"
+                      : "rgba(255,255,255,0.25)",
+                  }}
+                />
+              </button>
             ))}
           </div>
 

@@ -10,6 +10,8 @@ import { ProjectCard } from "./Projects";
 import { getCollection, getBySlug } from "../lib/data";
 
 import { responsive } from "../lib/image";
+import Seo from "./Seo";
+import { isHttpUrl } from "../lib/url";
 const ProjectDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -43,8 +45,9 @@ const ProjectDetailPage = () => {
 
   return (
     <>
+      <Seo pageKey="projects" itemData={current} />
       <Navbar />
-      <main className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
+      <main id="main-content" tabIndex={-1} className="outline-none relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
         <section className="w-full">
           <div className="km-container mb-6 sm:mb-8">
             <button
@@ -120,38 +123,42 @@ const ProjectDetailPage = () => {
                     </div>
 
                     <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row gap-2 sm:gap-3">
-                      <ElectricBorder
-                        color="#10b981"
-                        speed={1}
-                        chaos={0.1}
-                        style={{ borderRadius: 9999, display: "inline-block" }}
-                      >
-                        <a
-                          href={current.liveUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-emerald-500/90 hover:bg-emerald-400 transition-colors text-xs sm:text-sm font-semibold text-white"
+                      {isHttpUrl(current.liveUrl) && (
+                        <ElectricBorder
+                          color="#10b981"
+                          speed={1}
+                          chaos={0.1}
+                          style={{ borderRadius: 9999, display: "inline-block" }}
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Lihat Live</span>
-                        </a>
-                      </ElectricBorder>
-                      <ElectricBorder
-                        color="#3b82f6"
-                        speed={1}
-                        chaos={0.1}
-                        style={{ borderRadius: 9999, display: "inline-block" }}
-                      >
-                        <a
-                          href={current.repoUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors text-xs sm:text-sm text-white"
+                          <a
+                            href={current.liveUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-emerald-500/90 hover:bg-emerald-400 transition-colors text-xs sm:text-sm font-semibold text-white"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>Lihat Live</span>
+                          </a>
+                        </ElectricBorder>
+                      )}
+                      {isHttpUrl(current.repoUrl) && (
+                        <ElectricBorder
+                          color="#3b82f6"
+                          speed={1}
+                          chaos={0.1}
+                          style={{ borderRadius: 9999, display: "inline-block" }}
                         >
-                          <Github className="w-3.5 h-3.5" />
-                          <span>Lihat Kode</span>
-                        </a>
-                      </ElectricBorder>
+                          <a
+                            href={current.repoUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors text-xs sm:text-sm text-white"
+                          >
+                            <Github className="w-3.5 h-3.5" />
+                            <span>Lihat Kode</span>
+                          </a>
+                        </ElectricBorder>
+                      )}
                     </div>
                   </div>
                 </div>

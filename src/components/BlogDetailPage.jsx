@@ -9,6 +9,7 @@ import ElectricBorder from "./ElectricBorder";
 import { getCollection, getBySlug } from "../lib/data";
 
 import { responsive } from "../lib/image";
+import Seo from "./Seo";
 const BlogDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -47,8 +48,9 @@ const BlogDetailPage = () => {
 
   return (
     <>
+      <Seo pageKey="blog" itemData={current} />
       <Navbar />
-      <main className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
+      <main id="main-content" tabIndex={-1} className="outline-none relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
         <section className="w-full">
           <div className="km-container mb-6 sm:mb-8">
             <button
