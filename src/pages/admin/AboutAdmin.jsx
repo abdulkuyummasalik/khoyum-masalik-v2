@@ -7,6 +7,7 @@ import { Save, Plus, Trash2, Globe, Server, Zap, Layers, GitBranch, Code } from 
 import { aboutData } from "../../datas/about";
 import * as LucideIcons from "lucide-react";
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function AboutAdmin() {
   const [techStack, setTechStack] = useState([]);
   const [stats, setStats] = useState([
@@ -72,7 +73,7 @@ export default function AboutAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("about", {
       description: 'Ini akan menimpa data About dengan data default statis.',
       action: {
         label: 'Mulai Seed',

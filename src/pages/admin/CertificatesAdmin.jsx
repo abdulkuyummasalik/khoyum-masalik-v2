@@ -8,6 +8,7 @@ import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function CertificatesAdmin() {
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -231,7 +232,7 @@ export default function CertificatesAdmin() {
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <button
-            onClick={handleSeed}
+            onClick={() => typedConfirm("certificates", { description: "Ini akan memasukkan data sertifikat default ke database.", action: { onClick: handleSeed } })}
             className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-foreground/5 text-foreground px-4 py-2 rounded-xl font-semibold hover:bg-foreground/10 transition-colors border border-foreground/10"
           >
             Seed Data

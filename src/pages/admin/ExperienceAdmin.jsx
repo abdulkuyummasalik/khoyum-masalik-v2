@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Plus, Briefcase, GraduationCap } from "lucide-react";
 import { timelineData as staticTimeline } from "../../datas/experienceEducation";
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function ExperienceAdmin() {
   const [experiences, setExperiences] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -119,7 +120,7 @@ export default function ExperienceAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("experience", {
       description: 'Ini akan memasukkan data default ke database.',
       action: {
         label: 'Mulai',

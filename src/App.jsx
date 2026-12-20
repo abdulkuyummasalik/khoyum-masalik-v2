@@ -43,6 +43,7 @@ const SkillsAdmin = lazy(() => import("./pages/admin/SkillsAdmin"));
 const ExperienceAdmin = lazy(() => import("./pages/admin/ExperienceAdmin"));
 const CertificatesAdmin = lazy(() => import("./pages/admin/CertificatesAdmin"));
 const SettingsAdmin = lazy(() => import("./pages/admin/SettingsAdmin"));
+const NotFound = lazy(() => import("./components/NotFound"));
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -234,6 +235,7 @@ const AppContent = () => {
           <Route path="certificates" element={<CertificatesAdmin />} />
           <Route path="settings" element={<SettingsAdmin />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
     </>

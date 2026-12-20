@@ -5,31 +5,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseFirestoreValue } from "../shared/firestore.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PROJECT_ID = process.env.VITE_FIREBASE_PROJECT_ID || "portfolio-khoyum-masalik";
 const BASE_URL = "https://www.abdulkuyummasalik.my.id";
-
-function parseFirestoreValue(field) {
-  if (!field) return null;
-  if (field.stringValue !== undefined) return field.stringValue;
-  if (field.integerValue !== undefined) return Number(field.integerValue);
-  if (field.doubleValue !== undefined) return Number(field.doubleValue);
-  if (field.booleanValue !== undefined) return field.booleanValue;
-  if (field.arrayValue && field.arrayValue.values) {
-    return field.arrayValue.values.map(parseFirestoreValue);
-  }
-  if (field.mapValue && field.mapValue.fields) {
-    const obj = {};
-    for (const [key, val] of Object.entries(field.mapValue.fields)) {
-      obj[key] = parseFirestoreValue(val);
-    }
-    return obj;
-  }
-  return null;
-}
 
 async function fetchCollectionSlugs(collectionName) {
   const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${collectionName}?pageSize=100`;

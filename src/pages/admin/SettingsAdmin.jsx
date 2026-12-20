@@ -8,6 +8,7 @@ import { NAV_ITEMS as staticNavItems } from "../../datas/nav";
 import { FOOTER_TRAIL_IMAGES as staticFooterImages, footerNav as staticFooterNav, footerBio as staticFooterBio } from "../../datas/footer";
 import { seoConfig as staticSeoConfig } from "../../datas/seo";
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function SettingsAdmin() {
   const [activeTab, setActiveTab] = useState("nav");
   const [loading, setLoading] = useState(true);
@@ -116,7 +117,7 @@ export default function SettingsAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm(`settings-${activeTab}`, {
       description: 'Ini akan menimpa tab yang aktif dengan data default statis.',
       action: {
         label: 'Mulai',

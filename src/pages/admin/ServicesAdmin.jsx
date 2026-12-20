@@ -9,6 +9,7 @@ import { Plus } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { servicesData } from "../../datas/services";
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function ServicesAdmin() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -111,7 +112,7 @@ export default function ServicesAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("services", {
       description: 'Ini akan memasukkan data default ke database.',
       action: {
         label: 'Mulai',

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Plus, Star } from "lucide-react";
 import { testimonials as staticTestimonials } from "../../datas/testimonials";
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function TestimonialsAdmin() {
   const [testimonials, setTestimonials] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -110,7 +111,7 @@ export default function TestimonialsAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("testimonials", {
       description: 'Ini akan memasukkan data default ke database.',
       action: {
         label: 'Mulai',

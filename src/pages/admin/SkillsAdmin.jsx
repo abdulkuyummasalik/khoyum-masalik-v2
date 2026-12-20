@@ -7,6 +7,7 @@ import { Save, Plus, Trash2, X } from "lucide-react";
 import { skillsData } from "../../datas/skills";
 import * as SiIcons from 'react-icons/si';
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function SkillsAdmin() {
   const [skills, setSkills] = useState([]);
   const [skillGroups, setSkillGroups] = useState([]);
@@ -45,7 +46,7 @@ export default function SkillsAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("skills", {
       description: 'Ini akan menimpa data Skills dengan data default statis.',
       action: {
         label: 'Mulai Seed',

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { galleryProjects } from "../../datas/gallery";
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function GalleryAdmin() {
   const [gallery, setGallery] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -111,7 +112,7 @@ export default function GalleryAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("gallery", {
       description: 'Ini akan memasukkan data default ke database.',
       action: {
         label: 'Mulai',

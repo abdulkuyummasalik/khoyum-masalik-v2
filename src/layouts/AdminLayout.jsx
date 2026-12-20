@@ -1,3 +1,4 @@
+import { TypeToConfirmHost } from "../components/ui/TypeToConfirm";
 import { Link, useLocation, Outlet, useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { auth } from "../lib/firebase";
@@ -140,6 +141,7 @@ export default function AdminLayout() {
 
         <div className="flex-1 overflow-auto p-4 sm:p-8">
           <Outlet />
+          <TypeToConfirmHost />
         </div>
       </main>
     </div>

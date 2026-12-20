@@ -68,7 +68,7 @@ export const Seo = ({
         "alternateName": "Abdul Kuyum Masalik",
         "url": baseUrl,
         "image": image,
-        "jobTitle": "Senior Software Engineer",
+        "jobTitle": "Software Engineer",
         "alumniOf": {
           "@type": "EducationalOrganization",
           "name": "SMK Wikrama Bogor"

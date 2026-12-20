@@ -18,6 +18,7 @@ import { seoConfig } from "../../datas/seo";
 import { aboutData } from "../../datas/about";
 import { landingData } from "../../datas/landing";
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function AdminDashboard() {
   const [time, setTime] = useState(new Date());
   const [stats, setStats] = useState({
@@ -235,7 +236,7 @@ export default function AdminDashboard() {
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
             <ElectricBorder color="#10b981" speed={1} chaos={0.12} style={{ borderRadius: 12 }}>
               <button
-                onClick={handleSeedAll}
+                onClick={() => typedConfirm("SEED SEMUA", { description: "Seed massal akan MENGHAPUS lalu menimpa seluruh koleksi (proyek, galeri, layanan, blog, testimoni, pengalaman, skills, settings, about) dengan data contoh statis.", action: { onClick: handleSeedAll } })}
                 className="w-full flex items-center justify-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 border border-emerald-500/20 px-6 py-3 rounded-xl font-semibold transition-colors"
               >
                 <Database className="w-4 h-4" /> Seed Semua Data

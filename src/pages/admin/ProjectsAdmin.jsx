@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { featuredProjects } from "../../datas/projects";
 
+import { typedConfirm } from "../../components/ui/TypeToConfirm";
 export default function ProjectsAdmin() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -118,7 +119,7 @@ export default function ProjectsAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("projects", {
       description: 'Ini akan memasukkan data default ke database.',
       action: {
         label: 'Mulai',

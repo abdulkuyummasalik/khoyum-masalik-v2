@@ -38,7 +38,7 @@
       "destination": "/api/og-meta?path=/gallery/:slug*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|assets/|.*\\.[A-Za-z0-9]+$).*)",
       "has": [
         {
           "type": "header",
