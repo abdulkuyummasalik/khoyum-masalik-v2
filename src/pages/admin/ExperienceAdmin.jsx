@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore/lite";
+import ImageUpload from "../../components/ui/ImageUpload";
 import { db } from "../../lib/firebase";
 import { AdminTable } from "../../components/ui/AdminTable";
 import { AdminModal } from "../../components/ui/AdminModal";
@@ -22,7 +23,8 @@ export default function ExperienceAdmin() {
     period: "",
     description: "",
     skills: "",
-    link: "#"
+    link: "#",
+    logo: ""
   });
 
   useEffect(() => {
@@ -57,7 +59,8 @@ export default function ExperienceAdmin() {
         period: item.period,
         description: item.description,
         skills: item.skills ? item.skills.join(", ") : "",
-        link: item.link || "#"
+        link: item.link || "#",
+        logo: item.logo || ""
       });
     } else {
       setEditingId(null);
@@ -68,7 +71,8 @@ export default function ExperienceAdmin() {
         period: "",
         description: "",
         skills: "",
-        link: "#"
+        link: "#",
+        logo: ""
       });
     }
     setIsModalOpen(true);
@@ -136,6 +140,7 @@ export default function ExperienceAdmin() {
                 description: t.description,
                 skills: t.skills,
                 link: t.link,
+                logo: t.logo || "",
                 createdAt: Date.now()
               });
             }
@@ -290,6 +295,15 @@ export default function ExperienceAdmin() {
               value={formData.skills}
               placeholder="React, Node.js, Go"
               onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-foreground/70">Logo Instansi (Opsional)</label>
+            <ImageUpload
+              value={formData.logo}
+              onChange={(val) => setFormData({ ...formData, logo: val })}
+              moduleName="pengalaman"
             />
           </div>
 

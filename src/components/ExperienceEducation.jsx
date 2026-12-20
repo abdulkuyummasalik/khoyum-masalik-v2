@@ -4,6 +4,7 @@ import SectionHeader from './SectionHeader';
 import { Briefcase, GraduationCap, Calendar, ArrowUpRight } from 'lucide-react';
 import CardGlare from './CardGlare';
 import { getCollection } from "../lib/data";
+import { imageUrl } from "../lib/image";
 
 const TimelineItem = ({ item, index }) => {
   const isEven = index % 2 === 0;
@@ -35,6 +36,19 @@ const TimelineItem = ({ item, index }) => {
             </h3>
 
             <div className={`flex items-center gap-2 text-muted-foreground text-sm mb-3 font-medium ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
+              {item.logo && (
+                <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-white p-1 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={imageUrl(item.logo, 96)}
+                    alt={item.company}
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain"
+                  />
+                </span>
+              )}
               {item.type === 'experience' ? <Briefcase className="w-4 h-4 text-emerald-400" /> : <GraduationCap className="w-4 h-4 text-purple-400" />}
               {item.company}
             </div>
