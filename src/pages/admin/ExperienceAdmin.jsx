@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Plus, Briefcase, GraduationCap } from "lucide-react";
 import { timelineData as staticTimeline } from "../../datas/experienceEducation";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function ExperienceAdmin() {
   const [experiences, setExperiences] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { galleryProjects } from "../../datas/gallery";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function GalleryAdmin() {
   const [gallery, setGallery] = useState([]);
   const [loading, setLoading] = useState(true);

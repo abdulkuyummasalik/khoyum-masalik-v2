@@ -1,13 +1,16 @@
+import { lazy } from "react";
+
+// Hero eager (above the fold); section lain di-lazy-load.
 export { default as Hero } from "../components/Hero";
-export { default as About } from "../components/About";
-export { default as Skills } from "../components/Skills";
-export { default as Projects } from "../components/Projects";
-export { default as Services } from "../components/Services";
-export { default as ExperienceEducation } from "../components/ExperienceEducation";
-export { default as Gallery } from "../components/Gallery";
-export { default as Resume } from "../components/Resume";
-export { default as Testimonials } from "../components/Testimonials";
-export { default as Blog } from "../components/Blog";
-export { default as CTA } from "../components/CTA";
-export { default as Contact } from "../components/Contact";
-export { default as Certificates } from "../components/Certificates";
+export const About = lazy(() => import("../components/About"));
+export const Skills = lazy(() => import("../components/Skills"));
+export const Projects = lazy(() => import("../components/Projects"));
+export const Services = lazy(() => import("../components/Services"));
+export const ExperienceEducation = lazy(() => import("../components/ExperienceEducation"));
+export const Gallery = lazy(() => import("../components/Gallery"));
+export const Resume = lazy(() => import("../components/Resume"));
+export const Testimonials = lazy(() => import("../components/Testimonials"));
+export const Blog = lazy(() => import("../components/Blog"));
+export const CTA = lazy(() => import("../components/CTA"));
+export const Contact = lazy(() => import("../components/Contact"));
+export const Certificates = lazy(() => import("../components/Certificates"));

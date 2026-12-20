@@ -7,7 +7,7 @@ import { Save, Plus, Trash2, X } from "lucide-react";
 import { skillsData } from "../../datas/skills";
 import * as SiIcons from 'react-icons/si';
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function SkillsAdmin() {
   const [skills, setSkills] = useState([]);
   const [skillGroups, setSkillGroups] = useState([]);

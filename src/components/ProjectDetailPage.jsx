@@ -235,6 +235,8 @@ const ProjectDetailPage = () => {
                         src={url}
                         alt={`${current.title} screenshot ${i+1}`}
                         className="w-full h-48 sm:h-56 object-cover hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                        decoding="async"
                       />
                     </div>
                   </CardGlare>

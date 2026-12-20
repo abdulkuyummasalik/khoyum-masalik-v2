@@ -16,13 +16,14 @@ import {
   Certificates,
 } from "./sections";
 import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
+const Footer = lazy(() => import("./components/Footer"));
 import Seo from "./components/Seo";
 import { Toaster } from "sonner";
 import { SettingsProvider, useSettings } from "./context/SettingsContext";
-import SplashCursor from "./components/SplashCursor";
-import DotGrid from "./components/DotGrid";
+const SplashCursor = lazy(() => import("./components/SplashCursor"));
+const DotGrid = lazy(() => import("./components/DotGrid"));
 import PageLoader from "./components/PageLoader";
+import { useMediaQuery, REDUCED_MOTION_QUERY, SMALL_OR_TOUCH_QUERY } from "./hooks/useMediaQuery";
 const ProjectsPage = lazy(() => import("./components/ProjectsPage"));
 const ProjectDetailPage = lazy(() => import("./components/ProjectDetailPage"));
 const GalleryPage = lazy(() => import("./components/GalleryPage"));
@@ -66,12 +67,19 @@ const Home = () => {
     const target = location.state && location.state.scrollTo;
     if (!target) return;
     const id = target;
-    const el = document.getElementById(id);
-    if (el) {
-      setTimeout(() => {
+    // Section di-lazy-load: tunggu sampai elemen target ter-render (maks ~8 detik)
+    let tries = 0;
+    let timer;
+    const tryScroll = () => {
+      const el = document.getElementById(id);
+      if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 0);
-    }
+        return;
+      }
+      if (++tries < 80) timer = setTimeout(tryScroll, 100);
+    };
+    timer = setTimeout(tryScroll, 0);
+    return () => clearTimeout(timer);
   }, [location.key, location.state]);
 
   return (
@@ -79,6 +87,7 @@ const Home = () => {
       <Navbar />
       <Seo pageKey="home" />
       {isVisible("hero") && <Hero />}
+      <Suspense fallback={<div className="min-h-screen" aria-hidden />}>
       {isVisible("about") && <About />}
       {isVisible("skills") && <Skills />}
       {isVisible("services") && <Services />}
@@ -92,6 +101,7 @@ const Home = () => {
       {isVisible("contact") && <Contact />}
       {isVisible("cta") && <CTA />}
       <Footer />
+      </Suspense>
     </main>
   );
 };
@@ -111,6 +121,13 @@ const AppContent = () => {
     }
   }, [location.pathname]);
 
+  // Efek berat (WebGL/canvas) hanya untuk desktop, bukan route app (/admin, /login),
+  // dan hanya jika pengguna tidak meminta pengurangan gerak.
+  const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+  const isSmallOrTouch = useMediaQuery(SMALL_OR_TOUCH_QUERY);
+  const isAppRoute = location.pathname.startsWith("/admin") || location.pathname === "/login";
+  const fxEnabled = !prefersReducedMotion && !isSmallOrTouch && !isAppRoute;
+
   const loaderKey = isInitial ? "initial-loader" : `route-loader-${location.pathname}`;
 
   return (
@@ -123,26 +140,34 @@ const AppContent = () => {
         isLoading={isInitial ? dataLoading : false}
       />
       <div className="fixed inset-0 z-0 bg-neutral-950">
-        <DotGrid
-          dotSize={5}
-          gap={15}
-          baseColor="#271E37"
-          activeColor="#5227FF"
-          proximity={120}
-          shockRadius={250}
-          shockStrength={5}
-          resistance={750}
-          returnDuration={1.5}
-        />
+        {fxEnabled && (
+          <Suspense fallback={null}>
+            <DotGrid
+              dotSize={5}
+              gap={15}
+              baseColor="#271E37"
+              activeColor="#5227FF"
+              proximity={120}
+              shockRadius={250}
+              shockStrength={5}
+              resistance={750}
+              returnDuration={1.5}
+            />
+          </Suspense>
+        )}
       </div>
-      <SplashCursor
-        SPLAT_RADIUS={0.1}
-        SPLAT_FORCE={3000}
-        DENSITY_DISSIPATION={5.0}
-        VELOCITY_DISSIPATION={4.0}
-        CURL={0.5}
-        COLOR_UPDATE_SPEED={15}
-      />
+      {fxEnabled && (
+        <Suspense fallback={null}>
+          <SplashCursor
+            SPLAT_RADIUS={0.1}
+            SPLAT_FORCE={3000}
+            DENSITY_DISSIPATION={5.0}
+            VELOCITY_DISSIPATION={4.0}
+            CURL={0.5}
+            COLOR_UPDATE_SPEED={15}
+          />
+        </Suspense>
+      )}
       <Suspense fallback={<PageLoader variant="route" isLoading={true} />}>
         <Routes>
           <Route path="/" element={<Home />} />

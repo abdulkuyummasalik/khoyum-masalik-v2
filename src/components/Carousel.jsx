@@ -75,6 +75,7 @@ function CarouselItem({ item, index, itemWidth, round, trackItemOffset, x, trans
               alt={item.title ?? 'Carousel image'}
               className="w-full h-full object-cover"
               loading="lazy"
+              decoding="async"
             />
             <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
           </div>

@@ -9,6 +9,7 @@ import {
   useCallback,
 } from "react";
 import { gsap } from "gsap";
+import { prefersReducedMotion } from "../hooks/useMediaQuery";
 
 const TextType = ({
   text,
@@ -76,6 +77,7 @@ const TextType = ({
   useEffect(() => {
     if (showCursor && cursorRef.current) {
       gsap.set(cursorRef.current, { opacity: 1 });
+      if (prefersReducedMotion()) return;
       gsap.to(cursorRef.current, {
         opacity: 0,
         duration: cursorBlinkDuration,

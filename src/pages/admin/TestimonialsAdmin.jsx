@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Plus, Star } from "lucide-react";
 import { testimonials as staticTestimonials } from "../../datas/testimonials";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function TestimonialsAdmin() {
   const [testimonials, setTestimonials] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);

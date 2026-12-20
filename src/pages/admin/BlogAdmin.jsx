@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { posts as staticBlogs } from "../../datas/blog";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function BlogAdmin() {
   const [blogs, setBlogs] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);

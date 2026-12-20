@@ -18,7 +18,7 @@ import { seoConfig } from "../../datas/seo";
 import { aboutData } from "../../datas/about";
 import { landingData } from "../../datas/landing";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function AdminDashboard() {
   const [time, setTime] = useState(new Date());
   const [stats, setStats] = useState({

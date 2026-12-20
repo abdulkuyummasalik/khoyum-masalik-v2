@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { featuredProjects } from "../../datas/projects";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function ProjectsAdmin() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -1,20 +1,9 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
+import { registerTypedConfirmHandler } from "../../lib/typedConfirm";
 
 // Pengaman aksi berbahaya (Seed/Reset): pengguna harus mengetik frasa (nama modul)
-// sebelum aksi dijalankan. Pemakaian:
-//   typedConfirm("projects", { description, action: { onClick }, cancel })
-// <TypeToConfirmHost /> dipasang sekali di AdminLayout.
-
-let listener = null;
-
-export function typedConfirm(phrase, options = {}) {
-  if (!listener) {
-    console.error("TypeToConfirmHost belum dipasang; aksi dibatalkan.");
-    return;
-  }
-  listener({ phrase, ...options });
-}
+// sebelum aksi dijalankan. Pemicu: lib/typedConfirm.js; <TypeToConfirmHost /> dipasang sekali di AdminLayout.
 
 export function TypeToConfirmHost() {
   const [req, setReq] = useState(null);
@@ -22,13 +11,10 @@ export function TypeToConfirmHost() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    listener = (r) => {
+    return registerTypedConfirmHandler((r) => {
       setText("");
       setReq(r);
-    };
-    return () => {
-      listener = null;
-    };
+    });
   }, []);
 
   if (!req) return null;

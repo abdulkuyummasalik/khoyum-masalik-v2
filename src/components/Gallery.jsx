@@ -209,6 +209,7 @@ const Gallery = () => {
                           loading="lazy"
                           onLoad={() => markLoaded(i)}
                           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                          decoding="async"
                         />
 
                         {/* Gradient overlay */}

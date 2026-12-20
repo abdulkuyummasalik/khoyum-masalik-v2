@@ -8,7 +8,7 @@ import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function CertificatesAdmin() {
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);

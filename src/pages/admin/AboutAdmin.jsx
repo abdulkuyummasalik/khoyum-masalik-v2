@@ -7,7 +7,7 @@ import { Save, Plus, Trash2, Globe, Server, Zap, Layers, GitBranch, Code } from 
 import { aboutData } from "../../datas/about";
 import * as LucideIcons from "lucide-react";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function AboutAdmin() {
   const [techStack, setTechStack] = useState([]);
   const [stats, setStats] = useState([

@@ -9,7 +9,7 @@ import { Plus } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { servicesData } from "../../datas/services";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function ServicesAdmin() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);

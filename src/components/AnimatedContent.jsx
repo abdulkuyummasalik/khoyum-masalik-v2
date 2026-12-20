@@ -1,6 +1,7 @@
 import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { prefersReducedMotion } from "../hooks/useMediaQuery";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,6 +31,12 @@ const AnimatedContent = ({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    // prefers-reduced-motion: tampilkan langsung tanpa animasi GSAP
+    if (prefersReducedMotion()) {
+      gsap.set(el, { x: 0, y: 0, scale: 1, opacity: 1, visibility: "visible" });
+      return;
+    }
 
     let scrollerTarget =
       container || document.getElementById("snap-main-container") || null;

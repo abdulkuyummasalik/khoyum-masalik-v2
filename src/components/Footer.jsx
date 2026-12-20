@@ -2,10 +2,12 @@ import { Github, Linkedin, Mail } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import ImageTrail from "./ImageTrail";
 import { useSettings } from "../context/SettingsContext";
+import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
 const Footer = () => {
   const year = new Date().getFullYear();
   const { footer } = useSettings();
+  const reducedMotion = usePrefersReducedMotion();
   const footerData = {
     images: footer?.images || [],
     nav: footer?.nav || [],
@@ -15,7 +17,7 @@ const Footer = () => {
     <footer className="w-full text-foreground relative overflow-hidden border-t border-foreground/10 min-h-[420px]">
       {/* Background: ImageTrail (layer belakang, tetap terlihat) */}
       <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden>
-        {footerData.images.length > 0 && <ImageTrail items={footerData.images} variant={2} />}
+        {!reducedMotion && footerData.images.length > 0 && <ImageTrail items={footerData.images} variant={2} />}
       </div>
       {/* Overlay tipis supaya teks terbaca, trail tetap kelihatan; pointer-events-none agar mouse ke trail */}
       <div className="absolute inset-0 z-[1] bg-background/75 pointer-events-none" aria-hidden />

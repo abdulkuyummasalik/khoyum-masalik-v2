@@ -95,6 +95,7 @@ export default function Certificates() {
                   alt={cert.nama}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   loading="lazy"
+                  decoding="async"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
                 <div className="absolute top-4 left-4 bg-sky-500/20 text-sky-400 border border-sky-500/30 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md flex items-center gap-1.5">
@@ -148,7 +149,9 @@ export default function Certificates() {
               <img 
                 src={getThumbnailUrl(selectedCert.gambar)} 
                 alt={selectedCert.nama} 
-                className="max-w-full h-auto max-h-[60vh] object-contain rounded-xl shadow-lg border border-white/5 bg-black/20" 
+                className="max-w-full h-auto max-h-[60vh] object-contain rounded-xl shadow-lg border border-white/5 bg-black/20"
+                loading="lazy"
+                decoding="async"
               />
               
               {selectedCert.gambar && selectedCert.gambar.toLowerCase().endsWith('.pdf') && (

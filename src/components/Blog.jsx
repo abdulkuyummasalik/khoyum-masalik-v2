@@ -183,6 +183,7 @@ const Blog = () => {
                           alt={p.title}
                           loading="lazy"
                           className="w-full h-full object-cover rounded-2xl transition-transform duration-500 hover:scale-105"
+                          decoding="async"
                         />
                       </div>
                       <div className="px-4 pb-5">

@@ -17,6 +17,8 @@ const TestimonialCard = ({ t }) => (
             src={t.avatar}
             alt={t.name}
             className="w-10 h-10 rounded-full object-cover ring-2 ring-white/10 flex-shrink-0"
+            loading="lazy"
+            decoding="async"
           />
           <div>
             <div className="text-foreground font-semibold text-sm sm:text-base leading-tight">

@@ -85,6 +85,8 @@ const FeaturedSlider = ({ featuredProjects }) => {
             alt={proj.title}
             className="w-full h-full object-cover"
             draggable={false}
+            loading="lazy"
+            decoding="async"
           />
         </div>
 
@@ -212,6 +214,8 @@ const FeaturedSlider = ({ featuredProjects }) => {
                 alt={p.title}
                 className="w-full h-full object-cover"
                 draggable={false}
+                loading="lazy"
+                decoding="async"
               />
               {/* Dark overlay for inactive */}
               {i !== current && (
@@ -254,6 +258,7 @@ export const ProjectCard = ({ p }) => (
           alt={p.title}
           loading="lazy"
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+          decoding="async"
         />
       </div>
       <div className="flex flex-col flex-1 p-4 sm:p-5">

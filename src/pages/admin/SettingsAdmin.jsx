@@ -8,7 +8,7 @@ import { NAV_ITEMS as staticNavItems } from "../../datas/nav";
 import { FOOTER_TRAIL_IMAGES as staticFooterImages, footerNav as staticFooterNav, footerBio as staticFooterBio } from "../../datas/footer";
 import { seoConfig as staticSeoConfig } from "../../datas/seo";
 
-import { typedConfirm } from "../../components/ui/TypeToConfirm";
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function SettingsAdmin() {
   const [activeTab, setActiveTab] = useState("nav");
   const [loading, setLoading] = useState(true);
