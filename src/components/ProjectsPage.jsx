@@ -6,8 +6,7 @@ import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import { ProjectCard } from "./Projects";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
 const ProjectsPage = () => {
   const [active, setActive] = useState("Semua");
@@ -17,8 +16,7 @@ const ProjectsPage = () => {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "projects"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("projects");
         setAllProjects(data);
       } catch (error) {
         console.error("Error fetching projects", error);

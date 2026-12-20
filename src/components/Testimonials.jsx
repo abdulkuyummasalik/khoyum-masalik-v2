@@ -3,8 +3,7 @@ import Carousel from "./Carousel";
 import CardGlare from "./CardGlare";
 import SectionHeader from "./SectionHeader";
 import { useState, useEffect } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
 // A self-contained testimonial card that fills its parent height
 const TestimonialCard = ({ t }) => (
@@ -51,8 +50,7 @@ const Testimonials = () => {
   useEffect(() => {
     const fetchTestimonials = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "testimonials"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("testimonials");
         setTestimonials(data);
       } catch (error) {
         console.error("Error fetching testimonials", error);

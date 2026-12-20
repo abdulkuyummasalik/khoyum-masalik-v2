@@ -5,8 +5,7 @@ import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
 const BlogPage = () => {
   const [visible, setVisible] = useState(false);
@@ -17,8 +16,7 @@ const BlogPage = () => {
     setVisible(true);
     const fetchPosts = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "blog"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("blog");
         setPosts(data);
       } catch (error) {
         console.error("Error fetching blogs", error);

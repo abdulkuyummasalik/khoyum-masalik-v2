@@ -10,9 +10,8 @@ import {
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
-import * as LucideIcons from "lucide-react";
-import { collection, getDoc, doc } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { LucideIcon } from "./DynamicIcon";
+import { getDocData } from "../lib/data";
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
 const StatCard = ({ number = 0, label = "", delay = 0 }) => {
@@ -95,15 +94,14 @@ const About = () => {
   const [stats, setStats] = useState([]);
   const [profile, setProfile] = useState(null);
   const [vision, setVision] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAboutData = async () => {
       try {
-        const docRef = doc(db, "about", "data");
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const data = docSnap.data();
+        const data = await getDocData("about", "data");
+        if (data) {
           if (data.techStack) setTechStack(data.techStack);
           if (data.stats) setStats(data.stats);
           if (data.profile) setProfile(data.profile);
@@ -131,6 +129,7 @@ const About = () => {
     return () => io.disconnect();
   }, []);
 
+  // eslint-disable-next-line no-unused-vars
   const fadeUp = (delay = 0) =>
     `transition-all duration-700 ${visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`;
 
@@ -232,7 +231,7 @@ const About = () => {
     >
       <div className="flex items-center gap-3 mb-5 sm:mb-6">
         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-400/10 flex items-center justify-center flex-shrink-0">
-          <LucideIcons.Code className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
+          <Code className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
         </div>
         <h3 className="text-lg sm:text-xl font-semibold text-foreground">
           Tech Stack
@@ -240,7 +239,6 @@ const About = () => {
       </div>
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {techStack.map((tech, i) => {
-          const IconComp = LucideIcons[tech.iconName] || LucideIcons.HelpCircle;
           return (
             <div
               key={i}
@@ -250,7 +248,7 @@ const About = () => {
                 style={{ color: tech.color }}
                 className="opacity-80 group-hover:opacity-100 transition-opacity flex-shrink-0"
               >
-                <IconComp className="w-4 h-4" />
+                <LucideIcon name={tech.iconName} className="w-4 h-4" />
               </span>
               <span className="text-xs sm:text-sm text-foreground/80 font-medium truncate">
                 {tech.label}

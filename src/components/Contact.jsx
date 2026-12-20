@@ -3,14 +3,16 @@ import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import { toast } from "sonner";
-import { useEffect, useState, useRef } from "react";
-import ReCAPTCHA from "react-google-recaptcha";
+import { useEffect, useState, useRef, lazy, Suspense } from "react";
+// reCAPTCHA (third-party, berat) baru dimuat saat pengguna mulai mengisi form
+const ReCAPTCHA = lazy(() => import("react-google-recaptcha"));
 import { useSettings } from "../context/SettingsContext";
 
 const Contact = () => {
   const { landing } = useSettings();
   const contactData = landing?.contact;
   const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaRequested, setCaptchaRequested] = useState(false);
 
   const formspreeId = contactData?.formspreeId || "mvgrkprr";
   const [state, handleSubmit] = useForm(formspreeId);
@@ -46,6 +48,8 @@ const Contact = () => {
           <form
             ref={formRef}
             onSubmit={handleSubmit}
+            onFocusCapture={() => setCaptchaRequested(true)}
+            onPointerEnter={() => setCaptchaRequested(true)}
             className="w-full rounded-2xl overflow-hidden border border-foreground/10 bg-foreground/[0.03] backdrop-blur-sm p-6 md:p-8"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -125,12 +129,18 @@ const Contact = () => {
               />
             </div>
             <div className="mt-4">
-              <ReCAPTCHA
-                sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-                theme="dark"
-                onChange={(token) => setCaptchaToken(token)}
-                onExpired={() => setCaptchaToken(null)}
-              />
+              <div className="min-h-[78px]">
+                {captchaRequested && (
+                  <Suspense fallback={null}>
+                    <ReCAPTCHA
+                      sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+                      theme="dark"
+                      onChange={(token) => setCaptchaToken(token)}
+                      onExpired={() => setCaptchaToken(null)}
+                    />
+                  </Suspense>
+                )}
+              </div>
               {/* Fallback hidden input to ensure Formspree captures the token */}
               {captchaToken && (
                 <input type="hidden" name="g-recaptcha-response" value={captchaToken} />

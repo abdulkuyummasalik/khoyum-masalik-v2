@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { collection, getDocs, deleteDoc, doc, setDoc, addDoc } from "firebase/firestore";
+import { collection, getDocs, deleteDoc, doc, setDoc, addDoc } from "firebase/firestore/lite";
 import { db } from "../../lib/firebase";
 import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";

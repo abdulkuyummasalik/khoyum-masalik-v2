@@ -4,9 +4,8 @@ import CardGlare from './CardGlare';
 import SectionHeader from './SectionHeader';
 
 import { useEffect, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../lib/firebase";
-import * as SiIcons from "react-icons/si";
+import { getDocData } from "../lib/data";
+import { SiIcon } from "./DynamicIcon";
 
 const Skills = () => {
   const [skills, setSkills] = useState([]);
@@ -16,18 +15,15 @@ const Skills = () => {
   useEffect(() => {
     const fetchSkillsData = async () => {
       try {
-        const docRef = doc(db, "skills", "data");
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const data = docSnap.data();
+        const data = await getDocData("skills", "data");
+        if (data) {
           
           if (data.skills) {
             // Transform string icons into react components for LogoLoop
             const parsedSkills = data.skills.map(s => {
-              const IconComp = SiIcons[s.iconName] || SiIcons.SiActigraph;
               return {
                 ...s,
-                node: <IconComp style={{ color: s.color }} />
+                node: <SiIcon name={s.iconName} style={{ color: s.color }} />
               };
             });
             setSkills(parsedSkills);
@@ -90,10 +86,9 @@ const Skills = () => {
                   <h3 className="text-xl font-semibold">{group.title}</h3>
                   <div className="flex items-center gap-2 text-2xl">
                     {group.icons?.map((icon, i) => {
-                      const IconComp = SiIcons[icon.iconName] || SiIcons.SiActigraph;
                       return (
                         <span key={i} className="inline-flex">
-                          <IconComp style={{ color: icon.color }} />
+                          <SiIcon name={icon.iconName} style={{ color: icon.color }} />
                         </span>
                       );
                     })}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore/lite";
 import { db } from "../../lib/firebase";
 import { AdminTable } from "../../components/ui/AdminTable";
 import { AdminModal } from "../../components/ui/AdminModal";

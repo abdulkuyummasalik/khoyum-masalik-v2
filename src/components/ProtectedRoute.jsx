@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../lib/firebase";
+import { auth } from "../lib/firebaseAuth";
 
 export default function ProtectedRoute({ children }) {
   const [user, setUser] = useState(null);

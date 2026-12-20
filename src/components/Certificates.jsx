@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import { Award, Calendar, X, FileText } from "lucide-react";
@@ -25,8 +24,7 @@ export default function Certificates() {
   useEffect(() => {
     const fetchCertificates = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "certificates"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("certificates");
         data.sort((a, b) => new Date(b.tanggal_didapatkan || 0) - new Date(a.tanggal_didapatkan || 0));
         setCertificates(data);
       } catch (error) {

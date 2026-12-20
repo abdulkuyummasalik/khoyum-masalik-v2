@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback, memo } from "react";
+import { prefersReducedMotion } from "../hooks/useMediaQuery";
 
 function hexToRgba(hex, alpha = 1) {
   if (!hex) return `rgba(0,0,0,${alpha})`;
@@ -231,10 +232,15 @@ const ElectricBorder = ({
 
     let { width, height } = updateSize();
 
+    // Animasi hanya berjalan saat elemen terlihat di viewport & tab aktif.
+    let running = false;
+    let inView = false;
+    const reduced = prefersReducedMotion();
+
     const drawElectricBorder = (currentTime) => {
       if (!canvas || !ctx) return;
 
-      const deltaTime = (currentTime - lastFrameTimeRef.current) / 1000;
+      const deltaTime = Math.min((currentTime - lastFrameTimeRef.current) / 1000, 0.1);
       timeRef.current += deltaTime * speed;
       lastFrameTimeRef.current = currentTime;
 
@@ -310,8 +316,36 @@ const ElectricBorder = ({
       ctx.closePath();
       ctx.stroke();
 
+      if (running) animationRef.current = requestAnimationFrame(drawElectricBorder);
+    };
+
+    const stop = () => {
+      running = false;
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
+    };
+    const start = () => {
+      if (running || !inView || document.hidden) return;
+      if (reduced) {
+        // satu frame statis saja
+        drawElectricBorder(performance.now());
+        return;
+      }
+      running = true;
+      lastFrameTimeRef.current = performance.now();
       animationRef.current = requestAnimationFrame(drawElectricBorder);
     };
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) start();
+        else stop();
+      },
+      { rootMargin: "100px" },
+    );
+    io.observe(container);
+    const onVisibility = () => (document.hidden ? stop() : start());
+    document.addEventListener("visibilitychange", onVisibility);
 
     const resizeObserver = new ResizeObserver(() => {
       const newSize = updateSize();
@@ -320,12 +354,10 @@ const ElectricBorder = ({
     });
     resizeObserver.observe(container);
 
-    animationRef.current = requestAnimationFrame(drawElectricBorder);
-
     return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
+      stop();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       resizeObserver.disconnect();
     };
   }, [color, speed, chaos, borderRadius, octavedNoise, getRoundedRectPoint]);

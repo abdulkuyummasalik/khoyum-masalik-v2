@@ -7,37 +7,38 @@ import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
 import { ProjectCard } from "./Projects";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection, getBySlug } from "../lib/data";
 
 const ProjectDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const [allProjects, setAllProjects] = useState([]);
+  const [item, setItem] = useState(null);
+  const [pool, setPool] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Ambil item via query slug (limit 1) + sedikit item lain untuk "proyek lainnya"
   useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "projects"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setAllProjects(data);
-      } catch (error) {
-        console.error("Error fetching projects", error);
-      } finally {
-        setLoading(false);
-      }
+    let cancelled = false;
+    Promise.all([getBySlug("projects", slug), getCollection("projects", { max: 4 })])
+      .then(([one, more]) => {
+        if (cancelled) return;
+        setItem(one);
+        setPool(more);
+      })
+      .catch((error) => console.error("Error fetching projects", error))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
     };
-    fetchProjects();
-  }, []);
+  }, [slug]);
 
   const { current, others } = useMemo(() => {
-    if (allProjects.length === 0) return { current: null, others: [] };
-    const proj = allProjects.find((p) => p.slug === slug) || allProjects[0];
-    const rest = allProjects.filter((p) => p.slug !== proj.slug).slice(0, 3);
+    const proj = item || pool[0];
+    if (!proj) return { current: null, others: [] };
+    const rest = pool.filter((p) => p.slug !== proj.slug).slice(0, 3);
     return { current: proj, others: rest };
-  }, [slug, allProjects]);
+  }, [item, pool]);
 
   return (
     <>

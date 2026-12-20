@@ -4,8 +4,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Github } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
 import SectionHeader from "./SectionHeader";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 const FeaturedSlider = ({ featuredProjects }) => {
   const [current, setCurrent] = useState(0);
   const [animKey, setAnimKey] = useState(0);
@@ -338,8 +337,7 @@ const Projects = () => {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "projects"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("projects", { max: 6 });
         setFeatured(data.slice(0, 6)); // take first 6 as featured
       } catch (error) {
         console.error("Error fetching projects", error);

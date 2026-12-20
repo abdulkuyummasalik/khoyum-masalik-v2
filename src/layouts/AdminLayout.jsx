@@ -1,7 +1,7 @@
 import { TypeToConfirmHost } from "../components/ui/TypeToConfirm";
 import { Link, useLocation, Outlet, useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
-import { auth } from "../lib/firebase";
+import { auth } from "../lib/firebaseAuth";
 import { toast } from "sonner";
 import { Folder, Image as ImageIcon, Box, LogOut, Menu, X, FileText, MessageSquare, User, Code2, GraduationCap, Settings, Home, Award } from "lucide-react";
 import { useState } from "react";

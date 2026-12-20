@@ -6,38 +6,43 @@ import Footer from "./Footer";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection, getBySlug } from "../lib/data";
 
 const BlogDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [visible, setVisible] = useState(false);
-  const [posts, setPosts] = useState([]);
+  const [item, setItem] = useState(null);
+  const [pool, setPool] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setVisible(true);
-    const fetchPosts = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "blog"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setPosts(data);
-      } catch (error) {
-        console.error("Error fetching blogs", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPosts();
+    const id = requestAnimationFrame(() => setVisible(true));
+    return () => cancelAnimationFrame(id);
   }, []);
 
+  // Ambil artikel via query slug (limit 1) + sedikit artikel lain
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getBySlug("blog", slug), getCollection("blog", { max: 4 })])
+      .then(([one, more]) => {
+        if (cancelled) return;
+        setItem(one);
+        setPool(more);
+      })
+      .catch((error) => console.error("Error fetching blogs", error))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
   const { current, others } = useMemo(() => {
-    if (posts.length === 0) return { current: null, others: [] };
-    const article = posts.find((p) => p.slug === slug) || posts[0];
-    const rest = posts.filter((p) => p.slug !== article.slug).slice(0, 3);
+    const article = item || pool[0];
+    if (!article) return { current: null, others: [] };
+    const rest = pool.filter((p) => p.slug !== article.slug).slice(0, 3);
     return { current: article, others: rest };
-  }, [slug, posts]);
+  }, [item, pool]);
 
   return (
     <>

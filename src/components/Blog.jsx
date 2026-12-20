@@ -4,8 +4,7 @@ import ElectricBorder from "./ElectricBorder";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 import { Link } from "react-router-dom";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
 const CARD_GAP = 24; // px, matches gap-6
 const AUTO_PLAY_INTERVAL = 3500; // ms
@@ -17,8 +16,7 @@ const Blog = () => {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "blog"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("blog");
         setPosts(data);
       } catch (error) {
         console.error("Error fetching blogs", error);

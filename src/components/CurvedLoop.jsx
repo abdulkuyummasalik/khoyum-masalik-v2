@@ -53,7 +53,10 @@ const CurvedLoop = ({
   useEffect(() => {
     if (!spacing || !ready) return;
     let frame = 0;
+    let visible = true;
+    const svg = textPathRef.current?.ownerSVGElement;
     const step = () => {
+      frame = 0;
       if (!dragRef.current && textPathRef.current) {
         const delta = dirRef.current === 'right' ? speed : -speed;
         const currentOffset = parseFloat(textPathRef.current.getAttribute('startOffset') || '0');
@@ -64,10 +67,27 @@ const CurvedLoop = ({
         textPathRef.current.setAttribute('startOffset', newOffset + 'px');
         offsetRef.current = newOffset;
       }
-      frame = requestAnimationFrame(step);
+      if (visible && !document.hidden) frame = requestAnimationFrame(step);
     };
+    const resume = () => {
+      if (!frame && visible && !document.hidden) frame = requestAnimationFrame(step);
+    };
+    // Hentikan animasi saat di luar viewport / tab tersembunyi
+    const io = svg
+      ? new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          resume();
+        })
+      : null;
+    io?.observe(svg);
+    document.addEventListener('visibilitychange', resume);
     frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', resume);
+    };
   }, [spacing, speed, ready]);
 
   const onPointerDown = e => {

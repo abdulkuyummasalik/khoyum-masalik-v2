@@ -3,8 +3,7 @@ import { motion as Motion, useScroll, useTransform } from 'motion/react';
 import SectionHeader from './SectionHeader';
 import { Briefcase, GraduationCap, Calendar, ArrowUpRight } from 'lucide-react';
 import CardGlare from './CardGlare';
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
 const TimelineItem = ({ item, index }) => {
   const isEven = index % 2 === 0;
@@ -87,8 +86,7 @@ const ExperienceEducation = () => {
   useEffect(() => {
     const fetchExperiences = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "experience"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("experience");
         
         // Urutkan berdasarkan orderId jika ada (dari proses seed)
         // Jika tidak ada, gunakan waktu pembuatan (createdAt) atau biarkan default

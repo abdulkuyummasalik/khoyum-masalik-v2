@@ -805,15 +805,35 @@ function SplashCursor({
     let lastUpdateTime = Date.now();
     let colorUpdateTimer = 0.0;
 
+    // Loop hanya berjalan saat ada aktivitas input (+ waktu untuk dye memudar);
+    // berhenti saat idle atau tab tersembunyi agar tidak membebani CPU/GPU.
+    const IDLE_STOP_MS = 4000;
+    let rafId = null;
+    let lastActivity = performance.now();
+
+    function wake() {
+      lastActivity = performance.now();
+      if (rafId === null && !document.hidden) {
+        lastUpdateTime = Date.now();
+        rafId = requestAnimationFrame(updateFrame);
+      }
+    }
+
     function updateFrame() {
+      rafId = null;
       const dt = calcDeltaTime();
       if (resizeCanvas()) initFramebuffers();
       updateColors(dt);
       applyInputs();
       step(dt);
       render(null);
-      requestAnimationFrame(updateFrame);
+      if (!document.hidden && performance.now() - lastActivity < IDLE_STOP_MS) {
+        rafId = requestAnimationFrame(updateFrame);
+      }
     }
+
+    const ac = new AbortController();
+    const sig = ac.signal;
 
     function calcDeltaTime() {
       let now = Date.now();
@@ -1162,12 +1182,13 @@ function SplashCursor({
     }
 
     window.addEventListener("mousedown", (e) => {
+      wake();
       let pointer = pointers[0];
       let posX = scaleByPixelRatio(e.clientX);
       let posY = scaleByPixelRatio(e.clientY);
       updatePointerDownData(pointer, -1, posX, posY);
       clickSplat(pointer);
-    });
+    }, { signal: sig });
 
     document.body.addEventListener(
       "mousemove",
@@ -1176,19 +1197,20 @@ function SplashCursor({
         let posX = scaleByPixelRatio(e.clientX);
         let posY = scaleByPixelRatio(e.clientY);
         let color = generateColor();
-        updateFrame();
+        wake();
         updatePointerMoveData(pointer, posX, posY, color);
-        document.body.removeEventListener("mousemove", handleFirstMouseMove);
       },
+      { once: true, signal: sig },
     );
 
     window.addEventListener("mousemove", (e) => {
+      wake();
       let pointer = pointers[0];
       let posX = scaleByPixelRatio(e.clientX);
       let posY = scaleByPixelRatio(e.clientY);
       let color = pointer.color;
       updatePointerMoveData(pointer, posX, posY, color);
-    });
+    }, { passive: true, signal: sig });
 
     document.body.addEventListener(
       "touchstart",
@@ -1198,14 +1220,15 @@ function SplashCursor({
         for (let i = 0; i < touches.length; i++) {
           let posX = scaleByPixelRatio(touches[i].clientX);
           let posY = scaleByPixelRatio(touches[i].clientY);
-          updateFrame();
+          wake();
           updatePointerDownData(pointer, touches[i].identifier, posX, posY);
         }
-        document.body.removeEventListener("touchstart", handleFirstTouchStart);
       },
+      { once: true, signal: sig },
     );
 
     window.addEventListener("touchstart", (e) => {
+      wake();
       const touches = e.targetTouches;
       let pointer = pointers[0];
       for (let i = 0; i < touches.length; i++) {
@@ -1213,11 +1236,12 @@ function SplashCursor({
         let posY = scaleByPixelRatio(touches[i].clientY);
         updatePointerDownData(pointer, touches[i].identifier, posX, posY);
       }
-    });
+    }, { passive: true, signal: sig });
 
     window.addEventListener(
       "touchmove",
       (e) => {
+        wake();
         const touches = e.targetTouches;
         let pointer = pointers[0];
         for (let i = 0; i < touches.length; i++) {
@@ -1226,7 +1250,7 @@ function SplashCursor({
           updatePointerMoveData(pointer, posX, posY, pointer.color);
         }
       },
-      false,
+      { passive: true, signal: sig },
     );
 
     window.addEventListener("touchend", (e) => {
@@ -1235,9 +1259,18 @@ function SplashCursor({
       for (let i = 0; i < touches.length; i++) {
         updatePointerUpData(pointer);
       }
-    });
+    }, { signal: sig });
 
-    updateFrame();
+    document.addEventListener("visibilitychange", wake, { signal: sig });
+
+    wake();
+
+    return () => {
+      ac.abort();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = null;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     SIM_RESOLUTION,
     DYE_RESOLUTION,

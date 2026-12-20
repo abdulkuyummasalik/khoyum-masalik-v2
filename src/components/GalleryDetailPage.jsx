@@ -6,39 +6,42 @@ import Footer from "./Footer";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection, getBySlug } from "../lib/data";
 
 const GalleryDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [visible, setVisible] = useState(false);
-  const [galleryProjects, setGalleryProjects] = useState([]);
+  const [item, setItem] = useState(null);
+  const [all, setAll] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setVisible(true);
-    const fetchGallery = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "gallery"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setGalleryProjects(data);
-      } catch (error) {
-        console.error("Error fetching gallery", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchGallery();
+    const id = requestAnimationFrame(() => setVisible(true));
+    return () => cancelAnimationFrame(id);
   }, []);
 
+  // Item ditampilkan segera via query slug (limit 1); daftar lengkap (ter-cache) untuk "lainnya"
+  useEffect(() => {
+    let cancelled = false;
+    getBySlug("gallery", slug)
+      .then((one) => !cancelled && setItem(one))
+      .catch((error) => console.error("Error fetching gallery", error))
+      .finally(() => !cancelled && setLoading(false));
+    getCollection("gallery")
+      .then((rows) => !cancelled && setAll(rows))
+      .catch((error) => console.error("Error fetching gallery", error));
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
   const { current, others } = useMemo(() => {
-    if (galleryProjects.length === 0) return { current: null, others: [] };
-    const list = galleryProjects;
-    const item = list.find((p) => p.slug === slug) || list[0];
-    const rest = list.filter((p) => p.slug !== item.slug);
-    return { current: item, others: rest };
-  }, [slug, galleryProjects]);
+    const first = item || all[0];
+    if (!first) return { current: null, others: [] };
+    const rest = all.filter((p) => p.slug !== first.slug);
+    return { current: first, others: rest };
+  }, [item, all]);
 
   return (
     <>

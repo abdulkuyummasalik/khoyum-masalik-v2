@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";

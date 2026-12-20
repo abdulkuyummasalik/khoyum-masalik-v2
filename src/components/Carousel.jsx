@@ -237,6 +237,7 @@ export default function Carousel({
       }
     };
 
+  // eslint-disable-next-line no-unused-vars
   const activeIndex =
     items.length === 0 ? 0 : loop ? (effectivePosition - 1 + items.length) % items.length : Math.min(effectivePosition, items.length - 1);
 

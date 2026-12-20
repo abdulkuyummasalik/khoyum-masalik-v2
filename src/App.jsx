@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useEffect, useState, useRef, lazy, Suspense } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import {
   Hero,
   About,
@@ -109,17 +109,16 @@ const Home = () => {
 const AppContent = () => {
   const location = useLocation();
   const [isInitial, setIsInitial] = useState(true);
-  const prevPathRef = useRef(location.pathname);
+  const [prevPath, setPrevPath] = useState(location.pathname);
   const { loading: dataLoading, visibility } = useSettings();
   const isVisible = (key) => visibility === null || visibility[key] !== false;
 
-  useEffect(() => {
-    // Apabila path berubah dari nilai awal, matikan mode 'initial'
-    if (location.pathname !== prevPathRef.current) {
-      setIsInitial(false);
-      prevPathRef.current = location.pathname;
-    }
-  }, [location.pathname]);
+  // Apabila path berubah dari nilai awal, matikan mode 'initial'
+  // (setState saat render dengan guard — pola resmi React untuk state turunan dari props/context)
+  if (location.pathname !== prevPath) {
+    setPrevPath(location.pathname);
+    setIsInitial(false);
+  }
 
   // Efek berat (WebGL/canvas) hanya untuk desktop, bukan route app (/admin, /login),
   // dan hanya jika pengguna tidak meminta pengurangan gerak.

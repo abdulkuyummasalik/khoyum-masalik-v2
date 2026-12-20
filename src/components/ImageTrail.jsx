@@ -26,6 +26,23 @@ function getMouseDistance(p1, p2) {
   return Math.hypot(dx, dy);
 }
 
+// Render loop dijeda saat footer di luar viewport, tab tersembunyi, atau komponen di-unmount.
+function scheduleRender(self) {
+  const c = self.container;
+  if (c.__destroyed) return;
+  if (document.hidden || c.__offscreen) {
+    self.__paused = true;
+    return;
+  }
+  requestAnimationFrame(() => self.render());
+}
+function resumeRender(self) {
+  if (self.__paused && !self.container.__destroyed) {
+    self.__paused = false;
+    requestAnimationFrame(() => self.render());
+  }
+}
+
 class ImageItem {
   DOM = { el: null, inner: null };
   defaultStyle = { scale: 1, x: 0, y: 0, opacity: 0 };
@@ -68,6 +85,7 @@ class ImageTrailVariant1 {
     this.cacheMousePos = { x: 0, y: 0 };
 
     const handlePointerMove = (ev) => {
+      resumeRender(this);
       const rect = this.container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
     };
@@ -79,7 +97,7 @@ class ImageTrailVariant1 {
       this.mousePos = getLocalPointerPos(ev, rect);
       this.cacheMousePos = { ...this.mousePos };
 
-      requestAnimationFrame(() => this.render());
+      scheduleRender(this);
 
       container.removeEventListener("mousemove", initRender);
       container.removeEventListener("touchmove", initRender);
@@ -100,7 +118,7 @@ class ImageTrailVariant1 {
     if (this.isIdle && this.zIndexVal !== 1) {
       this.zIndexVal = 1;
     }
-    requestAnimationFrame(() => this.render());
+    scheduleRender(this);
   }
 
   showNextImage() {
@@ -175,6 +193,7 @@ class ImageTrailVariant2 {
     this.cacheMousePos = { x: 0, y: 0 };
 
     const handlePointerMove = (ev) => {
+      resumeRender(this);
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
     };
@@ -186,7 +205,7 @@ class ImageTrailVariant2 {
       this.mousePos = getLocalPointerPos(ev, rect);
       this.cacheMousePos = { ...this.mousePos };
 
-      requestAnimationFrame(() => this.render());
+      scheduleRender(this);
 
       container.removeEventListener("mousemove", initRender);
       container.removeEventListener("touchmove", initRender);
@@ -207,7 +226,7 @@ class ImageTrailVariant2 {
     if (this.isIdle && this.zIndexVal !== 1) {
       this.zIndexVal = 1;
     }
-    requestAnimationFrame(() => this.render());
+    scheduleRender(this);
   }
 
   showNextImage() {
@@ -295,6 +314,7 @@ class ImageTrailVariant3 {
     this.cacheMousePos = { x: 0, y: 0 };
 
     const handlePointerMove = (ev) => {
+      resumeRender(this);
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
     };
@@ -306,7 +326,7 @@ class ImageTrailVariant3 {
       this.mousePos = getLocalPointerPos(ev, rect);
       this.cacheMousePos = { ...this.mousePos };
 
-      requestAnimationFrame(() => this.render());
+      scheduleRender(this);
       container.removeEventListener("mousemove", initRender);
       container.removeEventListener("touchmove", initRender);
     };
@@ -326,7 +346,7 @@ class ImageTrailVariant3 {
     if (this.isIdle && this.zIndexVal !== 1) {
       this.zIndexVal = 1;
     }
-    requestAnimationFrame(() => this.render());
+    scheduleRender(this);
   }
 
   showNextImage() {
@@ -416,6 +436,7 @@ class ImageTrailVariant4 {
     this.cacheMousePos = { x: 0, y: 0 };
 
     const handlePointerMove = (ev) => {
+      resumeRender(this);
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
     };
@@ -426,7 +447,7 @@ class ImageTrailVariant4 {
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
       this.cacheMousePos = { ...this.mousePos };
-      requestAnimationFrame(() => this.render());
+      scheduleRender(this);
       container.removeEventListener("mousemove", initRender);
       container.removeEventListener("touchmove", initRender);
     };
@@ -444,7 +465,7 @@ class ImageTrailVariant4 {
     this.cacheMousePos.y = lerp(this.cacheMousePos.y, this.mousePos.y, 0.1);
 
     if (this.isIdle && this.zIndexVal !== 1) this.zIndexVal = 1;
-    requestAnimationFrame(() => this.render());
+    scheduleRender(this);
   }
 
   showNextImage() {
@@ -552,6 +573,7 @@ class ImageTrailVariant5 {
     this.lastAngle = 0;
 
     const handlePointerMove = (ev) => {
+      resumeRender(this);
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
     };
@@ -562,7 +584,7 @@ class ImageTrailVariant5 {
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
       this.cacheMousePos = { ...this.mousePos };
-      requestAnimationFrame(() => this.render());
+      scheduleRender(this);
       container.removeEventListener("mousemove", initRender);
       container.removeEventListener("touchmove", initRender);
     };
@@ -579,7 +601,7 @@ class ImageTrailVariant5 {
     this.cacheMousePos.x = lerp(this.cacheMousePos.x, this.mousePos.x, 0.1);
     this.cacheMousePos.y = lerp(this.cacheMousePos.y, this.mousePos.y, 0.1);
     if (this.isIdle && this.zIndexVal !== 1) this.zIndexVal = 1;
-    requestAnimationFrame(() => this.render());
+    scheduleRender(this);
   }
 
   showNextImage() {
@@ -682,6 +704,7 @@ class ImageTrailVariant6 {
     this.cacheMousePos = { x: 0, y: 0 };
 
     const handlePointerMove = (ev) => {
+      resumeRender(this);
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
     };
@@ -692,7 +715,7 @@ class ImageTrailVariant6 {
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
       this.cacheMousePos = { ...this.mousePos };
-      requestAnimationFrame(() => this.render());
+      scheduleRender(this);
       container.removeEventListener("mousemove", initRender);
       container.removeEventListener("touchmove", initRender);
     };
@@ -712,7 +735,7 @@ class ImageTrailVariant6 {
     if (this.isIdle && this.zIndexVal !== 1) {
       this.zIndexVal = 1;
     }
-    requestAnimationFrame(() => this.render());
+    scheduleRender(this);
   }
 
   mapSpeedToSize(speed, minSize, maxSize) {
@@ -842,6 +865,7 @@ class ImageTrailVariant7 {
     );
 
     const handlePointerMove = (ev) => {
+      resumeRender(this);
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
     };
@@ -852,7 +876,7 @@ class ImageTrailVariant7 {
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
       this.cacheMousePos = { ...this.mousePos };
-      requestAnimationFrame(() => this.render());
+      scheduleRender(this);
       container.removeEventListener("mousemove", initRender);
       container.removeEventListener("touchmove", initRender);
     };
@@ -871,7 +895,7 @@ class ImageTrailVariant7 {
     }
     if (this.isIdle && this.zIndexVal !== 1) this.zIndexVal = 1;
 
-    requestAnimationFrame(() => this.render());
+    scheduleRender(this);
   }
 
   showNextImage() {
@@ -964,6 +988,7 @@ class ImageTrailVariant8 {
     this.cachedZValue = 0;
 
     const handlePointerMove = (ev) => {
+      resumeRender(this);
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
     };
@@ -974,7 +999,7 @@ class ImageTrailVariant8 {
       const rect = container.getBoundingClientRect();
       this.mousePos = getLocalPointerPos(ev, rect);
       this.cacheMousePos = { ...this.mousePos };
-      requestAnimationFrame(() => this.render());
+      scheduleRender(this);
       container.removeEventListener("mousemove", initRender);
       container.removeEventListener("touchmove", initRender);
     };
@@ -994,7 +1019,7 @@ class ImageTrailVariant8 {
     if (this.isIdle && this.zIndexVal !== 1) {
       this.zIndexVal = 1;
     }
-    requestAnimationFrame(() => this.render());
+    scheduleRender(this);
   }
 
   showNextImage() {
@@ -1091,8 +1116,21 @@ const ImageTrailComponent = ({ items = [], variant = 1 }) => {
   useEffect(() => {
     if (!containerRef.current) return;
 
+    const container = containerRef.current;
+    container.__destroyed = false;
+    container.__offscreen = false;
+    const io = new IntersectionObserver(([entry]) => {
+      container.__offscreen = !entry.isIntersecting;
+    });
+    io.observe(container);
+
     const Cls = variantMap[variant] || variantMap[1];
-    new Cls(containerRef.current);
+    new Cls(container);
+
+    return () => {
+      container.__destroyed = true;
+      io.disconnect();
+    };
   }, [variant, items]);
 
   return (

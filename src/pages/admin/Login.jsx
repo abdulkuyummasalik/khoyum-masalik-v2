@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { signInWithEmailAndPassword, onAuthStateChanged } from "firebase/auth";
-import { auth } from "../../lib/firebase";
+import { auth } from "../../lib/firebaseAuth";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { Lock, Mail, ArrowRight } from "lucide-react";

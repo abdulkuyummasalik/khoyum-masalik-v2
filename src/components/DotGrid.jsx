@@ -110,15 +110,31 @@ const DotGrid = ({
 
     let rafId;
     const proxSq = proximity * proximity;
+    // Gambar ulang hanya jika ada perubahan (pointer bergerak, dot beranimasi, grid dibangun ulang)
+    let lastPx = NaN;
+    let lastPy = NaN;
+    let lastDots = null;
 
     const draw = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
+      const { x: px, y: py } = pointerRef.current;
+      const dotsNow = dotsRef.current;
+      const changed =
+        px !== lastPx ||
+        py !== lastPy ||
+        dotsNow !== lastDots ||
+        dotsNow.some((d) => d.xOffset !== 0 || d.yOffset !== 0);
+      if (!changed || document.hidden) {
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
+      lastPx = px;
+      lastPy = py;
+      lastDots = dotsNow;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const { x: px, y: py } = pointerRef.current;
 
       for (const dot of dotsRef.current) {
         const ox = dot.cx + dot.xOffset;

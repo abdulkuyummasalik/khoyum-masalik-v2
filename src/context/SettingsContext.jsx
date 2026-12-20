@@ -1,102 +1,96 @@
 // src/context/SettingsContext.jsx
-import { createContext, useContext, useEffect, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { getDocData } from "../lib/data";
 
 const SettingsContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useSettings = () => useContext(SettingsContext);
 
-const CACHE_KEY = "km_portfolio_global_settings_v2";
-const CACHE_TIMESTAMP_KEY = "km_portfolio_global_settings_time_v2";
+// Cache localStorage berversi + TTL (stale-while-revalidate):
+// - data < FRESH_MS      : dipakai, tetap direvalidasi di latar belakang
+// - FRESH_MS..MAX_AGE_MS : dipakai (stale) sambil direvalidasi
+// - > MAX_AGE_MS / versi lain / rusak : diabaikan
+const CACHE_VERSION = 3;
+const CACHE_KEY = "km_portfolio_global_settings";
+const FRESH_MS = 10 * 60 * 1000;
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 6000;
+
+const EMPTY = { landing: null, nav: null, footer: null, seo: null, visibility: null };
+const KEYS = Object.keys(EMPTY);
+
+function readCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.v !== CACHE_VERSION || !parsed.data) return null;
+    const age = Date.now() - (parsed.at || 0);
+    if (age > MAX_AGE_MS) return null;
+    if (!(parsed.data.seo || parsed.data.landing)) return null;
+    return { data: { ...EMPTY, ...parsed.data }, fresh: age < FRESH_MS };
+  } catch {
+    return null; // localStorage tidak tersedia / JSON rusak
+  }
+}
+
+function writeCache(data) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ v: CACHE_VERSION, at: Date.now(), data }));
+  } catch {
+    /* quota / private mode: abaikan */
+  }
+}
 
 export const SettingsProvider = ({ children }) => {
-  const [data, setData] = useState(() => {
-    // 1. Inisialisasi sinkron dari cache untuk LCP 0 milidetik pada kunjungan ulang
-    try {
-      const cachedData = localStorage.getItem(CACHE_KEY);
-      if (cachedData) {
-        const parsed = JSON.parse(cachedData);
-        if (parsed && (parsed.seo || parsed.landing)) {
-          return parsed;
-        }
-      }
-    } catch (e) {
-      console.warn("Gagal membaca cache sinkron:", e);
-    }
-    return {
-      landing: null,
-      nav: null,
-      footer: null,
-      seo: null,
-      visibility: null,
-    };
-  });
+  const initial = useRef(undefined);
+  if (initial.current === undefined) initial.current = readCache();
 
-  const [loading, setLoading] = useState(() => {
-    try {
-      return !localStorage.getItem(CACHE_KEY);
-    } catch {
-      return true;
-    }
-  });
-
+  const [data, setData] = useState(initial.current ? initial.current.data : EMPTY);
+  const [loading, setLoading] = useState(!initial.current);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
+    const base = initial.current ? initial.current.data : EMPTY;
 
-    // 2. Fetch latar belakang ke Firestore menggunakan Promise.allSettled agar tahan terhadap kegagalan parsial
-    const fetchSettingsFromFirestore = async () => {
+    const timeout = setTimeout(() => {
+      // jangan biarkan loader menggantung jika Firestore lambat
+      if (isMounted) setLoading(false);
+    }, FETCH_TIMEOUT_MS);
+
+    const revalidate = async () => {
       try {
-        const results = await Promise.allSettled([
-          getDoc(doc(db, "settings", "landing")),
-          getDoc(doc(db, "settings", "nav")),
-          getDoc(doc(db, "settings", "footer")),
-          getDoc(doc(db, "settings", "seo")),
-          getDoc(doc(db, "settings", "visibility")),
-        ]);
-
+        const results = await Promise.allSettled(KEYS.map((k) => getDocData("settings", k)));
         if (!isMounted) return;
 
-        const [landingRes, navRes, footerRes, seoRes, visibilityRes] = results;
+        const next = { ...base };
+        results.forEach((res, i) => {
+          if (res.status === "fulfilled" && res.value) next[KEYS[i]] = res.value;
+        });
 
-        const newData = {
-          landing: landingRes.status === "fulfilled" && landingRes.value.exists() ? landingRes.value.data() : data.landing,
-          nav: navRes.status === "fulfilled" && navRes.value.exists() ? navRes.value.data() : data.nav,
-          footer: footerRes.status === "fulfilled" && footerRes.value.exists() ? footerRes.value.data() : data.footer,
-          seo: seoRes.status === "fulfilled" && seoRes.value.exists() ? seoRes.value.data() : data.seo,
-          visibility: visibilityRes.status === "fulfilled" && visibilityRes.value.exists() ? visibilityRes.value.data() : data.visibility,
-        };
-
-        setData(newData);
-        setLoading(false);
-
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify(newData));
-          localStorage.setItem(CACHE_TIMESTAMP_KEY, Date.now().toString());
-        } catch (storageErr) {
-          console.warn("Gagal menyimpan cache localStorage:", storageErr);
-        }
+        // Hindari render ulang bila isi sama dengan yang sudah tampil
+        setData((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+        writeCache(next);
       } catch (err) {
         console.error("Error fetching global settings from Firestore:", err);
-        if (isMounted) {
-          setError(err);
-          setLoading(false);
-        }
+        if (isMounted) setError(err);
+      } finally {
+        clearTimeout(timeout);
+        if (isMounted) setLoading(false);
       }
     };
 
-    fetchSettingsFromFirestore();
+    revalidate();
 
     return () => {
       isMounted = false;
+      clearTimeout(timeout);
     };
   }, []);
 
-  return (
-    <SettingsContext.Provider value={{ ...data, loading, error }}>
-      {children}
-    </SettingsContext.Provider>
-  );
+  const value = useMemo(() => ({ ...data, loading, error }), [data, loading, error]);
+
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 };

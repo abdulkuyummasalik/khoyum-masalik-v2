@@ -4,8 +4,7 @@ import SectionHeader from "./SectionHeader";
 import { Link } from "react-router-dom";
 import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 // 3D perspective carousel — inspired by the reference image
 // Center card faces forward, side cards tilt away with depth
 
@@ -16,6 +15,7 @@ const AUTO_INTERVAL = 3000; // ms
 const Gallery = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [loadedMap, setLoadedMap] = useState({});
+  // eslint-disable-next-line no-unused-vars
   const [isDragging, setIsDragging] = useState(false);
   const [galleryProjects, setGalleryProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,8 +23,7 @@ const Gallery = () => {
   useEffect(() => {
     const fetchGallery = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "gallery"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("gallery");
         setGalleryProjects(data);
       } catch (error) {
         console.error("Error fetching gallery", error);

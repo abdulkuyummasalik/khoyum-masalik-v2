@@ -12,10 +12,9 @@ import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
 import SectionHeader from "./SectionHeader";
 
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 import { useState, useEffect } from "react";
-import * as LucideIcons from "lucide-react";
+import { LucideIcon } from "./DynamicIcon";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STICKY_TOP_BASE = 88; // px below viewport top where first card pins
@@ -86,10 +85,7 @@ const ServiceCard = ({ s, index }) => {
                 boxShadow: `0 0 20px ${s.accent}`,
               }}
             >
-              {(() => {
-                const IconComp = LucideIcons[s.icon] || LucideIcons.HelpCircle;
-                return <IconComp className="w-5 h-5" style={{ color: s.glow || "currentColor" }} />;
-              })()}
+              <LucideIcon name={s.icon} className="w-5 h-5" style={{ color: s.glow || "currentColor" }} />
             </div>
             <span
               className="text-xs font-mono mt-1.5 px-2.5 py-1 rounded-full border border-white/10"
@@ -176,8 +172,7 @@ const Services = () => {
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "services"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("services");
         // Sort by number
         data.sort((a, b) => a.number.localeCompare(b.number));
         setServices(data);

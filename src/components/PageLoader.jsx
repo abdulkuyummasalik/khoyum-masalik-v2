@@ -51,6 +51,7 @@ export default function PageLoader({ variant = "initial", isLoading = false }) {
   const fadeDuration = isInitial ? 400 : 250;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoaderIndex(Math.floor(Math.random() * loaders.length));
     const timer = setTimeout(() => setMinTimePassed(true), showDuration);
     return () => clearTimeout(timer);
@@ -58,6 +59,7 @@ export default function PageLoader({ variant = "initial", isLoading = false }) {
 
   useEffect(() => {
     if (minTimePassed && !isLoading && phase === "visible") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPhase("fading");
     }
   }, [minTimePassed, isLoading, phase]);

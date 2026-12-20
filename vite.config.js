@@ -14,5 +14,21 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        // Pisahkan vendor besar agar cache browser lebih efektif & bundle utama lebih kecil
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id)) return "react";
+          if (id.includes("node_modules/gsap")) return "gsap";
+          if (id.includes("node_modules/@firebase/auth") || id.includes("node_modules/firebase/auth")) return "firebase-auth";
+          if (id.includes("node_modules/@firebase") || id.includes("node_modules/firebase")) return "firebase";
+          return undefined;
+        },
+      },
+    },
+  },
 
 })

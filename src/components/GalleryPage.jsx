@@ -5,8 +5,7 @@ import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
 const GalleryPage = () => {
   const [visible, setVisible] = useState(false);
@@ -17,8 +16,7 @@ const GalleryPage = () => {
     setVisible(true);
     const fetchGallery = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "gallery"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("gallery");
         setGalleryProjects(data);
       } catch (error) {
         console.error("Error fetching gallery", error);
@@ -59,7 +57,7 @@ const GalleryPage = () => {
               <div className="w-full py-20 flex justify-center text-foreground/50">Belum ada galeri.</div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                {galleryProjects.map((img, i) => (
+                {galleryProjects.map((img) => (
                   <Link key={img.slug} to={`/gallery/${img.slug}`}>
                     <CardGlare roundedClass="rounded-2xl">
                       <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden flex flex-col h-full">
