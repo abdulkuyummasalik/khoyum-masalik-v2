@@ -90,7 +90,9 @@ export default function Certificates() {
               <div className="relative w-full h-48 overflow-hidden bg-black/40">
                 <img
                   src={getThumbnailUrl(cert.gambar)}
-                  alt={cert.nama}
+                  alt={`Sertifikat ${cert.nama}`}
+                  width={640}
+                  height={384}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   loading="lazy"
                   decoding="async"
@@ -146,7 +148,7 @@ export default function Certificates() {
               </button>
               <img 
                 src={getThumbnailUrl(selectedCert.gambar)} 
-                alt={selectedCert.nama} 
+                alt={`Sertifikat ${selectedCert.nama}`} 
                 className="max-w-full h-auto max-h-[60vh] object-contain rounded-xl shadow-lg border border-white/5 bg-black/20"
                 loading="lazy"
                 decoding="async"

@@ -8,6 +8,7 @@ import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import { getCollection, getBySlug } from "../lib/data";
 
+import { responsive } from "../lib/image";
 const GalleryDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -87,9 +88,13 @@ const GalleryDetailPage = () => {
                   <div className="rounded-[28px] border border-foreground/10 bg-foreground/[0.03] overflow-hidden">
                     <div className="relative w-full" style={{ aspectRatio: "16/8" }}>
                       <img
-                        src={current.src}
+                        {...responsive(current.src, [640, 960, 1280, 1600])}
+                        sizes="100vw"
                         alt={current.alt}
                         className="w-full h-full object-cover"
+                        width={1280}
+                        height={640}
+                        fetchPriority="high"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
@@ -162,11 +167,14 @@ const GalleryDetailPage = () => {
                     <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden flex flex-col h-full">
                       <div className="aspect-[4/3] bg-slate-900 overflow-hidden">
                         <img
-                          src={img.src}
+                          {...responsive(img.src, [400, 640])}
+                          sizes="(min-width: 768px) 33vw, 100vw"
                           alt={img.alt}
                           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                           loading="lazy"
                           decoding="async"
+                          width={640}
+                          height={480}
                         />
                       </div>
                       <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">

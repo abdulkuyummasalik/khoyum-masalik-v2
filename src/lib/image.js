@@ -11,7 +11,7 @@ export function optimizedAvatar(url) {
   return url === "/km.png" ? "/km.webp" : url;
 }
 
-export function imageUrl(url, width) {
+function imageUrl(url, width) {
   if (!url || typeof url !== "string") return url;
 
   const cld = url.match(CLOUDINARY_RE);

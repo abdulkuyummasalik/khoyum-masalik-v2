@@ -38,7 +38,7 @@ const loaders = [
   ),
 ];
 
-const AVATAR_URL = "/km.png";
+const AVATAR_URL = "/km.webp";
 
 export default function PageLoader({ variant = "initial", isLoading = false }) {
   const [phase, setPhase] = useState("visible");
@@ -124,6 +124,9 @@ export default function PageLoader({ variant = "initial", isLoading = false }) {
                   <img
                     src={AVATAR_URL}
                     alt="Khoyum Masalik"
+                    width={56}
+                    height={56}
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>

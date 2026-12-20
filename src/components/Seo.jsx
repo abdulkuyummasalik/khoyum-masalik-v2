@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet";
 import { useLocation } from "react-router-dom";
 import { useSettings } from "../context/SettingsContext";
 
-export const Seo = ({
+const Seo = ({
   pageKey,
   customTitle,
   customDescription,

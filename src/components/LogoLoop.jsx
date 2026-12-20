@@ -161,7 +161,7 @@ const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHover
   }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical, trackRef]);
 };
 
-export const LogoLoop = memo(({
+const LogoLoop = memo(({
   logos,
   speed = 120,
   direction = 'left',

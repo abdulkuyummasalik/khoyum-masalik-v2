@@ -6,7 +6,7 @@ import { parseFirestoreDoc } from "../shared/firestore.js";
 
 const PROJECT_ID = process.env.VITE_FIREBASE_PROJECT_ID || "portfolio-khoyum-masalik";
 const BASE_URL = "https://www.abdulkuyummasalik.my.id";
-const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1400&auto=format&fit=crop";
+const DEFAULT_IMAGE = `${BASE_URL}/og-default.png`;
 
 // Escape nilai dari Firestore/query sebelum masuk ke markup HTML
 function escapeHtml(value) {

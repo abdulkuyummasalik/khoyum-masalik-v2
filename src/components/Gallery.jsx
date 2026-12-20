@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
 import { getCollection } from "../lib/data";
+import { responsive } from "../lib/image";
 // 3D perspective carousel — inspired by the reference image
 // Center card faces forward, side cards tilt away with depth
 
@@ -203,12 +204,15 @@ const Gallery = () => {
                           <div className="absolute inset-0 animate-pulse bg-slate-800/80" />
                         )}
                         <img
-                          src={img.src}
+                          {...responsive(img.src, [640, 960, 1280])}
+                          sizes="(min-width: 1024px) 60vw, 100vw"
                           alt={img.alt}
                           loading="lazy"
                           onLoad={() => markLoaded(i)}
                           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                           decoding="async"
+                          width={960}
+                          height={380}
                         />
 
                         {/* Gradient overlay */}

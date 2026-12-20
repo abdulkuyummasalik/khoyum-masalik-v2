@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getCollection } from "../lib/data";
 
+import { responsive } from "../lib/image";
 const BlogPage = () => {
   const [visible, setVisible] = useState(false);
   const [posts, setPosts] = useState([]);
@@ -63,11 +64,14 @@ const BlogPage = () => {
                       <article className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden flex flex-col h-full">
                         <div className="w-full h-44 sm:h-52 md:h-56 overflow-hidden">
                           <img
-                            src={p.image}
+                            {...responsive(p.image, [400, 640, 960])}
+                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                             alt={p.title}
                             loading="lazy"
                             className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                             decoding="async"
+                            width={640}
+                            height={360}
                           />
                         </div>
                         <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">

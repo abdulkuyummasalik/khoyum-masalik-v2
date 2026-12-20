@@ -9,6 +9,7 @@ import SectionHeader from "./SectionHeader";
 import { ProjectCard } from "./Projects";
 import { getCollection, getBySlug } from "../lib/data";
 
+import { responsive } from "../lib/image";
 const ProjectDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -77,9 +78,13 @@ const ProjectDetailPage = () => {
               <div className="rounded-2xl border border-foreground/10 overflow-hidden bg-foreground/[0.03] backdrop-blur-sm">
                 <div className="relative w-full" style={{ aspectRatio: "16/8" }}>
                   <img
-                    src={current.image}
+                    {...responsive(current.image, [640, 960, 1280, 1600])}
+                    sizes="100vw"
                     alt={current.title}
                     className="w-full h-full object-cover"
+                    width={1280}
+                    height={640}
+                    fetchPriority="high"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                   <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
@@ -233,11 +238,14 @@ const ProjectDetailPage = () => {
                   <CardGlare key={i} roundedClass="rounded-xl">
                     <div className="w-full h-full rounded-xl overflow-hidden border border-foreground/10 bg-foreground/[0.02]">
                       <img
-                        src={url}
+                        {...responsive(url, [480, 800])}
+                        sizes="(min-width: 640px) 33vw, 100vw"
                         alt={`${current.title} screenshot ${i+1}`}
                         className="w-full h-48 sm:h-56 object-cover hover:scale-105 transition-transform duration-500"
                         loading="lazy"
                         decoding="async"
+                        width={800}
+                        height={448}
                       />
                     </div>
                   </CardGlare>

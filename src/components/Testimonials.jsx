@@ -14,7 +14,9 @@ const TestimonialCard = ({ t }) => (
         <div className="flex items-center gap-3 mb-4">
           <img
             src={t.avatar}
-            alt={t.name}
+            alt={`Foto ${t.name}`}
+            width={40}
+            height={40}
             className="w-10 h-10 rounded-full object-cover ring-2 ring-white/10 flex-shrink-0"
             loading="lazy"
             decoding="async"

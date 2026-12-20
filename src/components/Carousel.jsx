@@ -4,6 +4,7 @@ import { motion as Motion, useMotionValue, useTransform } from 'motion/react';
 import { FiCircle, FiCode, FiFileText, FiLayers, FiLayout } from 'react-icons/fi';
 import CardGlare from './CardGlare';
 
+import { responsive } from "../lib/image";
 const DEFAULT_ITEMS = [
   {
     title: 'Text Animations',
@@ -71,11 +72,14 @@ function CarouselItem({ item, index, itemWidth, round, trackItemOffset, x, trans
         {!round && item?.imageUrl ? (
           <div className="relative w-full h-56 md:h-64 lg:h-72 overflow-hidden bg-muted">
             <img
-              src={item.imageUrl}
+              {...responsive(item.imageUrl, [400, 640])}
+              sizes="(min-width: 768px) 33vw, 100vw"
               alt={item.title ?? 'Carousel image'}
               className="w-full h-full object-cover"
               loading="lazy"
               decoding="async"
+              width={640}
+              height={288}
             />
             <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
           </div>

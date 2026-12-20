@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import { useSettings } from "../context/SettingsContext";
 
-const LOGO = "/km.png";
+const LOGO = "/km.webp";
 const CONTACT_SECTION = "contact";
 
 const Navbar = () => {
@@ -144,7 +144,10 @@ const Navbar = () => {
           >
             <img
               src={LOGO}
-              alt="Khoyum Masalik"
+              alt="Logo Khoyum Masalik"
+              width={38}
+              height={38}
+              decoding="async"
               className="w-full h-full object-cover"
               draggable={false}
             />

@@ -5,6 +5,7 @@ import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
 import SectionHeader from "./SectionHeader";
 import { getCollection } from "../lib/data";
+import { responsive } from "../lib/image";
 const FeaturedSlider = ({ featuredProjects }) => {
   const [current, setCurrent] = useState(0);
   const [animKey, setAnimKey] = useState(0);
@@ -80,12 +81,15 @@ const FeaturedSlider = ({ featuredProjects }) => {
         {/* BG image with animation */}
         <div key={animKey} className="absolute inset-0 slider-img">
           <img
-            src={proj.image}
+            {...responsive(proj.image, [640, 960, 1280])}
+            sizes="(min-width: 1024px) 64rem, 100vw"
             alt={proj.title}
             className="w-full h-full object-cover"
             draggable={false}
             loading="lazy"
             decoding="async"
+            width={1280}
+            height={560}
           />
         </div>
 
@@ -209,12 +213,15 @@ const FeaturedSlider = ({ featuredProjects }) => {
               aria-label={p.title}
             >
               <img
-                src={p.image}
+                {...responsive(p.image, [400, 640, 960])}
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 alt={p.title}
                 className="w-full h-full object-cover"
                 draggable={false}
                 loading="lazy"
                 decoding="async"
+                width={640}
+                height={400}
               />
               {/* Dark overlay for inactive */}
               {i !== current && (
@@ -253,11 +260,14 @@ export const ProjectCard = ({ p }) => (
     <CardGlare className="h-full flex flex-col" roundedClass="rounded-2xl">
       <div className="w-full h-44 md:h-48 overflow-hidden flex-shrink-0">
         <img
-          src={p.image}
+          {...responsive(p.image, [400, 640, 960])}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           alt={p.title}
           loading="lazy"
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
           decoding="async"
+          width={640}
+          height={400}
         />
       </div>
       <div className="flex flex-col flex-1 p-4 sm:p-5">

@@ -6,6 +6,7 @@ import SectionHeader from "./SectionHeader";
 import { Link } from "react-router-dom";
 import { getCollection } from "../lib/data";
 
+import { responsive } from "../lib/image";
 const CARD_GAP = 24; // px, matches gap-6
 const AUTO_PLAY_INTERVAL = 3500; // ms
 
@@ -177,11 +178,14 @@ const Blog = () => {
                     >
                       <div className="w-full h-44 sm:h-48 md:h-56 overflow-hidden p-3">
                         <img
-                          src={p.image}
+                          {...responsive(p.image, [400, 640, 960])}
+                          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                           alt={p.title}
                           loading="lazy"
                           className="w-full h-full object-cover rounded-2xl transition-transform duration-500 hover:scale-105"
                           decoding="async"
+                          width={640}
+                          height={360}
                         />
                       </div>
                       <div className="px-4 pb-5">
