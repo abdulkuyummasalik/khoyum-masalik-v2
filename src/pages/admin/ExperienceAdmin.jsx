@@ -24,7 +24,8 @@ export default function ExperienceAdmin() {
     description: "",
     skills: "",
     link: "#",
-    logo: ""
+    logo: "",
+    orderId: ""
   });
 
   useEffect(() => {
@@ -60,7 +61,8 @@ export default function ExperienceAdmin() {
         description: item.description,
         skills: item.skills ? item.skills.join(", ") : "",
         link: item.link || "#",
-        logo: item.logo || ""
+        logo: item.logo || "",
+        orderId: item.orderId ?? ""
       });
     } else {
       setEditingId(null);
@@ -72,7 +74,8 @@ export default function ExperienceAdmin() {
         description: "",
         skills: "",
         link: "#",
-        logo: ""
+        logo: "",
+        orderId: ""
       });
     }
     setIsModalOpen(true);
@@ -88,7 +91,8 @@ export default function ExperienceAdmin() {
     try {
       const payload = {
         ...formData,
-        skills: formData.skills.split(',').map(s => s.trim()).filter(s => s)
+        skills: formData.skills.split(',').map(s => s.trim()).filter(s => s),
+        orderId: formData.orderId === "" ? null : Number(formData.orderId)
       };
 
       if (editingId) {
@@ -295,6 +299,17 @@ export default function ExperienceAdmin() {
               value={formData.skills}
               placeholder="React, Node.js, Go"
               onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-foreground/70">Urutan Tampil (angka kecil tampil lebih dulu; isi di semua entri)</label>
+            <input
+              type="number"
+              className="w-full bg-foreground/5 border border-foreground/10 p-2.5 rounded-lg text-sm"
+              value={formData.orderId}
+              placeholder="1"
+              onChange={(e) => setFormData({ ...formData, orderId: e.target.value })}
             />
           </div>
 

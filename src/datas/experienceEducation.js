@@ -1,16 +1,5 @@
 export const timelineData = [
   {
-    id: 0,
-    type: 'experience',
-    role: 'Application Developer (IT Consultant IBM Maximo)',
-    company: 'PT Anagile Kharisma Utama',
-    logo: 'https://res.cloudinary.com/ddku7tcxr/image/upload/v1797752699/004_yhfbug.jpg',
-    period: 'Oktober 2026 - Sekarang',
-    description: 'Konsultan IT produk IBM Maximo; mendampingi klien migrasi Maximo dari versi 7 ke 9, melakukan UAT (User Acceptance Test), SIT (System Integration Test), dan training pengguna.',
-    skills: ['IBM Maximo', 'UAT', 'SIT'],
-    link: '#'
-  },
-  {
     id: 1,
     type: 'education',
     role: 'Pengembangan Perangkat Lunak & Gim (PPLG)',
@@ -45,6 +34,17 @@ export const timelineData = [
   },
   {
     id: 4,
+    type: 'experience',
+    role: 'Application Developer (IT Consultant IBM Maximo)',
+    company: 'PT Anagile Kharisma Utama',
+    logo: 'https://res.cloudinary.com/ddku7tcxr/image/upload/v1797752699/004_yhfbug.jpg',
+    period: 'Oktober 2026 - Sekarang',
+    description: 'Konsultan IT produk IBM Maximo; mendampingi klien migrasi Maximo dari versi 7 ke 9, melakukan UAT (User Acceptance Test), SIT (System Integration Test), dan training pengguna.',
+    skills: ['IBM Maximo Application Suite (MAS) 9', 'Maximo Manage', 'Maximo Migration & Upgrade (v7 ke v9)', 'User Acceptance Testing (UAT)', 'System Integration Testing (SIT)', 'End-User Training', 'Test Case & Documentation', 'Requirement & Gap Analysis'],
+    link: '#'
+  },
+  {
+    id: 5,
     type: 'experience',
     role: 'Freelance Web Developer',
     company: 'Freelance',

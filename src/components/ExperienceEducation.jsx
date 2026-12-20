@@ -105,7 +105,7 @@ const ExperienceEducation = () => {
         // Urutkan berdasarkan orderId jika ada (dari proses seed)
         // Jika tidak ada, gunakan waktu pembuatan (createdAt) atau biarkan default
         data.sort((a, b) => {
-          if (a.orderId !== undefined && b.orderId !== undefined) {
+          if (typeof a.orderId === 'number' && typeof b.orderId === 'number') {
             return a.orderId - b.orderId;
           }
           return (b.createdAt || 0) - (a.createdAt || 0);
