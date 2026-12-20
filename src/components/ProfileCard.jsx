@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback, useMemo } from "react";
 import ElectricBorder from "./ElectricBorder";
+import { optimizedAvatar } from "../lib/image";
 
 const DEFAULT_INNER_GRADIENT =
   "linear-gradient(145deg, #60496e8c 0%, #71C4FF44 100%)";
@@ -522,8 +523,11 @@ const ProfileCardComponent = ({
               {avatarUrl && avatarUrl !== "<Placeholder for avatar URL>" && (
                  <img
                  className="w-full absolute left-1/2 bottom-0 backface-hidden will-change-transform transition-transform duration-[120ms] ease-out object-cover"
-                 src={avatarUrl}
-                 alt={`${name || "User"} avatar`}
+                 src={optimizedAvatar(avatarUrl)}
+                 alt={`Foto profil ${name || "pemilik portofolio"}`}
+                 width={531}
+                 height={708}
+                 decoding="async"
                  loading="eager"
                  fetchPriority="high"
                  style={{
@@ -566,8 +570,10 @@ const ProfileCardComponent = ({
                     >
                       <img
                         className="w-full h-full object-cover rounded-full"
-                        src={miniAvatarUrl || avatarUrl}
-                        alt={`${name || "User"} mini avatar`}
+                        src={optimizedAvatar(miniAvatarUrl || avatarUrl)}
+                        alt={`Avatar ${name || "pemilik portofolio"}`}
+                        width={40}
+                        height={40}
                         loading="lazy"
                         style={{
                           display: "block",

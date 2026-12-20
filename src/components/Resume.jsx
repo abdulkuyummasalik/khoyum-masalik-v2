@@ -1,13 +1,31 @@
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Download, FileText } from "lucide-react";
 import { useSettings } from "../context/SettingsContext";
 
 // ── Component ─────────────────────────────────────────────────────────────────
 const Resume = () => {
   const [loaded, setLoaded] = useState(false);
+  // iframe Google Drive (berat, third-party) hanya dimuat saat section mendekati viewport
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const sectionRef = useRef(null);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const { landing } = useSettings();
   const resumeData = landing?.resume;
 
@@ -18,6 +36,7 @@ const Resume = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="resume"
       className="w-full py-20 text-foreground relative overflow-hidden scroll-mt-28"
       aria-label="Resume"
@@ -107,14 +126,18 @@ const Resume = () => {
               </div>
             )}
 
+            {shouldLoad && (
             <iframe
               src={PREVIEW_URL}
+              loading="lazy"
+              referrerPolicy="no-referrer"
               title="Pratinjau CV / Resume"
               className="w-full h-full border-0 rounded-b-2xl"
               onLoad={() => setLoaded(true)}
               allow="autoplay"
               style={{ background: "transparent" }}
             />
+            )}
           </div>
         </CardGlare>
       </div>

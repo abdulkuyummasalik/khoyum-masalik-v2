@@ -16,9 +16,12 @@ export const staticLucide = {
 };
 
 // Fallback dinamis untuk nama ikon yang tidak ada di registry statis.
+// Dimuat dari berkas CJS pack secara langsung (modul berbeda dari impor bernama di atas),
+// agar pack lengkap (~5 MB) tidak ikut chunk yang dimuat halaman publik.
 export const loadSiIcon = async (name) => {
-  const mod = await import("react-icons/si");
-  return mod[name] || null;
+  const mod = await import("../../node_modules/react-icons/si/index.js");
+  const all = mod.default && !mod[name] ? mod.default : mod;
+  return all[name] || null;
 };
 
 // Lucide: satu chunk kecil per ikon lewat dynamicIconImports (nama PascalCase -> kebab-case)
