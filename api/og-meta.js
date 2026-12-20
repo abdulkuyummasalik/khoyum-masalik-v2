@@ -42,6 +42,10 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 1500) {
   }
 }
 
+// Cache in-memory per instance warm: hindari query Firestore berulang untuk path yang sama
+const HTML_CACHE_TTL_MS = 5 * 60 * 1000;
+const htmlCache = new Map();
+
 export default async function handler(req, res) {
   try {
     const rawPath = Array.isArray(req.query.path) ? req.query.path[0] : req.query.path;
@@ -50,6 +54,13 @@ export default async function handler(req, res) {
     const safePath = /^[A-Za-z0-9\-_./%]*$/.test(decodedPath) && !decodedPath.includes("..") ? decodedPath : "/";
     const cleanPath = safePath.startsWith("/") ? safePath : `/${safePath}`;
     const segments = cleanPath.split("/").filter(Boolean);
+
+    const hit = htmlCache.get(cleanPath);
+    if (hit && Date.now() - hit.at < HTML_CACHE_TTL_MS) {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+      return res.status(200).send(hit.html);
+    }
 
     let metaTitle = "Portfolio Khoyum Masalik — Software Engineer";
     let metaDescription = "Portofolio Khoyum Masalik, Software Engineer spesialis React JS, Node.js, & Cloud Architecture. Membangun aplikasi web modern, scalable, dan berkinerja tinggi.";
@@ -307,13 +318,16 @@ export default async function handler(req, res) {
 </html>`;
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    if (htmlCache.size > 200) htmlCache.clear();
+    htmlCache.set(cleanPath, { at: Date.now(), html: htmlResponse });
     return res.status(200).send(htmlResponse);
   } catch (error) {
     console.error("Fatal error in og-meta function:", error);
     // Instant fallback response agar bot tidak pernah mendarat di halaman error 500
     const fallbackHtml = `<!DOCTYPE html><html lang="id"><head><title>Khoyum Masalik — Software Engineer</title><meta property="og:title" content="Khoyum Masalik — Software Engineer" /><meta property="og:description" content="Portofolio resmi Khoyum Masalik / Abdul Kuyum Masalik." /><meta property="og:image" content="${DEFAULT_IMAGE}" /></head><body><h1>Khoyum Masalik — Software Engineer</h1><a href="${BASE_URL}">Buka situs</a></body></html>`;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
     return res.status(200).send(fallbackHtml);
   }
 }
