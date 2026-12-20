@@ -1,6 +1,6 @@
 export const galleryProjects = [
   {
-    src: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1200&auto-format&fit=crop",
+    src: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1200&auto=format&fit=crop",
     alt: "BrightNest",
     tags: ["UI/UX Design", "Branding"],
     slug: "brightnest",
