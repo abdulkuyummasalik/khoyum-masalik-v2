@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Mail } from "lucide-react";
+import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { useSettings } from "../context/SettingsContext";
 import { optimizedAvatar } from "../lib/image";
 
@@ -13,6 +13,7 @@ const Hero = () => {
   const title = heroData?.title || "Software Engineer";
   const email = heroData?.email || "abdulkuyummasalik@gmail.com";
   const status = heroData?.status || "Application Developer · IBM Maximo — PT Anagile Kharisma Utama";
+  const cvId = landing?.resume?.googleDriveId || "1CGPTaiaD5y3ZHa7e4zaVy7-3jkgxHIXp";
   const avatar = optimizedAvatar(heroData?.avatarUrl || "/km.png");
 
   const goTo = (e, id) => {
@@ -55,6 +56,14 @@ const Hero = () => {
             </a>
             <a href={`mailto:${email}`} className="km-btn km-btn-ghost">
               <Mail className="h-4 w-4" aria-hidden /> Hubungi Saya
+            </a>
+            <a
+              href={`https://drive.google.com/file/d/${cvId}/view`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="km-btn km-btn-ghost"
+            >
+              <FileText className="h-4 w-4" aria-hidden /> Unduh CV
             </a>
           </div>
 

@@ -31,7 +31,16 @@ const Footer = () => {
       {/* Overlay tipis supaya teks terbaca, trail tetap kelihatan; pointer-events-none agar mouse ke trail */}
       <div className="absolute inset-0 z-[1] bg-background/75 pointer-events-none" aria-hidden />
       {/* Konten di atas; pointer-events-none, hanya link/tombol yang bisa diklik */}
-      <div className="km-container py-14 relative z-10 pointer-events-none">
+      <div className="km-container-wide py-16 relative z-10 pointer-events-none">
+        <div className="pointer-events-auto mb-14 pb-14 border-b border-foreground/10">
+          <p className="km-label">Ayo berkolaborasi</p>
+          <a
+            href="mailto:abdulkuyummasalik@gmail.com"
+            className="mt-4 inline-block font-heading font-semibold tracking-tight leading-[1.05] text-[clamp(1.75rem,5vw,3.75rem)] hover:text-(--km-accent) transition-colors break-all"
+          >
+            abdulkuyummasalik@gmail.com
+          </a>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="pointer-events-auto">
             <div className="text-xl font-semibold font-heading">Khoyum Masalik</div>
