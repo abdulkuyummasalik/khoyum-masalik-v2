@@ -27,7 +27,7 @@ export default function SettingsAdmin() {
 
   // Landing State
   const [landing, setLanding] = useState({
-    hero: { name: "", title: "", handle: "", avatarUrl: "", email: "", marqueeText: "", headline: "", subtitle: "" },
+    hero: { name: "", title: "", handle: "", avatarUrl: "", email: "", status: "", headline: "" },
     contact: { formspreeId: "", email: "" },
     cta: { whatsappUrl: "", emailUrl: "" },
     resume: { googleDriveId: "" }
@@ -138,7 +138,7 @@ export default function SettingsAdmin() {
               setSeoSections(staticSeoConfig.sections);
             } else if (activeTab === "landing") {
               const seedLanding = {
-                hero: { name: "Khoyum Masalik", title: "Software Engineer", handle: "khoyum_28", avatarUrl: "/km.png", email: "abdulkuyummasalik@gmail.com", marqueeText: "Khoyum ✦ Masalik ✦ Software ✦ Engineer ✦", headline: "Saya seorang Software Engineer yang berfokus membangun aplikasi web modern, scalable, dan berkualitas tinggi.", subtitle: "Selamat datang di portofolio saya ✦\nGulir ke bawah untuk melihat proyek saya." },
+                hero: { name: "Khoyum Masalik", title: "Software Engineer", handle: "khoyum_28", avatarUrl: "/km.png", email: "abdulkuyummasalik@gmail.com", status: "Application Developer · IBM Maximo — PT Anagile Kharisma Utama", headline: "Saya membangun aplikasi web yang andal dan terukur — dari backend, database, hingga antarmuka — dan mendampingi migrasi sistem enterprise." },
                 contact: { formspreeId: "mvgrkprr", email: "abdulkuyummasalik@gmail.com" },
                 cta: { whatsappUrl: "https://wa.me/6282246108750?text=Halo%20Khoyum%2C%20saya%20tertarik%20kolaborasi", emailUrl: "mailto:abdulkuyummasalik@gmail.com?subject=Kolaborasi%20Proyek&body=Hai%20Khoyum%2C" },
                 resume: { googleDriveId: "1CGPTaiaD5y3ZHa7e4zaVy7-3jkgxHIXp" }

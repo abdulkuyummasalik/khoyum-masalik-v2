@@ -236,7 +236,7 @@ const Seo = ({
       <meta name="description" content={description} />
       <meta name="author" content="Khoyum Masalik" />
       <meta name="robots" content={robots} />
-      <meta name="theme-color" content="#0a0a0a" />
+      <meta name="theme-color" content="#0e0d0b" />
       <meta name="keywords" content={Array.isArray(keywords) ? keywords.join(", ") : keywords} />
 
       <meta property="og:type" content={isArticle ? "article" : "website"} />
