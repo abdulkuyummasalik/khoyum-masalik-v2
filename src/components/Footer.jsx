@@ -56,7 +56,7 @@ const Footer = () => {
                 <Github className="w-5 h-5" />
               </a>
               <a
-                href="https://www.linkedin.com"
+                href="https://www.linkedin.com/in/khoyummasalik"
                 target="_blank"
                 rel="noreferrer noopener"
                 className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-foreground/5 border border-foreground/10 hover:bg-foreground/10 transition-colors"

@@ -154,7 +154,7 @@ const Seo = ({
       image: absoluteUrl("/km.webp", baseUrl),
       jobTitle: "Software Engineer",
       alumniOf: { "@type": "EducationalOrganization", name: "SMK Wikrama Bogor" },
-      sameAs: ["https://github.com/abdulkuyummasalik"],
+      sameAs: ["https://github.com/abdulkuyummasalik", "https://www.linkedin.com/in/khoyummasalik"],
     },
   ];
 
