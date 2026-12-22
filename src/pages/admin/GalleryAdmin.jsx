@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore/lite";
 import { db } from "../../lib/firebase";
 import { AdminTable } from "../../components/ui/AdminTable";
 import { AdminModal } from "../../components/ui/AdminModal";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { galleryProjects } from "../../datas/gallery";
 
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function GalleryAdmin() {
   const [gallery, setGallery] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -111,7 +112,7 @@ export default function GalleryAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("gallery", {
       description: 'Ini akan memasukkan data default ke database.',
       action: {
         label: 'Mulai',

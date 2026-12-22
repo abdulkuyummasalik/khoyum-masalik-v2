@@ -4,8 +4,9 @@ import { ArrowLeft, ArrowRight, ExternalLink, Github } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
 import SectionHeader from "./SectionHeader";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
+import { responsive } from "../lib/image";
+import { isHttpUrl } from "../lib/url";
 const FeaturedSlider = ({ featuredProjects }) => {
   const [current, setCurrent] = useState(0);
   const [animKey, setAnimKey] = useState(0);
@@ -81,10 +82,15 @@ const FeaturedSlider = ({ featuredProjects }) => {
         {/* BG image with animation */}
         <div key={animKey} className="absolute inset-0 slider-img">
           <img
-            src={proj.image}
+            {...responsive(proj.image, [640, 960, 1280])}
+            sizes="(min-width: 1024px) 64rem, 100vw"
             alt={proj.title}
             className="w-full h-full object-cover"
             draggable={false}
+            loading="lazy"
+            decoding="async"
+            width={1280}
+            height={560}
           />
         </div>
 
@@ -124,38 +130,42 @@ const FeaturedSlider = ({ featuredProjects }) => {
             {proj.description}
           </p>
           <div className="mt-4 sm:mt-5 flex items-center gap-3 flex-wrap">
-            <ElectricBorder
-              color="#10b981"
-              speed={1}
-              chaos={0.1}
-              style={{ borderRadius: 9999, display: "inline-block" }}
-            >
-              <a
-                href={proj.liveUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-emerald-600/80 hover:bg-emerald-500 transition-colors text-sm font-semibold text-white"
+            {isHttpUrl(proj.liveUrl) && (
+              <ElectricBorder
+                color="#10b981"
+                speed={1}
+                chaos={0.1}
+                style={{ borderRadius: 9999, display: "inline-block" }}
               >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>Kunjungi</span>
-              </a>
-            </ElectricBorder>
-            <ElectricBorder
-              color="#3b82f6"
-              speed={1}
-              chaos={0.1}
-              style={{ borderRadius: 9999, display: "inline-block" }}
-            >
-              <a
-                href={proj.repoUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 transition-colors text-sm text-white"
+                <a
+                  href={proj.liveUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-(--km-accent) hover:brightness-110 !text-(--km-accent-fg) transition-colors text-sm font-semibold text-white"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Kunjungi</span>
+                </a>
+              </ElectricBorder>
+            )}
+            {isHttpUrl(proj.repoUrl) && (
+              <ElectricBorder
+                color="#3b82f6"
+                speed={1}
+                chaos={0.1}
+                style={{ borderRadius: 9999, display: "inline-block" }}
               >
-                <Github className="w-3.5 h-3.5" />
-                <span>Kode</span>
-              </a>
-            </ElectricBorder>
+                <a
+                  href={proj.repoUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 transition-colors text-sm text-white"
+                >
+                  <Github className="w-3.5 h-3.5" />
+                  <span>Kode</span>
+                </a>
+              </ElectricBorder>
+            )}
             <ElectricBorder
               color="#f43f5e"
               speed={1}
@@ -164,7 +174,7 @@ const FeaturedSlider = ({ featuredProjects }) => {
             >
               <Link
                 to="/projects"
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-rose-500/80 hover:bg-rose-400 transition-colors text-sm font-semibold text-white ml-auto"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors text-sm font-semibold text-white ml-auto"
               >
                 <span>Lihat semua!</span>
               </Link>
@@ -208,10 +218,15 @@ const FeaturedSlider = ({ featuredProjects }) => {
               aria-label={p.title}
             >
               <img
-                src={p.image}
+                {...responsive(p.image, [400, 640, 960])}
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 alt={p.title}
                 className="w-full h-full object-cover"
                 draggable={false}
+                loading="lazy"
+                decoding="async"
+                width={640}
+                height={400}
               />
               {/* Dark overlay for inactive */}
               {i !== current && (
@@ -222,22 +237,27 @@ const FeaturedSlider = ({ featuredProjects }) => {
         </div>
 
         {/* Dot indicators — shown on mobile, hidden sm+ */}
-        <div className="sm:hidden flex items-center justify-center gap-1.5 w-full py-1">
+        <div className="sm:hidden flex items-center justify-center gap-0 w-full py-1">
           {featuredProjects.map((_, i) => (
             <button
               key={i}
               onClick={() => goTo(i)}
-              className="rounded-full transition-all duration-300"
-              style={{
-                width: i === current ? "24px" : "7px",
-                height: "7px",
-                background:
-                  i === current
-                    ? "linear-gradient(90deg, #10b981, #34d399)"
-                    : "rgba(255,255,255,0.2)",
-              }}
+              className="p-[9px] flex items-center justify-center"
               aria-label={`Slide ${i + 1}`}
-            />
+              aria-current={i === current ? "true" : undefined}
+            >
+              <span
+                className="block rounded-full transition-all duration-300"
+                style={{
+                  width: i === current ? "24px" : "7px",
+                  height: "7px",
+                  background:
+                    i === current
+                      ? "linear-gradient(90deg, #10b981, #34d399)"
+                      : "rgba(255,255,255,0.2)",
+                }}
+              />
+            </button>
           ))}
         </div>
       </div>
@@ -250,10 +270,14 @@ export const ProjectCard = ({ p }) => (
     <CardGlare className="h-full flex flex-col" roundedClass="rounded-2xl">
       <div className="w-full h-44 md:h-48 overflow-hidden flex-shrink-0">
         <img
-          src={p.image}
+          {...responsive(p.image, [400, 640, 960])}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           alt={p.title}
           loading="lazy"
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+          decoding="async"
+          width={640}
+          height={400}
         />
       </div>
       <div className="flex flex-col flex-1 p-4 sm:p-5">
@@ -282,42 +306,46 @@ export const ProjectCard = ({ p }) => (
           >
             <Link
               to={`/projects/${p.slug}`}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500/80 hover:bg-emerald-400 transition-colors px-3 py-2 text-sm font-semibold text-white"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-(--km-accent)/80 hover:bg-(--km-accent) transition-colors px-3 py-2 text-sm font-semibold text-(--km-accent-fg)"
             >
               Detail Proyek
             </Link>
           </ElectricBorder>
           <div className="grid grid-cols-2 gap-2.5">
-            <ElectricBorder
-              color="#10b981"
-              speed={1}
-              chaos={0.12}
-              style={{ borderRadius: 10, display: "block" }}
-            >
-              <a
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-foreground/10 hover:bg-foreground/20 transition-colors px-3 py-2 text-sm text-foreground"
-                href={p.liveUrl}
-                target="_blank"
-                rel="noreferrer noopener"
+            {isHttpUrl(p.liveUrl) && (
+              <ElectricBorder
+                color="#10b981"
+                speed={1}
+                chaos={0.12}
+                style={{ borderRadius: 10, display: "block" }}
               >
-                <ExternalLink className="w-3.5 h-3.5" /> Kunjungi
-              </a>
-            </ElectricBorder>
-            <ElectricBorder
-              color="#3b82f6"
-              speed={1}
-              chaos={0.12}
-              style={{ borderRadius: 10, display: "block" }}
-            >
-              <a
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-foreground/10 hover:bg-foreground/10 transition-colors px-3 py-2 text-sm text-foreground"
-                href={p.repoUrl}
-                target="_blank"
-                rel="noreferrer noopener"
+                <a
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-foreground/10 hover:bg-foreground/20 transition-colors px-3 py-2 text-sm text-foreground"
+                  href={p.liveUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> Kunjungi
+                </a>
+              </ElectricBorder>
+            )}
+            {isHttpUrl(p.repoUrl) && (
+              <ElectricBorder
+                color="#3b82f6"
+                speed={1}
+                chaos={0.12}
+                style={{ borderRadius: 10, display: "block" }}
               >
-                <Github className="w-3.5 h-3.5" /> Kode
-              </a>
-            </ElectricBorder>
+                <a
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-foreground/10 hover:bg-foreground/10 transition-colors px-3 py-2 text-sm text-foreground"
+                  href={p.repoUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  <Github className="w-3.5 h-3.5" /> Kode
+                </a>
+              </ElectricBorder>
+            )}
           </div>
         </div>
       </div>
@@ -333,8 +361,7 @@ const Projects = () => {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "projects"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("projects", { max: 6 });
         setFeatured(data.slice(0, 6)); // take first 6 as featured
       } catch (error) {
         console.error("Error fetching projects", error);
@@ -357,7 +384,7 @@ const Projects = () => {
           <SectionHeader
             titlePrefix="Kontribusi yang"
             titleHighlight="Saya Berikan"
-            highlightClassName="text-emerald-400"
+            highlightClassName="text-(--km-accent)"
             description="Beberapa proyek pilihan yang menunjukkan kualitas, performa, dan perhatian penuh pada detail."
           />
         </div>
@@ -367,7 +394,7 @@ const Projects = () => {
       <div className="km-container relative z-10 mb-12">
         {loading ? (
           <div className="w-full h-96 flex items-center justify-center">
-            <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+            <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
           </div>
         ) : (
           <FeaturedSlider featuredProjects={featured} />

@@ -1,38 +1,31 @@
+import { parseFirestoreDoc } from "../shared/firestore.js";
+
 // api/og-meta.js
 // Vercel Serverless / Edge Function untuk Open Graph (Social Preview) & Rich Results Injector
 // Dilengkapi proteksi Timeout Fallback (< 1500ms) agar bot crawler mendapatkan respons instan < 200ms
 
 const PROJECT_ID = process.env.VITE_FIREBASE_PROJECT_ID || "portfolio-khoyum-masalik";
 const BASE_URL = "https://www.abdulkuyummasalik.my.id";
-const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1400&auto=format&fit=crop";
+const DEFAULT_IMAGE = `${BASE_URL}/og-default.png`;
 
-// Helper untuk mengekstrak nilai dari format dokumen REST API Firestore
-function parseFirestoreValue(field) {
-  if (!field) return null;
-  if (field.stringValue !== undefined) return field.stringValue;
-  if (field.integerValue !== undefined) return Number(field.integerValue);
-  if (field.doubleValue !== undefined) return Number(field.doubleValue);
-  if (field.booleanValue !== undefined) return field.booleanValue;
-  if (field.arrayValue && field.arrayValue.values) {
-    return field.arrayValue.values.map(parseFirestoreValue);
-  }
-  if (field.mapValue && field.mapValue.fields) {
-    const obj = {};
-    for (const [key, val] of Object.entries(field.mapValue.fields)) {
-      obj[key] = parseFirestoreValue(val);
-    }
-    return obj;
-  }
-  return null;
+// Escape nilai dari Firestore/query sebelum masuk ke markup HTML
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-function parseFirestoreDoc(doc) {
-  if (!doc || !doc.fields) return null;
-  const data = {};
-  for (const [key, value] of Object.entries(doc.fields)) {
-    data[key] = parseFirestoreValue(value);
-  }
-  return data;
+// JSON untuk <script type="application/ld+json">: cegah penutupan tag lewat "<"
+function safeJsonLd(obj) {
+  return JSON.stringify(obj).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+}
+
+// Hanya izinkan URL gambar http(s)
+function safeUrl(url, fallback) {
+  return typeof url === "string" && /^https?:\/\//i.test(url) ? url : fallback;
 }
 
 // Helper fetch dengan proteksi Timeout (Mencegah Vercel Edge hanging jika Firebase lambat)
@@ -49,11 +42,25 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 1500) {
   }
 }
 
+// Cache in-memory per instance warm: hindari query Firestore berulang untuk path yang sama
+const HTML_CACHE_TTL_MS = 5 * 60 * 1000;
+const htmlCache = new Map();
+
 export default async function handler(req, res) {
   try {
-    const { path = "/" } = req.query;
-    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+    const rawPath = Array.isArray(req.query.path) ? req.query.path[0] : req.query.path;
+    const decodedPath = String(rawPath || "/").split(/[?#]/)[0];
+    // Hanya karakter aman untuk slug/path; selain itu jatuh ke "/"
+    const safePath = /^[A-Za-z0-9\-_./%]*$/.test(decodedPath) && !decodedPath.includes("..") ? decodedPath : "/";
+    const cleanPath = safePath.startsWith("/") ? safePath : `/${safePath}`;
     const segments = cleanPath.split("/").filter(Boolean);
+
+    const hit = htmlCache.get(cleanPath);
+    if (hit && Date.now() - hit.at < HTML_CACHE_TTL_MS) {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+      return res.status(200).send(hit.html);
+    }
 
     let metaTitle = "Portfolio Khoyum Masalik — Software Engineer";
     let metaDescription = "Portofolio Khoyum Masalik, Software Engineer spesialis React JS, Node.js, & Cloud Architecture. Membangun aplikasi web modern, scalable, dan berkinerja tinggi.";
@@ -74,7 +81,10 @@ export default async function handler(req, res) {
         const seoDoc = await seoRes.json();
         const seoData = parseFirestoreDoc(seoDoc);
         if (seoData && seoData.site) {
-          if (seoData.site.defaultImage) metaImage = seoData.site.defaultImage;
+          // abaikan foto stok lama; pakai gambar brand lokal
+          if (seoData.site.defaultImage && !/photo-1498050108023/.test(seoData.site.defaultImage)) {
+            metaImage = seoData.site.defaultImage;
+          }
         }
         const pageKey = segments[0] || "home";
         if (seoData && seoData.pages && seoData.pages[pageKey]) {
@@ -223,6 +233,7 @@ export default async function handler(req, res) {
     }
 
     // Skema JSON-LD Terstruktur khusus Crawler (Lolos 100% Google Rich Results Test)
+    metaImage = safeUrl(metaImage, DEFAULT_IMAGE);
     const jsonLdGraph = {
       "@context": "https://schema.org",
       "@graph": [
@@ -241,10 +252,10 @@ export default async function handler(req, res) {
           "alternateName": "Abdul Kuyum Masalik",
           "url": BASE_URL,
           "image": DEFAULT_IMAGE,
-          "jobTitle": "Senior Software Engineer",
+          "jobTitle": "Software Engineer",
           "sameAs": [
-            "https://github.com/Khoyum28",
-            "https://www.linkedin.com/in/khoyum-masalik"
+            "https://github.com/abdulkuyummasalik",
+            "https://www.linkedin.com/in/khoyummasalik"
           ]
         },
         {
@@ -256,65 +267,69 @@ export default async function handler(req, res) {
           "image": metaImage,
           "author": { "@id": `${BASE_URL}/#person` },
           ...(schemaType === "SoftwareApplication" ? {
-            "applicationCategory": "Web Application",
-            "operatingSystem": "All, Web Browser",
-            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web Browser"
           } : {})
         }
       ]
     };
 
     // Generate respons HTML matang dan ultra-cepat (< 200ms) untuk bot crawler
+    const eTitle = escapeHtml(metaTitle);
+    const eDesc = escapeHtml(metaDescription);
+    const eUrl = escapeHtml(canonicalUrl);
+    const eImage = escapeHtml(safeUrl(metaImage, DEFAULT_IMAGE));
     const htmlResponse = `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${metaTitle}</title>
-  <meta name="title" content="${metaTitle}" />
-  <meta name="description" content="${metaDescription}" />
+  <title>${eTitle}</title>
+  <meta name="title" content="${eTitle}" />
+  <meta name="description" content="${eDesc}" />
   <meta name="author" content="Khoyum Masalik" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="${canonicalUrl}" />
+  <link rel="canonical" href="${eUrl}" />
 
   <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
   <meta property="og:type" content="${schemaType === 'BlogPosting' ? 'article' : 'website'}" />
-  <meta property="og:url" content="${canonicalUrl}" />
-  <meta property="og:title" content="${metaTitle}" />
-  <meta property="og:description" content="${metaDescription}" />
-  <meta property="og:image" content="${metaImage}" />
+  <meta property="og:url" content="${eUrl}" />
+  <meta property="og:title" content="${eTitle}" />
+  <meta property="og:description" content="${eDesc}" />
+  <meta property="og:image" content="${eImage}" />
   <meta property="og:site_name" content="Khoyum Masalik Portfolio" />
   <meta property="og:locale" content="id_ID" />
 
   <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="${canonicalUrl}" />
-  <meta property="twitter:title" content="${metaTitle}" />
-  <meta property="twitter:description" content="${metaDescription}" />
-  <meta property="twitter:image" content="${metaImage}" />
-  <meta property="twitter:creator" content="@khoyum_28" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="${eUrl}" />
+  <meta name="twitter:title" content="${eTitle}" />
+  <meta name="twitter:description" content="${eDesc}" />
+  <meta name="twitter:image" content="${eImage}" />
+  <meta name="twitter:creator" content="@khoyum_28" />
 
   <!-- JSON-LD Structured Data for Crawlers -->
-  <script type="application/ld+json">${JSON.stringify(jsonLdGraph)}</script>
+  <script type="application/ld+json">${safeJsonLd(jsonLdGraph)}</script>
 </head>
 <body>
-  <h1>${metaTitle}</h1>
-  <p>${metaDescription}</p>
-  ${metaImage ? `<img src="${metaImage}" alt="${metaTitle}" />` : ""}
-  <!-- Fallback Redirect ke SPA untuk manusia -->
-  <meta http-equiv="refresh" content="0;url=${canonicalUrl}" />
-  <script>window.location.replace("${canonicalUrl}");</script>
+  <h1>${eTitle}</h1>
+  <p>${eDesc}</p>
+  <img src="${eImage}" alt="${eTitle}" />
+  <p><a href="${eUrl}">Buka halaman</a></p>
 </body>
 </html>`;
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    if (htmlCache.size > 200) htmlCache.clear();
+    htmlCache.set(cleanPath, { at: Date.now(), html: htmlResponse });
     return res.status(200).send(htmlResponse);
   } catch (error) {
     console.error("Fatal error in og-meta function:", error);
     // Instant fallback response agar bot tidak pernah mendarat di halaman error 500
-    const fallbackHtml = `<!DOCTYPE html><html lang="id"><head><title>Khoyum Masalik — Software Engineer</title><meta property="og:title" content="Khoyum Masalik — Software Engineer" /><meta property="og:description" content="Portofolio resmi Khoyum Masalik / Abdul Kuyum Masalik." /><meta property="og:image" content="${DEFAULT_IMAGE}" /></head><body><script>window.location.replace("${BASE_URL}");</script></body></html>`;
+    const fallbackHtml = `<!DOCTYPE html><html lang="id"><head><title>Khoyum Masalik — Software Engineer</title><meta property="og:title" content="Khoyum Masalik — Software Engineer" /><meta property="og:description" content="Portofolio resmi Khoyum Masalik / Abdul Kuyum Masalik." /><meta property="og:image" content="${DEFAULT_IMAGE}" /></head><body><h1>Khoyum Masalik — Software Engineer</h1><a href="${BASE_URL}">Buka situs</a></body></html>`;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
     return res.status(200).send(fallbackHtml);
   }
 }

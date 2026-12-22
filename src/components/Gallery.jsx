@@ -4,8 +4,8 @@ import SectionHeader from "./SectionHeader";
 import { Link } from "react-router-dom";
 import ElectricBorder from "./ElectricBorder";
 import CardGlare from "./CardGlare";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
+import { responsive } from "../lib/image";
 // 3D perspective carousel — inspired by the reference image
 // Center card faces forward, side cards tilt away with depth
 
@@ -16,6 +16,7 @@ const AUTO_INTERVAL = 3000; // ms
 const Gallery = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [loadedMap, setLoadedMap] = useState({});
+  // eslint-disable-next-line no-unused-vars
   const [isDragging, setIsDragging] = useState(false);
   const [galleryProjects, setGalleryProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,8 +24,7 @@ const Gallery = () => {
   useEffect(() => {
     const fetchGallery = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "gallery"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("gallery");
         setGalleryProjects(data);
       } catch (error) {
         console.error("Error fetching gallery", error);
@@ -204,11 +204,15 @@ const Gallery = () => {
                           <div className="absolute inset-0 animate-pulse bg-slate-800/80" />
                         )}
                         <img
-                          src={img.src}
+                          {...responsive(img.src, [640, 960, 1280])}
+                          sizes="(min-width: 1024px) 60vw, 100vw"
                           alt={img.alt}
                           loading="lazy"
                           onLoad={() => markLoaded(i)}
                           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                          decoding="async"
+                          width={960}
+                          height={380}
                         />
 
                         {/* Gradient overlay */}
@@ -274,22 +278,27 @@ const Gallery = () => {
           </div>
 
           {/* Dot indicators */}
-          <div className="flex items-center justify-center gap-2 mt-3 mb-1">
+          <div className="flex items-center justify-center gap-0 mt-3 mb-1">
             {galleryProjects.map((_, i) => (
               <button
                 key={i}
                 onClick={() => { setActiveIndex(i); resetAuto(); }}
-                className="transition-all duration-300"
-                style={{
-                  width: i === activeIndex ? 20 : 6,
-                  height: 6,
-                  borderRadius: 3,
-                  background: i === activeIndex
-                    ? "rgba(96,165,250,0.9)"
-                    : "rgba(255,255,255,0.25)",
-                }}
+                className="p-[9px] flex items-center justify-center"
                 aria-label={`Go to slide ${i + 1}`}
-              />
+                aria-current={i === activeIndex ? "true" : undefined}
+              >
+                <span
+                  className="block transition-all duration-300"
+                  style={{
+                    width: i === activeIndex ? 20 : 6,
+                    height: 6,
+                    borderRadius: 3,
+                    background: i === activeIndex
+                      ? "rgba(96,165,250,0.9)"
+                      : "rgba(255,255,255,0.25)",
+                  }}
+                />
+              </button>
             ))}
           </div>
 
@@ -304,7 +313,7 @@ const Gallery = () => {
               >
                 <Link
                   to="/gallery"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-sky-600/80 hover:bg-sky-500/90 transition-colors text-sm font-semibold text-white"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-(--km-accent) hover:brightness-110 transition-colors text-sm font-semibold text-(--km-accent-fg)"
                 >
                   Lihat semua galeri
                   <ArrowUpRight className="w-4 h-4 text-white" />

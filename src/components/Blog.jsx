@@ -4,9 +4,9 @@ import ElectricBorder from "./ElectricBorder";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 import { Link } from "react-router-dom";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
+import { responsive } from "../lib/image";
 const CARD_GAP = 24; // px, matches gap-6
 const AUTO_PLAY_INTERVAL = 3500; // ms
 
@@ -17,8 +17,7 @@ const Blog = () => {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "blog"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("blog");
         setPosts(data);
       } catch (error) {
         console.error("Error fetching blogs", error);
@@ -135,7 +134,7 @@ const Blog = () => {
         <SectionHeader
           titlePrefix="Catatan seputar"
           titleHighlight="desain & pengembangan"
-          highlightClassName="text-emerald-400"
+          highlightClassName="text-(--km-accent)"
           description="Kumpulan tulisan singkat seputar UI, UX, performa web, dan cara membangun produk digital yang lebih baik."
         />
       </div>
@@ -156,7 +155,7 @@ const Blog = () => {
 
           {loading ? (
             <div className="w-full py-20 flex justify-center relative z-10">
-               <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+               <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
             </div>
           ) : filtered.length === 0 ? (
             <div className="w-full py-20 flex justify-center text-foreground/50 relative z-10">Belum ada blog.</div>
@@ -179,10 +178,14 @@ const Blog = () => {
                     >
                       <div className="w-full h-44 sm:h-48 md:h-56 overflow-hidden p-3">
                         <img
-                          src={p.image}
+                          {...responsive(p.image, [400, 640, 960])}
+                          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                           alt={p.title}
                           loading="lazy"
                           className="w-full h-full object-cover rounded-2xl transition-transform duration-500 hover:scale-105"
+                          decoding="async"
+                          width={640}
+                          height={360}
                         />
                       </div>
                       <div className="px-4 pb-5">
@@ -198,7 +201,7 @@ const Blog = () => {
                         <p className="text-xs sm:text-sm text-foreground/50 line-clamp-2">
                           {p.excerpt}
                         </p>
-                        <div className="mt-3 flex items-center gap-1 text-xs text-emerald-400/80">
+                        <div className="mt-3 flex items-center gap-1 text-xs text-(--km-accent)/80">
                           <span>{p.date}</span>
                         </div>
                       </div>
@@ -229,22 +232,27 @@ const Blog = () => {
               </button>
 
               {/* Dot Indicators */}
-              <div className="flex items-center gap-1.5 ml-2">
+              <div className="flex items-center gap-0 ml-1">
                 {filtered.map((_, i) => (
                   <button
                     key={i}
                     onClick={() => handleDotClick(i)}
-                    className="transition-all duration-300 rounded-full"
-                    style={{
-                      width: currentIndex === i ? "20px" : "6px",
-                      height: "6px",
-                      background:
-                        currentIndex === i
-                          ? "linear-gradient(90deg, #34d399, #60a5fa)"
-                          : "rgba(255,255,255,0.2)",
-                    }}
+                    className="p-[9px] flex items-center justify-center"
                     aria-label={`Go to slide ${i + 1}`}
-                  />
+                    aria-current={currentIndex === i ? "true" : undefined}
+                  >
+                    <span
+                      className="block transition-all duration-300 rounded-full"
+                      style={{
+                        width: currentIndex === i ? "20px" : "6px",
+                        height: "6px",
+                        background:
+                          currentIndex === i
+                            ? "linear-gradient(90deg, #c6f135, #8fb81f)"
+                            : "rgba(255,255,255,0.2)",
+                      }}
+                    />
+                  </button>
                 ))}
               </div>
             </div>

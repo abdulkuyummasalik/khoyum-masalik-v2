@@ -27,4 +27,9 @@ export default defineConfig([
       'react-hooks/unsupported-syntax': 'off'
     },
   },
+  {
+    // Kode Node (serverless function, skrip build, config)
+    files: ['api/**/*.js', 'scripts/**/*.js', 'shared/**/*.js', 'vite.config.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

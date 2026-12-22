@@ -3,8 +3,8 @@ import { motion as Motion, useScroll, useTransform } from 'motion/react';
 import SectionHeader from './SectionHeader';
 import { Briefcase, GraduationCap, Calendar, ArrowUpRight } from 'lucide-react';
 import CardGlare from './CardGlare';
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
+import { imageUrl } from "../lib/image";
 
 const TimelineItem = ({ item, index }) => {
   const isEven = index % 2 === 0;
@@ -28,7 +28,7 @@ const TimelineItem = ({ item, index }) => {
 
             <h3 className={`text-2xl font-bold text-foreground mb-1 flex items-center gap-2 ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
               {item.role}
-              {item.link !== '#' && (
+              {item.link && item.link !== '#' && (
                 <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
@@ -36,7 +36,20 @@ const TimelineItem = ({ item, index }) => {
             </h3>
 
             <div className={`flex items-center gap-2 text-muted-foreground text-sm mb-3 font-medium ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
-              {item.type === 'experience' ? <Briefcase className="w-4 h-4 text-emerald-400" /> : <GraduationCap className="w-4 h-4 text-purple-400" />}
+              {item.logo && (
+                <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-white p-1 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={imageUrl(item.logo, 96)}
+                    alt={item.company}
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain"
+                  />
+                </span>
+              )}
+              {item.type === 'experience' ? <Briefcase className="w-4 h-4 text-(--km-accent)" /> : <GraduationCap className="w-4 h-4 text-purple-400" />}
               {item.company}
             </div>
 
@@ -48,7 +61,7 @@ const TimelineItem = ({ item, index }) => {
               {item.skills && item.skills.map((skill, i) => (
                 <span
                   key={i}
-                  className="px-3 py-1 text-xs rounded-full bg-muted border border-white/10 text-foreground/80 hover:bg-white/10 hover:border-emerald-500/30 hover:text-emerald-500 transition-all duration-300"
+                  className="px-3 py-1 text-xs rounded-full bg-muted border border-white/10 text-foreground/80 hover:bg-white/10 hover:border-(--km-accent)/30 hover:text-(--km-accent) transition-all duration-300"
                 >
                   {skill}
                 </span>
@@ -61,8 +74,8 @@ const TimelineItem = ({ item, index }) => {
       {/* Center Line Node */}
       <div className="absolute left-0 md:left-1/2 transform -translate-x-1/2 flex items-center justify-center">
         <div className="relative w-4 h-4">
-          <div className={`absolute inset-0 rounded-full blur-md opacity-60 ${item.type === 'experience' ? 'bg-emerald-500' : 'bg-purple-500'}`}></div>
-          <div className={`relative w-4 h-4 rounded-full border-2 bg-background ${item.type === 'experience' ? 'border-emerald-500' : 'border-purple-500'}`}></div>
+          <div className={`absolute inset-0 rounded-full blur-md opacity-60 ${item.type === 'experience' ? 'bg-(--km-accent)' : 'bg-purple-500'}`}></div>
+          <div className={`relative w-4 h-4 rounded-full border-2 bg-background ${item.type === 'experience' ? 'border-(--km-accent)' : 'border-purple-500'}`}></div>
         </div>
       </div>
 
@@ -87,13 +100,12 @@ const ExperienceEducation = () => {
   useEffect(() => {
     const fetchExperiences = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "experience"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("experience");
         
         // Urutkan berdasarkan orderId jika ada (dari proses seed)
         // Jika tidak ada, gunakan waktu pembuatan (createdAt) atau biarkan default
         data.sort((a, b) => {
-          if (a.orderId !== undefined && b.orderId !== undefined) {
+          if (typeof a.orderId === 'number' && typeof b.orderId === 'number') {
             return a.orderId - b.orderId;
           }
           return (b.createdAt || 0) - (a.createdAt || 0);
@@ -116,7 +128,7 @@ const ExperienceEducation = () => {
           <SectionHeader
             titlePrefix="Jejak"
             titleHighlight="Perjalanan"
-            highlightClassName="text-emerald-400"
+            highlightClassName="text-(--km-accent)"
             description="Gabungan pengalaman profesional dan latar belakang akademik yang membentuk keahlian saya saat ini."
           />
         </div>
@@ -128,12 +140,12 @@ const ExperienceEducation = () => {
           {/* Animated Vertical Line (Progress) */}
           <Motion.div
             style={{ height }}
-            className="absolute left-0 md:left-1/2 top-0 w-px bg-emerald-500 transform -translate-x-1/2 origin-top"
+            className="absolute left-0 md:left-1/2 top-0 w-px bg-(--km-accent) transform -translate-x-1/2 origin-top"
           />
 
           {loading ? (
             <div className="w-full py-20 flex justify-center">
-              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
             </div>
           ) : (
             <div className="space-y-8">

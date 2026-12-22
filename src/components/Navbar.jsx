@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import { useSettings } from "../context/SettingsContext";
 
-const LOGO = "/km.png";
+const LOGO = "/km.webp";
 const CONTACT_SECTION = "contact";
 
 const Navbar = () => {
@@ -144,7 +144,10 @@ const Navbar = () => {
           >
             <img
               src={LOGO}
-              alt="Khoyum Masalik"
+              alt="Logo Khoyum Masalik"
+              width={38}
+              height={38}
+              decoding="async"
               className="w-full h-full object-cover"
               draggable={false}
             />
@@ -198,7 +201,7 @@ const Navbar = () => {
                   >
                     {item.label}
                     {isActive && (
-                      <span className="w-1 h-1 rounded-full bg-blue-400 flex-shrink-0" />
+                      <span className="w-1 h-1 rounded-full bg-(--km-accent) flex-shrink-0" />
                     )}
                   </a>
                 </li>
@@ -218,7 +221,7 @@ const Navbar = () => {
                     e.preventDefault();
                     handleSectionNav(CONTACT_SECTION);
                   }}
-                  className="hidden md:flex relative items-center gap-2 px-5 py-2 font-semibold text-white transition-all duration-300 bg-blue-600/90 hover:bg-blue-500 rounded-lg group"
+                  className="hidden md:flex relative items-center gap-2 px-5 py-2 font-semibold text-(--km-accent-fg) transition-all duration-300 bg-(--km-accent)/90 hover:bg-(--km-accent) rounded-lg group"
                 >
                   <span className="relative text-sm tracking-wide">
                     Hubungi Saya

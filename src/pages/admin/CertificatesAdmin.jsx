@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore/lite";
 import { db } from "../../lib/firebase";
 import { AdminTable } from "../../components/ui/AdminTable";
 import { AdminModal } from "../../components/ui/AdminModal";
@@ -8,6 +8,7 @@ import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function CertificatesAdmin() {
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -231,7 +232,7 @@ export default function CertificatesAdmin() {
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <button
-            onClick={handleSeed}
+            onClick={() => typedConfirm("certificates", { description: "Ini akan memasukkan data sertifikat default ke database.", action: { onClick: handleSeed } })}
             className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-foreground/5 text-foreground px-4 py-2 rounded-xl font-semibold hover:bg-foreground/10 transition-colors border border-foreground/10"
           >
             Seed Data

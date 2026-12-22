@@ -101,7 +101,13 @@ const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHover
       };
     }
 
+    let visible = true;
     const animate = timestamp => {
+      if (!visible || document.hidden) {
+        rafRef.current = null;
+        lastTimestampRef.current = null;
+        return;
+      }
       if (lastTimestampRef.current === null) {
         lastTimestampRef.current = timestamp;
       }
@@ -128,9 +134,24 @@ const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHover
       rafRef.current = requestAnimationFrame(animate);
     };
 
+    const resume = () => {
+      if (rafRef.current === null && visible && !document.hidden) {
+        rafRef.current = requestAnimationFrame(animate);
+      }
+    };
+    // Hentikan animasi saat di luar viewport / tab tersembunyi
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      resume();
+    });
+    io.observe(track);
+    document.addEventListener('visibilitychange', resume);
+
     rafRef.current = requestAnimationFrame(animate);
 
     return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', resume);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -140,7 +161,7 @@ const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHover
   }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical, trackRef]);
 };
 
-export const LogoLoop = memo(({
+const LogoLoop = memo(({
   logos,
   speed = 120,
   direction = 'left',

@@ -6,44 +6,50 @@ import Footer from "./Footer";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection, getBySlug } from "../lib/data";
 
+import { responsive } from "../lib/image";
+import Seo from "./Seo";
 const GalleryDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [visible, setVisible] = useState(false);
-  const [galleryProjects, setGalleryProjects] = useState([]);
+  const [item, setItem] = useState(null);
+  const [all, setAll] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setVisible(true);
-    const fetchGallery = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "gallery"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setGalleryProjects(data);
-      } catch (error) {
-        console.error("Error fetching gallery", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchGallery();
+    const id = requestAnimationFrame(() => setVisible(true));
+    return () => cancelAnimationFrame(id);
   }, []);
 
+  // Item ditampilkan segera via query slug (limit 1); daftar lengkap (ter-cache) untuk "lainnya"
+  useEffect(() => {
+    let cancelled = false;
+    getBySlug("gallery", slug)
+      .then((one) => !cancelled && setItem(one))
+      .catch((error) => console.error("Error fetching gallery", error))
+      .finally(() => !cancelled && setLoading(false));
+    getCollection("gallery")
+      .then((rows) => !cancelled && setAll(rows))
+      .catch((error) => console.error("Error fetching gallery", error));
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
   const { current, others } = useMemo(() => {
-    if (galleryProjects.length === 0) return { current: null, others: [] };
-    const list = galleryProjects;
-    const item = list.find((p) => p.slug === slug) || list[0];
-    const rest = list.filter((p) => p.slug !== item.slug);
-    return { current: item, others: rest };
-  }, [slug, galleryProjects]);
+    const first = item || all[0];
+    if (!first) return { current: null, others: [] };
+    const rest = all.filter((p) => p.slug !== first.slug);
+    return { current: first, others: rest };
+  }, [item, all]);
 
   return (
     <>
+      <Seo pageKey="gallery" itemData={current} />
       <Navbar />
-      <main className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
+      <main id="main-content" tabIndex={-1} className="outline-none relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
         <section className="w-full">
           <div className="km-container mb-6 sm:mb-8">
             <button
@@ -59,7 +65,7 @@ const GalleryDetailPage = () => {
             <SectionHeader
               titlePrefix="Detail"
               titleHighlight="visual"
-              highlightClassName="text-sky-400"
+              highlightClassName="text-(--km-accent)"
               description="Satu tampilan yang difokuskan untuk menangkap nuansa warna, komposisi, dan suasana dari sebuah konsep."
             />
           </div>
@@ -74,7 +80,7 @@ const GalleryDetailPage = () => {
           >
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : !current ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Galeri tidak ditemukan.</div>
@@ -84,9 +90,13 @@ const GalleryDetailPage = () => {
                   <div className="rounded-[28px] border border-foreground/10 bg-foreground/[0.03] overflow-hidden">
                     <div className="relative w-full" style={{ aspectRatio: "16/8" }}>
                       <img
-                        src={current.src}
+                        {...responsive(current.src, [640, 960, 1280, 1600])}
+                        sizes="100vw"
                         alt={current.alt}
                         className="w-full h-full object-cover"
+                        width={1280}
+                        height={640}
+                        fetchPriority="high"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
@@ -150,7 +160,7 @@ const GalleryDetailPage = () => {
               <SectionHeader
                 titlePrefix="Cuplikan"
                 titleHighlight="lainnya"
-                highlightClassName="text-emerald-400"
+                highlightClassName="text-(--km-accent)"
                 description="Beberapa visual lain yang dapat dipadukan untuk membentuk satu sistem desain yang konsisten."
               />
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
@@ -159,10 +169,14 @@ const GalleryDetailPage = () => {
                     <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden flex flex-col h-full">
                       <div className="aspect-[4/3] bg-slate-900 overflow-hidden">
                         <img
-                          src={img.src}
+                          {...responsive(img.src, [400, 640])}
+                          sizes="(min-width: 768px) 33vw, 100vw"
                           alt={img.alt}
                           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                           loading="lazy"
+                          decoding="async"
+                          width={640}
+                          height={480}
                         />
                       </div>
                       <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">

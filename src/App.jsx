@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useEffect, useState, useRef, lazy, Suspense } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import {
   Hero,
   About,
@@ -16,13 +16,12 @@ import {
   Certificates,
 } from "./sections";
 import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
+const Footer = lazy(() => import("./components/Footer"));
 import Seo from "./components/Seo";
 import { Toaster } from "sonner";
 import { SettingsProvider, useSettings } from "./context/SettingsContext";
-import SplashCursor from "./components/SplashCursor";
-import DotGrid from "./components/DotGrid";
 import PageLoader from "./components/PageLoader";
+import NoIndex from "./components/NoIndex";
 const ProjectsPage = lazy(() => import("./components/ProjectsPage"));
 const ProjectDetailPage = lazy(() => import("./components/ProjectDetailPage"));
 const GalleryPage = lazy(() => import("./components/GalleryPage"));
@@ -43,6 +42,7 @@ const SkillsAdmin = lazy(() => import("./pages/admin/SkillsAdmin"));
 const ExperienceAdmin = lazy(() => import("./pages/admin/ExperienceAdmin"));
 const CertificatesAdmin = lazy(() => import("./pages/admin/CertificatesAdmin"));
 const SettingsAdmin = lazy(() => import("./pages/admin/SettingsAdmin"));
+const NotFound = lazy(() => import("./components/NotFound"));
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -65,83 +65,84 @@ const Home = () => {
     const target = location.state && location.state.scrollTo;
     if (!target) return;
     const id = target;
-    const el = document.getElementById(id);
-    if (el) {
-      setTimeout(() => {
+    // Section di-lazy-load: tunggu sampai elemen target ter-render (maks ~8 detik)
+    let tries = 0;
+    let timer;
+    const tryScroll = () => {
+      const el = document.getElementById(id);
+      if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 0);
-    }
+        return;
+      }
+      if (++tries < 80) timer = setTimeout(tryScroll, 100);
+    };
+    timer = setTimeout(tryScroll, 0);
+    return () => clearTimeout(timer);
   }, [location.key, location.state]);
 
   return (
-    <main className="relative z-10">
+    <div className="relative z-10">
       <Navbar />
       <Seo pageKey="home" />
+      <main id="main-content" tabIndex={-1} className="outline-none">
       {isVisible("hero") && <Hero />}
-      {isVisible("about") && <About />}
-      {isVisible("skills") && <Skills />}
-      {isVisible("services") && <Services />}
+      <Suspense fallback={<div className="min-h-screen" aria-hidden />}>
       {isVisible("projects") && <Projects />}
       {isVisible("experience") && <ExperienceEducation />}
+      {isVisible("skills") && <Skills />}
+      {isVisible("services") && <Services />}
       {isVisible("certificates") && <Certificates />}
+      {isVisible("about") && <About />}
       {isVisible("gallery") && <Gallery />}
       {isVisible("resume") && <Resume />}
       {isVisible("testimonials") && <Testimonials />}
       {isVisible("blog") && <Blog />}
       {isVisible("contact") && <Contact />}
       {isVisible("cta") && <CTA />}
-      <Footer />
-    </main>
+      </Suspense>
+      </main>
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
+    </div>
   );
 };
 
 const AppContent = () => {
   const location = useLocation();
   const [isInitial, setIsInitial] = useState(true);
-  const prevPathRef = useRef(location.pathname);
+  const [prevPath, setPrevPath] = useState(location.pathname);
   const { loading: dataLoading, visibility } = useSettings();
   const isVisible = (key) => visibility === null || visibility[key] !== false;
 
-  useEffect(() => {
-    // Apabila path berubah dari nilai awal, matikan mode 'initial'
-    if (location.pathname !== prevPathRef.current) {
-      setIsInitial(false);
-      prevPathRef.current = location.pathname;
-    }
-  }, [location.pathname]);
+  // Apabila path berubah dari nilai awal, matikan mode 'initial'
+  // (setState saat render dengan guard — pola resmi React untuk state turunan dari props/context)
+  if (location.pathname !== prevPath) {
+    setPrevPath(location.pathname);
+    setIsInitial(false);
+  }
+
+  const isAppRoute = location.pathname.startsWith("/admin") || location.pathname === "/login";
 
   const loaderKey = isInitial ? "initial-loader" : `route-loader-${location.pathname}`;
 
   return (
     <>
       <Toaster theme="dark" position="top-center" richColors />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10001] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-background focus:text-foreground focus:border focus:border-foreground/30"
+      >
+        Lewati ke konten utama
+      </a>
       <ScrollToTop />
+      {isAppRoute && <NoIndex />}
       <PageLoader
         key={loaderKey}
         variant={isInitial ? "initial" : "route"}
         isLoading={isInitial ? dataLoading : false}
       />
-      <div className="fixed inset-0 z-0 bg-neutral-950">
-        <DotGrid
-          dotSize={5}
-          gap={15}
-          baseColor="#271E37"
-          activeColor="#5227FF"
-          proximity={120}
-          shockRadius={250}
-          shockStrength={5}
-          resistance={750}
-          returnDuration={1.5}
-        />
-      </div>
-      <SplashCursor
-        SPLAT_RADIUS={0.1}
-        SPLAT_FORCE={3000}
-        DENSITY_DISSIPATION={5.0}
-        VELOCITY_DISSIPATION={4.0}
-        CURL={0.5}
-        COLOR_UPDATE_SPEED={15}
-      />
+      <div className="fixed inset-0 z-0 km-bg" aria-hidden />
       <Suspense fallback={<PageLoader variant="route" isLoading={true} />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -158,12 +159,7 @@ const AppContent = () => {
             />
             <Route
               path="/projects/:slug"
-              element={
-                <>
-                  <Seo pageKey="projects" />
-                  <ProjectDetailPage />
-                </>
-              }
+              element={<ProjectDetailPage />}
             />
           </>
         )}
@@ -181,12 +177,7 @@ const AppContent = () => {
             />
             <Route
               path="/gallery/:slug"
-              element={
-                <>
-                  <Seo pageKey="gallery" />
-                  <GalleryDetailPage />
-                </>
-              }
+              element={<GalleryDetailPage />}
             />
           </>
         )}
@@ -204,12 +195,7 @@ const AppContent = () => {
             />
             <Route
               path="/blog/:slug"
-              element={
-                <>
-                  <Seo pageKey="blog" />
-                  <BlogDetailPage />
-                </>
-              }
+              element={<BlogDetailPage />}
             />
           </>
         )}
@@ -234,6 +220,7 @@ const AppContent = () => {
           <Route path="certificates" element={<CertificatesAdmin />} />
           <Route path="settings" element={<SettingsAdmin />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
     </>

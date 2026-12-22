@@ -3,8 +3,7 @@ import Carousel from "./Carousel";
 import CardGlare from "./CardGlare";
 import SectionHeader from "./SectionHeader";
 import { useState, useEffect } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
 // A self-contained testimonial card that fills its parent height
 const TestimonialCard = ({ t }) => (
@@ -15,8 +14,12 @@ const TestimonialCard = ({ t }) => (
         <div className="flex items-center gap-3 mb-4">
           <img
             src={t.avatar}
-            alt={t.name}
+            alt={`Foto ${t.name}`}
+            width={40}
+            height={40}
             className="w-10 h-10 rounded-full object-cover ring-2 ring-white/10 flex-shrink-0"
+            loading="lazy"
+            decoding="async"
           />
           <div>
             <div className="text-foreground font-semibold text-sm sm:text-base leading-tight">
@@ -27,9 +30,9 @@ const TestimonialCard = ({ t }) => (
         </div>
 
         {/* Stars */}
-        <div className="flex items-center gap-1 text-sky-400 mb-3">
+        <div className="flex items-center gap-1 text-(--km-accent) mb-3">
           {Array.from({ length: t.rating }).map((_, i) => (
-            <FiStar key={i} className="w-3.5 h-3.5 text-sky-400" fill="currentColor" />
+            <FiStar key={i} className="w-3.5 h-3.5 text-(--km-accent)" fill="currentColor" />
           ))}
         </div>
 
@@ -49,8 +52,7 @@ const Testimonials = () => {
   useEffect(() => {
     const fetchTestimonials = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "testimonials"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("testimonials");
         setTestimonials(data);
       } catch (error) {
         console.error("Error fetching testimonials", error);
@@ -87,7 +89,7 @@ const Testimonials = () => {
       <div className="km-container relative z-10">
         {loading ? (
           <div className="w-full py-20 flex justify-center">
-             <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+             <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
           </div>
         ) : testimonials.length === 0 ? (
           <div className="w-full py-20 flex justify-center text-foreground/50">Belum ada testimoni.</div>

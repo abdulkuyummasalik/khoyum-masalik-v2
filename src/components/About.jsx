@@ -10,9 +10,8 @@ import {
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
-import * as LucideIcons from "lucide-react";
-import { collection, getDoc, doc } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { LucideIcon } from "./DynamicIcon";
+import { getDocData } from "../lib/data";
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
 const StatCard = ({ number = 0, label = "", delay = 0 }) => {
@@ -48,12 +47,12 @@ const StatCard = ({ number = 0, label = "", delay = 0 }) => {
   return (
     <div
       ref={ref}
-      className={`h-full flex flex-col items-start justify-between p-5 sm:p-6 rounded-2xl bg-card border border-white/10 hover:border-emerald-400/40 transition-all duration-500 group ${visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+      className={`h-full flex flex-col items-start justify-between p-5 sm:p-6 rounded-2xl bg-card border border-white/10 hover:border-(--km-accent)/40 transition-all duration-500 group ${visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
         }`}
       style={{ transitionDelay: `${delay * 100}ms` }}
     >
-      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-400/10 flex items-center justify-center mb-3 sm:mb-4 group-hover:bg-emerald-400/20 transition-colors">
-        <Star className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
+      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-(--km-accent)/10 flex items-center justify-center mb-3 sm:mb-4 group-hover:bg-(--km-accent)/20 transition-colors">
+        <Star className="w-4 h-4 sm:w-5 sm:h-5 text-(--km-accent)" />
       </div>
       <div>
         <div className="text-3xl sm:text-4xl font-bold text-foreground tabular-nums">
@@ -95,15 +94,14 @@ const About = () => {
   const [stats, setStats] = useState([]);
   const [profile, setProfile] = useState(null);
   const [vision, setVision] = useState(null);
+  // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAboutData = async () => {
       try {
-        const docRef = doc(db, "about", "data");
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const data = docSnap.data();
+        const data = await getDocData("about", "data");
+        if (data) {
           if (data.techStack) setTechStack(data.techStack);
           if (data.stats) setStats(data.stats);
           if (data.profile) setProfile(data.profile);
@@ -131,6 +129,7 @@ const About = () => {
     return () => io.disconnect();
   }, []);
 
+  // eslint-disable-next-line no-unused-vars
   const fadeUp = (delay = 0) =>
     `transition-all duration-700 ${visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`;
 
@@ -138,13 +137,13 @@ const About = () => {
 
   const AboutContent = () => (
     <div
-      className={`h-full rounded-2xl bg-card border border-white/10 hover:border-emerald-400/30 transition-all duration-700 p-6 sm:p-8 flex flex-col justify-between ${fadeUp(0)}`}
+      className={`h-full rounded-2xl bg-card border border-white/10 hover:border-(--km-accent)/30 transition-all duration-700 p-6 sm:p-8 flex flex-col justify-between ${fadeUp(0)}`}
       style={{ transitionDelay: "0ms" }}
     >
       <div>
         <div className="flex items-center gap-3 mb-4 sm:mb-5">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-400/10 flex items-center justify-center flex-shrink-0">
-            <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-(--km-accent)/10 flex items-center justify-center flex-shrink-0">
+            <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-(--km-accent)" />
           </div>
           <h3 className="text-lg sm:text-xl font-semibold text-foreground">
             {profile?.title || "Perjalanan Saya"}
@@ -157,13 +156,13 @@ const About = () => {
           {profile?.p2 || "Saat ini saya aktif sebagai Freelance Web Developer dengan fokus membangun aplikasi web, sistem informasi, dan solusi digital. Saya berpengalaman membangun aplikasi end-to-end baik di sisi frontend maupun backend."}
         </p>
       </div>
-      <div className="mt-6 h-px w-full bg-gradient-to-r from-emerald-400/40 via-cyan-400/20 to-transparent" />
+      <div className="mt-6 h-px w-full bg-gradient-to-r from-(--km-accent)/40 via-cyan-400/20 to-transparent" />
     </div>
   );
 
   const VisiContent = () => (
     <div
-      className={`h-full rounded-2xl border border-emerald-400/20 hover:border-emerald-400/40 transition-all duration-700 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden ${fadeUp(1)}`}
+      className={`h-full rounded-2xl border border-(--km-accent)/20 hover:border-(--km-accent)/40 transition-all duration-700 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden ${fadeUp(1)}`}
       style={{
         transitionDelay: "100ms",
         background:
@@ -177,8 +176,8 @@ const About = () => {
       <div className="relative z-10 flex flex-col h-full justify-between">
         <div>
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-400/15 flex items-center justify-center flex-shrink-0">
-              <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-(--km-accent)/15 flex items-center justify-center flex-shrink-0">
+              <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-(--km-accent)" />
             </div>
             <h3 className="text-lg sm:text-xl font-semibold text-foreground">
               {vision?.title || "Visi & Misi"}
@@ -198,7 +197,7 @@ const About = () => {
                 key={i}
                 className="flex items-center gap-2 text-sm text-muted-foreground"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-(--km-accent) flex-shrink-0" />
                 {item}
               </li>
             ))}
@@ -212,8 +211,8 @@ const About = () => {
             borderRadius={12}
           >
             <button
-              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 text-sm font-medium transition-colors"
-              onClick={() => window.open("mailto:khoyummasalik@gmail.com", "_blank")}
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-(--km-accent)/10 hover:bg-(--km-accent)/20 text-(--km-accent) text-sm font-medium transition-colors"
+              onClick={() => { window.location.href = "mailto:abdulkuyummasalik@gmail.com"; }}
             >
               <Mail className="w-4 h-4" />
               <span>Mari berkolaborasi</span>
@@ -232,7 +231,7 @@ const About = () => {
     >
       <div className="flex items-center gap-3 mb-5 sm:mb-6">
         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-400/10 flex items-center justify-center flex-shrink-0">
-          <LucideIcons.Code className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
+          <Code className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
         </div>
         <h3 className="text-lg sm:text-xl font-semibold text-foreground">
           Tech Stack
@@ -240,7 +239,6 @@ const About = () => {
       </div>
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {techStack.map((tech, i) => {
-          const IconComp = LucideIcons[tech.iconName] || LucideIcons.HelpCircle;
           return (
             <div
               key={i}
@@ -250,7 +248,7 @@ const About = () => {
                 style={{ color: tech.color }}
                 className="opacity-80 group-hover:opacity-100 transition-opacity flex-shrink-0"
               >
-                <IconComp className="w-4 h-4" />
+                <LucideIcon name={tech.iconName} className="w-4 h-4" />
               </span>
               <span className="text-xs sm:text-sm text-foreground/80 font-medium truncate">
                 {tech.label}
@@ -272,7 +270,7 @@ const About = () => {
         <SectionHeader
           titlePrefix="Tentang"
           titleHighlight="Saya"
-          highlightClassName="text-emerald-400"
+          highlightClassName="text-(--km-accent)"
           description="Membangun solusi digital yang indah, fungsional, dan berdampak."
         />
 

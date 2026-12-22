@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore/lite";
 import { db } from "../../lib/firebase";
 import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";
 import { Save, Plus, Trash2, Globe, Server, Zap, Layers, GitBranch, Code } from "lucide-react";
 import { aboutData } from "../../datas/about";
-import * as LucideIcons from "lucide-react";
+import { LucideIcon } from "../../components/DynamicIcon";
 
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function AboutAdmin() {
   const [techStack, setTechStack] = useState([]);
   const [stats, setStats] = useState([
@@ -72,7 +73,7 @@ export default function AboutAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("about", {
       description: 'Ini akan menimpa data About dengan data default statis.',
       action: {
         label: 'Mulai Seed',
@@ -234,11 +235,10 @@ export default function AboutAdmin() {
           </div>
           <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-foreground/20">
             {techStack.map((tech, i) => {
-              const IconComp = LucideIcons[tech.iconName] || LucideIcons.HelpCircle;
               return (
                 <div key={i} className="flex flex-wrap sm:flex-nowrap gap-3 items-center p-3 bg-foreground/5 border border-foreground/5 rounded-xl">
                   <div className="w-10 h-10 flex items-center justify-center bg-background rounded-lg border border-foreground/10 flex-shrink-0" style={{ color: tech.color }}>
-                    <IconComp className="w-5 h-5" />
+                    <LucideIcon name={tech.iconName} className="w-5 h-5" />
                   </div>
                   <div className="w-32">
                     <label className="text-[10px] text-foreground/50 mb-1 block">Icon (Lucide)</label>

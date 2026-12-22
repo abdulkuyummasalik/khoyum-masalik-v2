@@ -5,9 +5,9 @@ import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
+import { responsive } from "../lib/image";
 const GalleryPage = () => {
   const [visible, setVisible] = useState(false);
   const [galleryProjects, setGalleryProjects] = useState([]);
@@ -17,8 +17,7 @@ const GalleryPage = () => {
     setVisible(true);
     const fetchGallery = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "gallery"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("gallery");
         setGalleryProjects(data);
       } catch (error) {
         console.error("Error fetching gallery", error);
@@ -32,13 +31,13 @@ const GalleryPage = () => {
   return (
     <>
       <Navbar />
-      <main className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
+      <main id="main-content" tabIndex={-1} className="outline-none relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
         <section className="w-full">
           <div className="km-container text-center mb-10 sm:mb-14">
             <SectionHeader
               titlePrefix="Eksplorasi"
               titleHighlight="visual"
-              highlightClassName="text-sky-400"
+              highlightClassName="text-(--km-accent)"
               description="Kumpulan penuh cuplikan antarmuka, eksperimen desain, dan shot visual yang mewakili gaya desain saya."
             />
           </div>
@@ -53,22 +52,26 @@ const GalleryPage = () => {
           >
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : galleryProjects.length === 0 ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Belum ada galeri.</div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                {galleryProjects.map((img, i) => (
+                {galleryProjects.map((img) => (
                   <Link key={img.slug} to={`/gallery/${img.slug}`}>
                     <CardGlare roundedClass="rounded-2xl">
                       <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden flex flex-col h-full">
                         <div className="aspect-[4/3] bg-slate-900 overflow-hidden">
                           <img
-                            src={img.src}
+                            {...responsive(img.src, [400, 640, 960])}
+                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                             alt={img.alt}
                             className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                             loading="lazy"
+                            decoding="async"
+                            width={640}
+                            height={480}
                           />
                         </div>
                         <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">

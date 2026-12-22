@@ -2,6 +2,29 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Font self-hosted (latin, variable) — file di public/fonts */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -44,21 +67,22 @@
 }
 
 :root {
-  --km-accent: #60a5fa;
+  --km-accent: #c6f135;
+  --km-accent-fg: #111408;
   --radius: 0.625rem;
   /* Typography */
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-heading: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   /* Dark mode values — always active */
-  --background: oklch(0.141 0.005 285.823);
+  --background: oklch(0.145 0.006 75);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
+  --card: oklch(0.19 0.006 75);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.21 0.006 285.885);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.92 0.004 286.32);
-  --primary-foreground: oklch(0.21 0.006 285.885);
+  --primary: #c6f135;
+  --primary-foreground: #111408;
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.274 0.006 286.033);
@@ -87,10 +111,8 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground overflow-x-hidden;
     @apply bg-background text-foreground overflow-x-hidden;
     font-family: var(--font-sans);
     font-feature-settings: "liga" 1, "calt" 1;
@@ -106,7 +128,16 @@
   }
 }
 
+/* Fokus keyboard yang terlihat */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--km-accent);
+  outline-offset: 2px;
+}
+
 @layer utilities {
+  .km-container-wide {
+    @apply max-w-6xl mx-auto px-5 md:px-8;
+  }
   .km-container {
     @apply max-w-5xl mx-auto px-4 md:px-6;
   }
@@ -144,3 +175,55 @@
   0%, 100% { opacity: 0.45; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.08); }
 }
+
+/* ── Sistem desain: editorial ── */
+.km-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.km-dot {
+  width: 8px; height: 8px; border-radius: 9999px;
+  background: var(--km-accent);
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--km-accent) 60%, transparent);
+}
+.km-chip {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid oklch(1 0 0 / 14%);
+  color: oklch(0.985 0 0 / 80%);
+}
+.km-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.8rem 1.4rem; border-radius: 0.75rem;
+  font-weight: 600; font-size: 0.95rem;
+  transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
+}
+.km-btn:hover { transform: translateY(-2px); }
+.km-btn-primary { background: var(--km-accent); color: var(--km-accent-fg); }
+.km-btn-primary:hover { background: color-mix(in oklab, var(--km-accent) 88%, white); }
+.km-btn-ghost { border: 1px solid oklch(1 0 0 / 18%); color: var(--foreground); }
+.km-btn-ghost:hover { border-color: var(--km-accent); }
+.km-frame { border: 1px solid oklch(1 0 0 / 14%); transition: border-color .2s ease, background-color .2s ease; }
+.km-frame:hover, .km-frame:focus-within { border-color: color-mix(in oklab, var(--km-accent) 70%, transparent); }
+.km-frame > button, .km-frame > a { border-radius: inherit; }
+.km-bg {
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, color-mix(in oklab, var(--km-accent) 9%, transparent), transparent 70%),
+    linear-gradient(oklch(1 0 0 / 3%) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, oklch(1 0 0 / 3%) 1px, transparent 1px) 0 0 / 56px 56px,
+    var(--background);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .km-rise { opacity: 0; transform: translateY(14px); animation: kmRise .7s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--km-delay, 0ms); }
+  .km-dot { animation: kmPulse 2.4s ease-out infinite; }
+}
+@keyframes kmRise { to { opacity: 1; transform: none; } }
+@keyframes kmPulse { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }

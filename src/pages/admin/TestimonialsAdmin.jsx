@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore/lite";
 import { db } from "../../lib/firebase";
 import { AdminTable } from "../../components/ui/AdminTable";
 import { AdminModal } from "../../components/ui/AdminModal";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Plus, Star } from "lucide-react";
 import { testimonials as staticTestimonials } from "../../datas/testimonials";
 
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function TestimonialsAdmin() {
   const [testimonials, setTestimonials] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -110,7 +111,7 @@ export default function TestimonialsAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("testimonials", {
       description: 'Ini akan memasukkan data default ke database.',
       action: {
         label: 'Mulai',

@@ -3,7 +3,7 @@ export const seoConfig = {
     name: "Khoyum Masalik — Software Engineer",
     url: "https://www.abdulkuyummasalik.my.id",
     defaultImage:
-      "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1400&auto=format&fit=crop",
+      "https://www.abdulkuyummasalik.my.id/og-default.png",
   },
   pages: {
     home: {

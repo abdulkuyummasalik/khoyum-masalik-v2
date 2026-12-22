@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from "firebase/firestore";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore/lite";
+import ImageUpload from "../../components/ui/ImageUpload";
 import { db } from "../../lib/firebase";
 import { AdminTable } from "../../components/ui/AdminTable";
 import { AdminModal } from "../../components/ui/AdminModal";
@@ -8,6 +9,7 @@ import { toast } from "sonner";
 import { Plus, Briefcase, GraduationCap } from "lucide-react";
 import { timelineData as staticTimeline } from "../../datas/experienceEducation";
 
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function ExperienceAdmin() {
   const [experiences, setExperiences] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -21,7 +23,9 @@ export default function ExperienceAdmin() {
     period: "",
     description: "",
     skills: "",
-    link: "#"
+    link: "#",
+    logo: "",
+    orderId: ""
   });
 
   useEffect(() => {
@@ -56,7 +60,9 @@ export default function ExperienceAdmin() {
         period: item.period,
         description: item.description,
         skills: item.skills ? item.skills.join(", ") : "",
-        link: item.link || "#"
+        link: item.link || "#",
+        logo: item.logo || "",
+        orderId: item.orderId ?? ""
       });
     } else {
       setEditingId(null);
@@ -67,7 +73,9 @@ export default function ExperienceAdmin() {
         period: "",
         description: "",
         skills: "",
-        link: "#"
+        link: "#",
+        logo: "",
+        orderId: ""
       });
     }
     setIsModalOpen(true);
@@ -83,7 +91,8 @@ export default function ExperienceAdmin() {
     try {
       const payload = {
         ...formData,
-        skills: formData.skills.split(',').map(s => s.trim()).filter(s => s)
+        skills: formData.skills.split(',').map(s => s.trim()).filter(s => s),
+        orderId: formData.orderId === "" ? null : Number(formData.orderId)
       };
 
       if (editingId) {
@@ -119,7 +128,7 @@ export default function ExperienceAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("experience", {
       description: 'Ini akan memasukkan data default ke database.',
       action: {
         label: 'Mulai',
@@ -135,6 +144,7 @@ export default function ExperienceAdmin() {
                 description: t.description,
                 skills: t.skills,
                 link: t.link,
+                logo: t.logo || "",
                 createdAt: Date.now()
               });
             }
@@ -289,6 +299,26 @@ export default function ExperienceAdmin() {
               value={formData.skills}
               placeholder="React, Node.js, Go"
               onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-foreground/70">Urutan Tampil (angka kecil tampil lebih dulu; isi di semua entri)</label>
+            <input
+              type="number"
+              className="w-full bg-foreground/5 border border-foreground/10 p-2.5 rounded-lg text-sm"
+              value={formData.orderId}
+              placeholder="1"
+              onChange={(e) => setFormData({ ...formData, orderId: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-foreground/70">Logo Instansi (Opsional)</label>
+            <ImageUpload
+              value={formData.logo}
+              onChange={(val) => setFormData({ ...formData, logo: val })}
+              moduleName="pengalaman"
             />
           </div>
 

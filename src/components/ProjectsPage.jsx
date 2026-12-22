@@ -6,8 +6,7 @@ import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import { ProjectCard } from "./Projects";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
 const ProjectsPage = () => {
   const [active, setActive] = useState("Semua");
@@ -17,8 +16,7 @@ const ProjectsPage = () => {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "projects"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("projects");
         setAllProjects(data);
       } catch (error) {
         console.error("Error fetching projects", error);
@@ -42,13 +40,13 @@ const ProjectsPage = () => {
   return (
     <>
       <Navbar />
-      <main className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
+      <main id="main-content" tabIndex={-1} className="outline-none relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
         <section className="w-full">
           <div className="km-container text-center mb-10 sm:mb-14">
             <SectionHeader
               titlePrefix="Koleksi"
               titleHighlight="Proyek"
-              highlightClassName="text-emerald-400"
+              highlightClassName="text-(--km-accent)"
               description="Daftar lengkap proyek yang pernah saya kerjakan, dengan fokus pada pengalaman pengguna, performa, dan detail visual."
             />
           </div>
@@ -94,7 +92,7 @@ const ProjectsPage = () => {
           <div className="km-container">
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : filtered.length === 0 ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Tidak ada proyek yang ditemukan.</div>

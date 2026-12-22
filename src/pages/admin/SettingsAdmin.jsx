@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore/lite";
 import { db } from "../../lib/firebase";
 import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";
@@ -8,6 +8,7 @@ import { NAV_ITEMS as staticNavItems } from "../../datas/nav";
 import { FOOTER_TRAIL_IMAGES as staticFooterImages, footerNav as staticFooterNav, footerBio as staticFooterBio } from "../../datas/footer";
 import { seoConfig as staticSeoConfig } from "../../datas/seo";
 
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function SettingsAdmin() {
   const [activeTab, setActiveTab] = useState("nav");
   const [loading, setLoading] = useState(true);
@@ -116,7 +117,7 @@ export default function SettingsAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm(`settings-${activeTab}`, {
       description: 'Ini akan menimpa tab yang aktif dengan data default statis.',
       action: {
         label: 'Mulai',
@@ -287,15 +288,15 @@ export default function SettingsAdmin() {
             <p className="text-xs text-yellow-500 bg-yellow-500/10 p-3 rounded-xl border border-yellow-500/20">Konfigurasi SEO (JSON bentuk struktur nested). Gunakan Seed Data jika pertama kali pengaturan untuk mendapatkan struktur dasar. Data ini langsung merepresentasikan objek <b>seoConfig</b>.</p>
             <div className="space-y-2">
               <label className="font-medium text-sm block">Site Global Config</label>
-              <textarea rows="4" value={JSON.stringify(seoSite, null, 2)} onChange={e => { try { setSeoSite(JSON.parse(e.target.value)) } catch (err) { } }} className="w-full bg-background border border-foreground/10 p-3 rounded-xl text-xs font-mono" />
+              <textarea rows="4" value={JSON.stringify(seoSite, null, 2)} onChange={e => { try { setSeoSite(JSON.parse(e.target.value)) } catch { /* JSON belum valid: abaikan */ } }} className="w-full bg-background border border-foreground/10 p-3 rounded-xl text-xs font-mono" />
             </div>
             <div className="space-y-2">
               <label className="font-medium text-sm block">Pages Config</label>
-              <textarea rows="8" value={JSON.stringify(seoPages, null, 2)} onChange={e => { try { setSeoPages(JSON.parse(e.target.value)) } catch (err) { } }} className="w-full bg-background border border-foreground/10 p-3 rounded-xl text-xs font-mono" />
+              <textarea rows="8" value={JSON.stringify(seoPages, null, 2)} onChange={e => { try { setSeoPages(JSON.parse(e.target.value)) } catch { /* JSON belum valid: abaikan */ } }} className="w-full bg-background border border-foreground/10 p-3 rounded-xl text-xs font-mono" />
             </div>
             <div className="space-y-2">
               <label className="font-medium text-sm block">Sections Config</label>
-              <textarea rows="8" value={JSON.stringify(seoSections, null, 2)} onChange={e => { try { setSeoSections(JSON.parse(e.target.value)) } catch (err) { } }} className="w-full bg-background border border-foreground/10 p-3 rounded-xl text-xs font-mono" />
+              <textarea rows="8" value={JSON.stringify(seoSections, null, 2)} onChange={e => { try { setSeoSections(JSON.parse(e.target.value)) } catch { /* JSON belum valid: abaikan */ } }} className="w-full bg-background border border-foreground/10 p-3 rounded-xl text-xs font-mono" />
             </div>
           </div>
         )}
@@ -311,7 +312,7 @@ export default function SettingsAdmin() {
                 onChange={e => {
                   try {
                     setLanding(JSON.parse(e.target.value));
-                  } catch (err) { }
+                  } catch { /* JSON belum valid: abaikan */ }
                 }}
                 className="w-full bg-background border border-foreground/10 p-3 rounded-xl text-xs font-mono"
               />

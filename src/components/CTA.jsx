@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
@@ -101,7 +101,7 @@ const CTA = () => {
             <div className="relative z-10 py-14 sm:py-20 text-center">
               {/* Eyebrow */}
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-foreground/5 border border-foreground/10 text-xs text-foreground/70 mb-8">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-(--km-accent) animate-pulse" />
                 Siap untuk proyek baru
               </div>
 
@@ -110,7 +110,7 @@ const CTA = () => {
                 <SectionHeader
                   titlePrefix="Cerita brand Anda,"
                   titleHighlight="dirancang dengan tepat."
-                  highlightClassName="text-emerald-400"
+                  highlightClassName="text-(--km-accent)"
                   description="Setiap brand punya cerita unik — mari kita terjemahkan menjadi tampilan digital yang rapi, modern, dan mudah diingat."
                   className="mb-10"
                 />

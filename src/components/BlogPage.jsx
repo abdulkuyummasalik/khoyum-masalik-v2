@@ -5,9 +5,9 @@ import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 
+import { responsive } from "../lib/image";
 const BlogPage = () => {
   const [visible, setVisible] = useState(false);
   const [posts, setPosts] = useState([]);
@@ -17,8 +17,7 @@ const BlogPage = () => {
     setVisible(true);
     const fetchPosts = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "blog"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("blog");
         setPosts(data);
       } catch (error) {
         console.error("Error fetching blogs", error);
@@ -32,13 +31,13 @@ const BlogPage = () => {
   return (
     <>
       <Navbar />
-      <main className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
+      <main id="main-content" tabIndex={-1} className="outline-none relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
         <section className="w-full">
           <div className="km-container text-center mb-10 sm:mb-14">
             <SectionHeader
               titlePrefix="Tulisan seputar"
               titleHighlight="desain & pengembangan"
-              highlightClassName="text-emerald-400"
+              highlightClassName="text-(--km-accent)"
               description="Kumpulan artikel pendek yang merangkum insight tentang UI, UX, performa web, dan workflow pengembangan."
             />
           </div>
@@ -53,7 +52,7 @@ const BlogPage = () => {
           >
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : posts.length === 0 ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Belum ada blog.</div>
@@ -65,10 +64,14 @@ const BlogPage = () => {
                       <article className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden flex flex-col h-full">
                         <div className="w-full h-44 sm:h-52 md:h-56 overflow-hidden">
                           <img
-                            src={p.image}
+                            {...responsive(p.image, [400, 640, 960])}
+                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                             alt={p.title}
                             loading="lazy"
                             className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                            decoding="async"
+                            width={640}
+                            height={360}
                           />
                         </div>
                         <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">

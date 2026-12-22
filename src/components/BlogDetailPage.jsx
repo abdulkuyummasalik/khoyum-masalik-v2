@@ -6,43 +6,51 @@ import Footer from "./Footer";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection, getBySlug } from "../lib/data";
 
+import { responsive } from "../lib/image";
+import Seo from "./Seo";
 const BlogDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [visible, setVisible] = useState(false);
-  const [posts, setPosts] = useState([]);
+  const [item, setItem] = useState(null);
+  const [pool, setPool] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setVisible(true);
-    const fetchPosts = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "blog"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setPosts(data);
-      } catch (error) {
-        console.error("Error fetching blogs", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPosts();
+    const id = requestAnimationFrame(() => setVisible(true));
+    return () => cancelAnimationFrame(id);
   }, []);
 
+  // Ambil artikel via query slug (limit 1) + sedikit artikel lain
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getBySlug("blog", slug), getCollection("blog", { max: 4 })])
+      .then(([one, more]) => {
+        if (cancelled) return;
+        setItem(one);
+        setPool(more);
+      })
+      .catch((error) => console.error("Error fetching blogs", error))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
   const { current, others } = useMemo(() => {
-    if (posts.length === 0) return { current: null, others: [] };
-    const article = posts.find((p) => p.slug === slug) || posts[0];
-    const rest = posts.filter((p) => p.slug !== article.slug).slice(0, 3);
+    const article = item || pool[0];
+    if (!article) return { current: null, others: [] };
+    const rest = pool.filter((p) => p.slug !== article.slug).slice(0, 3);
     return { current: article, others: rest };
-  }, [slug, posts]);
+  }, [item, pool]);
 
   return (
     <>
+      <Seo pageKey="blog" itemData={current} />
       <Navbar />
-      <main className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
+      <main id="main-content" tabIndex={-1} className="outline-none relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
         <section className="w-full">
           <div className="km-container mb-6 sm:mb-8">
             <button
@@ -58,7 +66,7 @@ const BlogDetailPage = () => {
             <SectionHeader
               titlePrefix="Detail"
               titleHighlight="artikel"
-              highlightClassName="text-emerald-400"
+              highlightClassName="text-(--km-accent)"
               description="Versi lengkap dari artikel dengan konteks tambahan dan penjelasan yang lebih runtut."
             />
           </div>
@@ -73,7 +81,7 @@ const BlogDetailPage = () => {
           >
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : !current ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Blog tidak ditemukan.</div>
@@ -83,9 +91,13 @@ const BlogDetailPage = () => {
                   <article className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden">
                     <div className="relative w-full" style={{ aspectRatio: "16/7" }}>
                       <img
-                        src={current.image}
+                        {...responsive(current.image, [640, 960, 1280, 1600])}
+                        sizes="100vw"
                         alt={current.title}
                         className="w-full h-full object-cover"
+                        width={1280}
+                        height={560}
+                        fetchPriority="high"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
@@ -136,7 +148,7 @@ const BlogDetailPage = () => {
             <SectionHeader
               titlePrefix="Artikel"
               titleHighlight="lainnya"
-              highlightClassName="text-sky-400"
+              highlightClassName="text-(--km-accent)"
               description="Beberapa tulisan lain yang masih berkaitan dengan topik desain dan pengembangan antarmuka."
             />
             <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
@@ -145,10 +157,14 @@ const BlogDetailPage = () => {
                   <article className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] overflow-hidden flex flex-col h-full">
                     <div className="w-full h-40 sm:h-44 overflow-hidden">
                       <img
-                        src={p.image}
+                        {...responsive(p.image, [400, 640])}
+                        sizes="(min-width: 768px) 33vw, 100vw"
                         alt={p.title}
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                        decoding="async"
+                        width={640}
+                        height={300}
                       />
                     </div>
                     <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">

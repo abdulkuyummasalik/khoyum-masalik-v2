@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore/lite";
 import { db } from "../../lib/firebase";
 import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";
 import { Save, Plus, Trash2, X } from "lucide-react";
 import { skillsData } from "../../datas/skills";
-import * as SiIcons from 'react-icons/si';
+import { SiIcon } from '../../components/DynamicIcon';
 
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function SkillsAdmin() {
   const [skills, setSkills] = useState([]);
   const [skillGroups, setSkillGroups] = useState([]);
@@ -45,7 +46,7 @@ export default function SkillsAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("skills", {
       description: 'Ini akan menimpa data Skills dengan data default statis.',
       action: {
         label: 'Mulai Seed',
@@ -134,13 +135,12 @@ export default function SkillsAdmin() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[400px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-foreground/20">
             {skills.map((skill, i) => {
-              const IconComp = SiIcons[skill.iconName] || SiIcons.SiActigraph;
               return (
                 <div key={i} className="p-3 bg-foreground/5 border border-foreground/5 rounded-xl space-y-3">
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 flex items-center justify-center bg-background rounded-lg border border-foreground/10" style={{ color: skill.color }}>
-                        <IconComp className="w-4 h-4" />
+                        <SiIcon name={skill.iconName} className="w-4 h-4" />
                       </div>
                       <span className="text-xs font-semibold">{skill.title}</span>
                     </div>
@@ -210,10 +210,9 @@ export default function SkillsAdmin() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {group.icons.map((icon, icIdx) => {
-                      const IconComp = SiIcons[icon.iconName] || SiIcons.SiActigraph;
                       return (
                         <div key={icIdx} className="flex items-center gap-1 bg-background border border-foreground/10 p-1 rounded-lg">
-                          <IconComp className="w-4 h-4 mx-1" style={{ color: icon.color }} />
+                          <SiIcon name={icon.iconName} className="w-4 h-4 mx-1" style={{ color: icon.color }} />
                           <input type="text" value={icon.iconName} onChange={(e) => updateGroupIcon(i, icIdx, 'iconName', e.target.value)} className="w-20 bg-transparent text-[10px] outline-none border-b border-foreground/20" placeholder="Icon Name" />
                           <input type="color" value={icon.color} onChange={(e) => updateGroupIcon(i, icIdx, 'color', e.target.value)} className="w-4 h-4 p-0 border-none bg-transparent cursor-pointer" />
                           <button onClick={() => removeGroupIcon(i, icIdx)} className="text-red-400 hover:text-red-300 ml-1"><X className="w-3 h-3" /></button>

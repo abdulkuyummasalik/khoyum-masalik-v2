@@ -7,42 +7,47 @@ import CardGlare from "./CardGlare";
 import ElectricBorder from "./ElectricBorder";
 import SectionHeader from "./SectionHeader";
 import { ProjectCard } from "./Projects";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection, getBySlug } from "../lib/data";
 
+import { responsive } from "../lib/image";
+import Seo from "./Seo";
+import { isHttpUrl } from "../lib/url";
 const ProjectDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const [allProjects, setAllProjects] = useState([]);
+  const [item, setItem] = useState(null);
+  const [pool, setPool] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Ambil item via query slug (limit 1) + sedikit item lain untuk "proyek lainnya"
   useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "projects"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setAllProjects(data);
-      } catch (error) {
-        console.error("Error fetching projects", error);
-      } finally {
-        setLoading(false);
-      }
+    let cancelled = false;
+    Promise.all([getBySlug("projects", slug), getCollection("projects", { max: 4 })])
+      .then(([one, more]) => {
+        if (cancelled) return;
+        setItem(one);
+        setPool(more);
+      })
+      .catch((error) => console.error("Error fetching projects", error))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
     };
-    fetchProjects();
-  }, []);
+  }, [slug]);
 
   const { current, others } = useMemo(() => {
-    if (allProjects.length === 0) return { current: null, others: [] };
-    const proj = allProjects.find((p) => p.slug === slug) || allProjects[0];
-    const rest = allProjects.filter((p) => p.slug !== proj.slug).slice(0, 3);
+    const proj = item || pool[0];
+    if (!proj) return { current: null, others: [] };
+    const rest = pool.filter((p) => p.slug !== proj.slug).slice(0, 3);
     return { current: proj, others: rest };
-  }, [slug, allProjects]);
+  }, [item, pool]);
 
   return (
     <>
+      <Seo pageKey="projects" itemData={current} />
       <Navbar />
-      <main className="relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
+      <main id="main-content" tabIndex={-1} className="outline-none relative z-10 pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 text-foreground">
         <section className="w-full">
           <div className="km-container mb-6 sm:mb-8">
             <button
@@ -58,14 +63,14 @@ const ProjectDetailPage = () => {
             <SectionHeader
               titlePrefix="Detail"
               titleHighlight="Proyek"
-              highlightClassName="text-emerald-400"
+              highlightClassName="text-(--km-accent)"
               description="Ringkasan menyeluruh tentang konteks, tujuan, dan teknologi yang digunakan dalam proyek ini."
             />
           </div>
 
           {loading ? (
             <div className="w-full py-20 flex justify-center">
-              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
             </div>
           ) : !current ? (
             <div className="w-full py-20 flex justify-center text-foreground/50">Proyek tidak ditemukan.</div>
@@ -76,9 +81,13 @@ const ProjectDetailPage = () => {
               <div className="rounded-2xl border border-foreground/10 overflow-hidden bg-foreground/[0.03] backdrop-blur-sm">
                 <div className="relative w-full" style={{ aspectRatio: "16/8" }}>
                   <img
-                    src={current.image}
+                    {...responsive(current.image, [640, 960, 1280, 1600])}
+                    sizes="100vw"
                     alt={current.title}
                     className="w-full h-full object-cover"
+                    width={1280}
+                    height={640}
+                    fetchPriority="high"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                   <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
@@ -114,38 +123,42 @@ const ProjectDetailPage = () => {
                     </div>
 
                     <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row gap-2 sm:gap-3">
-                      <ElectricBorder
-                        color="#10b981"
-                        speed={1}
-                        chaos={0.1}
-                        style={{ borderRadius: 9999, display: "inline-block" }}
-                      >
-                        <a
-                          href={current.liveUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-emerald-500/90 hover:bg-emerald-400 transition-colors text-xs sm:text-sm font-semibold text-white"
+                      {isHttpUrl(current.liveUrl) && (
+                        <ElectricBorder
+                          color="#10b981"
+                          speed={1}
+                          chaos={0.1}
+                          style={{ borderRadius: 9999, display: "inline-block" }}
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Lihat Live</span>
-                        </a>
-                      </ElectricBorder>
-                      <ElectricBorder
-                        color="#3b82f6"
-                        speed={1}
-                        chaos={0.1}
-                        style={{ borderRadius: 9999, display: "inline-block" }}
-                      >
-                        <a
-                          href={current.repoUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors text-xs sm:text-sm text-white"
+                          <a
+                            href={current.liveUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-(--km-accent)/90 hover:bg-(--km-accent) transition-colors text-xs sm:text-sm font-semibold text-(--km-accent-fg)"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>Lihat Live</span>
+                          </a>
+                        </ElectricBorder>
+                      )}
+                      {isHttpUrl(current.repoUrl) && (
+                        <ElectricBorder
+                          color="#3b82f6"
+                          speed={1}
+                          chaos={0.1}
+                          style={{ borderRadius: 9999, display: "inline-block" }}
                         >
-                          <Github className="w-3.5 h-3.5" />
-                          <span>Lihat Kode</span>
-                        </a>
-                      </ElectricBorder>
+                          <a
+                            href={current.repoUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors text-xs sm:text-sm text-white"
+                          >
+                            <Github className="w-3.5 h-3.5" />
+                            <span>Lihat Kode</span>
+                          </a>
+                        </ElectricBorder>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -232,9 +245,14 @@ const ProjectDetailPage = () => {
                   <CardGlare key={i} roundedClass="rounded-xl">
                     <div className="w-full h-full rounded-xl overflow-hidden border border-foreground/10 bg-foreground/[0.02]">
                       <img
-                        src={url}
+                        {...responsive(url, [480, 800])}
+                        sizes="(min-width: 640px) 33vw, 100vw"
                         alt={`${current.title} screenshot ${i+1}`}
                         className="w-full h-48 sm:h-56 object-cover hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                        decoding="async"
+                        width={800}
+                        height={448}
                       />
                     </div>
                   </CardGlare>
@@ -247,7 +265,7 @@ const ProjectDetailPage = () => {
             <SectionHeader
               titlePrefix="Proyek"
               titleHighlight="lainnya"
-              highlightClassName="text-sky-400"
+              highlightClassName="text-(--km-accent)"
               description="Beberapa proyek lain yang memiliki pendekatan serupa dalam hal desain dan pengalaman pengguna."
             />
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

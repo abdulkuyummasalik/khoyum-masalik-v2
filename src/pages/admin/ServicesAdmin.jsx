@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react";
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore/lite";
 import { db } from "../../lib/firebase";
 import { AdminTable } from "../../components/ui/AdminTable";
 import { AdminModal } from "../../components/ui/AdminModal";
 import ElectricBorder from "../../components/ElectricBorder";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
-import * as LucideIcons from "lucide-react";
+import { LucideIcon } from "../../components/DynamicIcon";
 import { servicesData } from "../../datas/services";
 
+import { typedConfirm } from "../../lib/typedConfirm";
 export default function ServicesAdmin() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -111,7 +112,7 @@ export default function ServicesAdmin() {
   };
 
   const handleSeed = () => {
-    toast('Konfirmasi Seed', {
+    typedConfirm("services", {
       description: 'Ini akan memasukkan data default ke database.',
       action: {
         label: 'Mulai',
@@ -145,8 +146,7 @@ export default function ServicesAdmin() {
     {
       header: "Ikon",
       cell: (row) => {
-        const Icon = LucideIcons[row.icon] || LucideIcons.HelpCircle;
-        return <Icon className="w-5 h-5" style={{ color: row.glow }} />;
+        return <LucideIcon name={row.icon} className="w-5 h-5" style={{ color: row.glow }} />;
       }
     },
     {

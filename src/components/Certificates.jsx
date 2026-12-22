@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { getCollection } from "../lib/data";
 import SectionHeader from "./SectionHeader";
 import CardGlare from "./CardGlare";
 import { Award, Calendar, X, FileText } from "lucide-react";
@@ -25,8 +24,7 @@ export default function Certificates() {
   useEffect(() => {
     const fetchCertificates = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "certificates"));
-        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const data = await getCollection("certificates");
         data.sort((a, b) => new Date(b.tanggal_didapatkan || 0) - new Date(a.tanggal_didapatkan || 0));
         setCertificates(data);
       } catch (error) {
@@ -92,18 +90,21 @@ export default function Certificates() {
               <div className="relative w-full h-48 overflow-hidden bg-black/40">
                 <img
                   src={getThumbnailUrl(cert.gambar)}
-                  alt={cert.nama}
+                  alt={`Sertifikat ${cert.nama}`}
+                  width={640}
+                  height={384}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   loading="lazy"
+                  decoding="async"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-                <div className="absolute top-4 left-4 bg-sky-500/20 text-sky-400 border border-sky-500/30 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md flex items-center gap-1.5">
+                <div className="absolute top-4 left-4 bg-(--km-accent)/20 text-(--km-accent) border border-(--km-accent)/30 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md flex items-center gap-1.5">
                   <Award className="w-3 h-3" /> {cert.kategori}
                 </div>
               </div>
               
               <div className="p-6 flex flex-col flex-grow relative">
-                <h3 className="text-xl font-heading font-bold mb-2 group-hover:text-sky-400 transition-colors duration-300">
+                <h3 className="text-xl font-heading font-bold mb-2 group-hover:text-(--km-accent) transition-colors duration-300">
                   {cert.nama}
                 </h3>
                 
@@ -147,8 +148,10 @@ export default function Certificates() {
               </button>
               <img 
                 src={getThumbnailUrl(selectedCert.gambar)} 
-                alt={selectedCert.nama} 
-                className="max-w-full h-auto max-h-[60vh] object-contain rounded-xl shadow-lg border border-white/5 bg-black/20" 
+                alt={`Sertifikat ${selectedCert.nama}`} 
+                className="max-w-full h-auto max-h-[60vh] object-contain rounded-xl shadow-lg border border-white/5 bg-black/20"
+                loading="lazy"
+                decoding="async"
               />
               
               {selectedCert.gambar && selectedCert.gambar.toLowerCase().endsWith('.pdf') && (
@@ -156,7 +159,7 @@ export default function Certificates() {
                   href={getThumbnailUrl(selectedCert.gambar)} 
                   target="_blank" 
                   rel="noreferrer"
-                  className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-sky-500/90 hover:bg-sky-500 text-white px-6 py-2.5 rounded-full font-semibold shadow-xl backdrop-blur-md transition-all flex items-center gap-2 hover:scale-105 border border-sky-400/50"
+                  className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-(--km-accent)/90 hover:bg-(--km-accent) text-(--km-accent-fg) px-6 py-2.5 rounded-full font-semibold shadow-xl backdrop-blur-md transition-all flex items-center gap-2 hover:scale-105 border border-(--km-accent)/50"
                   title="Membuka versi gambar (resolusi tinggi) untuk menghindari pemblokiran PDF oleh Cloudinary"
                 >
                   <FileText className="w-4 h-4" /> Buka Resolusi Penuh
@@ -165,7 +168,7 @@ export default function Certificates() {
             </div>
             <div className="p-6 sm:p-8 flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="bg-sky-500/20 text-sky-400 border border-sky-500/30 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                <div className="bg-(--km-accent)/20 text-(--km-accent) border border-(--km-accent)/30 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm">
                   <Award className="w-4 h-4" /> {selectedCert.kategori}
                 </div>
                 <div className="flex items-center text-xs text-foreground/60 font-medium px-3 py-1.5 rounded-full border border-foreground/10 bg-foreground/5">
@@ -179,7 +182,7 @@ export default function Certificates() {
                 </div>
               </div>
               <h2 className="text-2xl sm:text-3xl font-heading font-bold text-foreground mt-2">{selectedCert.nama}</h2>
-              <div className="w-12 h-1 bg-sky-500 rounded-full my-2"></div>
+              <div className="w-12 h-1 bg-(--km-accent) rounded-full my-2"></div>
               <p className="text-foreground/80 leading-relaxed text-sm sm:text-base whitespace-pre-wrap">
                 {selectedCert.deskripsi}
               </p>
