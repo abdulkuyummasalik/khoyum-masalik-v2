@@ -51,13 +51,13 @@ const Skills = () => {
       <SectionHeader
         titlePrefix="Teknologi &"
         titleHighlight="Keahlian"
-        highlightClassName="text-emerald-400"
+        highlightClassName="text-(--km-accent)"
         description="Tumpukan teknologi yang saya gunakan untuk membangun pengalaman web yang cepat, rapi, dan elegan."
       />
 
       {loading ? (
         <div className="w-full py-20 flex justify-center">
-          <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+          <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
         </div>
       ) : (
         <>

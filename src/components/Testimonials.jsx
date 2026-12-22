@@ -30,9 +30,9 @@ const TestimonialCard = ({ t }) => (
         </div>
 
         {/* Stars */}
-        <div className="flex items-center gap-1 text-sky-400 mb-3">
+        <div className="flex items-center gap-1 text-(--km-accent) mb-3">
           {Array.from({ length: t.rating }).map((_, i) => (
-            <FiStar key={i} className="w-3.5 h-3.5 text-sky-400" fill="currentColor" />
+            <FiStar key={i} className="w-3.5 h-3.5 text-(--km-accent)" fill="currentColor" />
           ))}
         </div>
 
@@ -89,7 +89,7 @@ const Testimonials = () => {
       <div className="km-container relative z-10">
         {loading ? (
           <div className="w-full py-20 flex justify-center">
-             <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+             <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
           </div>
         ) : testimonials.length === 0 ? (
           <div className="w-full py-20 flex justify-center text-foreground/50">Belum ada testimoni.</div>

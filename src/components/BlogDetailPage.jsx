@@ -66,7 +66,7 @@ const BlogDetailPage = () => {
             <SectionHeader
               titlePrefix="Detail"
               titleHighlight="artikel"
-              highlightClassName="text-emerald-400"
+              highlightClassName="text-(--km-accent)"
               description="Versi lengkap dari artikel dengan konteks tambahan dan penjelasan yang lebih runtut."
             />
           </div>
@@ -81,7 +81,7 @@ const BlogDetailPage = () => {
           >
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : !current ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Blog tidak ditemukan.</div>
@@ -148,7 +148,7 @@ const BlogDetailPage = () => {
             <SectionHeader
               titlePrefix="Artikel"
               titleHighlight="lainnya"
-              highlightClassName="text-sky-400"
+              highlightClassName="text-(--km-accent)"
               description="Beberapa tulisan lain yang masih berkaitan dengan topik desain dan pengembangan antarmuka."
             />
             <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">

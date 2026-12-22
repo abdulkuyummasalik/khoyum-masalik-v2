@@ -6,7 +6,7 @@ const loaders = [
       {[0, 1, 2, 3, 4].map((i) => (
         <div
           key={i}
-          className="w-1.5 h-6 rounded-full bg-emerald-400/90"
+          className="w-1.5 h-6 rounded-full bg-(--km-accent)/90"
           style={{
             animation: "pageLoaderBar 0.6s ease-in-out infinite",
             animationDelay: `${i * 0.1}s`,
@@ -17,7 +17,7 @@ const loaders = [
   ),
   () => (
     <div
-      className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400"
+      className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent)"
       style={{ animation: "pageLoaderSpin 0.8s linear infinite" }}
       aria-hidden="true"
     />
@@ -27,7 +27,7 @@ const loaders = [
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className="w-2.5 h-2.5 rounded-full bg-sky-400"
+          className="w-2.5 h-2.5 rounded-full bg-(--km-accent)"
           style={{
             animation: "pageLoaderBounce 0.5s ease-in-out infinite",
             animationDelay: `${i * 0.15}s`,
@@ -117,7 +117,7 @@ export default function PageLoader({ variant = "initial", isLoading = false }) {
             <div className="relative flex items-center gap-4 sm:gap-5 mb-6">
               <div className="relative">
                 <div
-                  className="absolute -inset-2 rounded-2xl bg-emerald-400/30 blur-xl"
+                  className="absolute -inset-2 rounded-2xl bg-(--km-accent)/30 blur-xl"
                   style={{ animation: "pageLoaderGlow 1.8s ease-in-out infinite" }}
                 />
                 <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden border border-foreground/25 bg-card/80">
@@ -169,9 +169,9 @@ export default function PageLoader({ variant = "initial", isLoading = false }) {
 
             <div className="relative mt-6 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-(--km-accent) animate-pulse" />
                 <span
-                  className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"
+                  className="w-1.5 h-1.5 rounded-full bg-(--km-accent) animate-pulse"
                   style={{ animationDelay: "0.18s" }}
                 />
                 <span
@@ -193,7 +193,7 @@ export default function PageLoader({ variant = "initial", isLoading = false }) {
           <div className="w-full max-w-xs sm:max-w-sm">
             <div className="rounded-full border border-foreground/10 bg-foreground/[0.05] backdrop-blur-xl px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3 shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
               <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-(--km-accent) animate-pulse" />
                 <span className="text-[11px] sm:text-xs text-foreground/70">
                   Berpindah halaman
                 </span>

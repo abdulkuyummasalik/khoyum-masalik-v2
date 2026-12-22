@@ -49,7 +49,7 @@ const TimelineItem = ({ item, index }) => {
                   />
                 </span>
               )}
-              {item.type === 'experience' ? <Briefcase className="w-4 h-4 text-emerald-400" /> : <GraduationCap className="w-4 h-4 text-purple-400" />}
+              {item.type === 'experience' ? <Briefcase className="w-4 h-4 text-(--km-accent)" /> : <GraduationCap className="w-4 h-4 text-purple-400" />}
               {item.company}
             </div>
 
@@ -61,7 +61,7 @@ const TimelineItem = ({ item, index }) => {
               {item.skills && item.skills.map((skill, i) => (
                 <span
                   key={i}
-                  className="px-3 py-1 text-xs rounded-full bg-muted border border-white/10 text-foreground/80 hover:bg-white/10 hover:border-emerald-500/30 hover:text-emerald-500 transition-all duration-300"
+                  className="px-3 py-1 text-xs rounded-full bg-muted border border-white/10 text-foreground/80 hover:bg-white/10 hover:border-(--km-accent)/30 hover:text-(--km-accent) transition-all duration-300"
                 >
                   {skill}
                 </span>
@@ -74,8 +74,8 @@ const TimelineItem = ({ item, index }) => {
       {/* Center Line Node */}
       <div className="absolute left-0 md:left-1/2 transform -translate-x-1/2 flex items-center justify-center">
         <div className="relative w-4 h-4">
-          <div className={`absolute inset-0 rounded-full blur-md opacity-60 ${item.type === 'experience' ? 'bg-emerald-500' : 'bg-purple-500'}`}></div>
-          <div className={`relative w-4 h-4 rounded-full border-2 bg-background ${item.type === 'experience' ? 'border-emerald-500' : 'border-purple-500'}`}></div>
+          <div className={`absolute inset-0 rounded-full blur-md opacity-60 ${item.type === 'experience' ? 'bg-(--km-accent)' : 'bg-purple-500'}`}></div>
+          <div className={`relative w-4 h-4 rounded-full border-2 bg-background ${item.type === 'experience' ? 'border-(--km-accent)' : 'border-purple-500'}`}></div>
         </div>
       </div>
 
@@ -128,7 +128,7 @@ const ExperienceEducation = () => {
           <SectionHeader
             titlePrefix="Jejak"
             titleHighlight="Perjalanan"
-            highlightClassName="text-emerald-400"
+            highlightClassName="text-(--km-accent)"
             description="Gabungan pengalaman profesional dan latar belakang akademik yang membentuk keahlian saya saat ini."
           />
         </div>
@@ -140,12 +140,12 @@ const ExperienceEducation = () => {
           {/* Animated Vertical Line (Progress) */}
           <Motion.div
             style={{ height }}
-            className="absolute left-0 md:left-1/2 top-0 w-px bg-emerald-500 transform -translate-x-1/2 origin-top"
+            className="absolute left-0 md:left-1/2 top-0 w-px bg-(--km-accent) transform -translate-x-1/2 origin-top"
           />
 
           {loading ? (
             <div className="w-full py-20 flex justify-center">
-              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
             </div>
           ) : (
             <div className="space-y-8">

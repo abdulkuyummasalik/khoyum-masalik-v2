@@ -58,8 +58,8 @@ const Resume = () => {
           <div className="px-4 sm:px-5 py-3 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 border-b border-foreground/8 bg-background/60">
             {/* Label kiri */}
             <div className="flex items-center gap-2.5 max-w-full">
-              <div className="w-8 h-8 rounded-lg bg-emerald-400/10 flex-shrink-0 flex items-center justify-center">
-                <FileText className="w-4 h-4 text-emerald-400" />
+              <div className="w-8 h-8 rounded-lg bg-(--km-accent)/10 flex-shrink-0 flex items-center justify-center">
+                <FileText className="w-4 h-4 text-(--km-accent)" />
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground leading-none truncate">
@@ -83,7 +83,7 @@ const Resume = () => {
                   href={OPEN_URL}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex items-center justify-center w-full gap-1.5 px-3.5 py-2 rounded-[10px] bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 text-xs font-medium transition-colors"
+                  className="flex items-center justify-center w-full gap-1.5 px-3.5 py-2 rounded-[10px] bg-(--km-accent)/10 hover:bg-(--km-accent)/20 text-(--km-accent) text-xs font-medium transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
                   Buka
@@ -99,7 +99,7 @@ const Resume = () => {
                 <a
                   href={DOWNLOAD_URL}
                   download
-                  className="flex items-center justify-center w-full gap-1.5 px-3.5 py-2 rounded-[10px] bg-blue-400/10 hover:bg-blue-400/20 text-blue-300 text-xs font-medium transition-colors"
+                  className="flex items-center justify-center w-full gap-1.5 px-3.5 py-2 rounded-[10px] bg-(--km-accent)/10 hover:bg-(--km-accent)/20 text-(--km-accent) text-xs font-medium transition-colors"
                 >
                   <Download className="w-3.5 h-3.5 flex-shrink-0" />
                   Unduh
@@ -117,8 +117,8 @@ const Resume = () => {
             {!loaded && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/60 z-10">
                 <div className="relative w-10 h-10">
-                  <div className="absolute inset-0 rounded-full border-2 border-emerald-400/20" />
-                  <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-emerald-400 animate-spin" />
+                  <div className="absolute inset-0 rounded-full border-2 border-(--km-accent)/20" />
+                  <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-(--km-accent) animate-spin" />
                 </div>
                 <p className="text-xs text-muted-foreground tracking-wide">
                   Memuat dokumen…

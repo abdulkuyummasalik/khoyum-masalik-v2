@@ -46,7 +46,7 @@ const ProjectsPage = () => {
             <SectionHeader
               titlePrefix="Koleksi"
               titleHighlight="Proyek"
-              highlightClassName="text-emerald-400"
+              highlightClassName="text-(--km-accent)"
               description="Daftar lengkap proyek yang pernah saya kerjakan, dengan fokus pada pengalaman pengguna, performa, dan detail visual."
             />
           </div>
@@ -92,7 +92,7 @@ const ProjectsPage = () => {
           <div className="km-container">
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : filtered.length === 0 ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Tidak ada proyek yang ditemukan.</div>

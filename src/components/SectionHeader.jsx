@@ -1,36 +1,39 @@
-import React from "react";
 import AnimatedContent from "./AnimatedContent";
 
+/**
+ * Judul section bergaya editorial: kicker mono + judul besar rata kiri + garis tipis.
+ * Props lama dipertahankan agar semua section tetap kompatibel (align diabaikan).
+ */
 const SectionHeader = ({
   titlePrefix,
   titleHighlight,
   description,
-  align = "center",
   className = "",
   descriptionClassName = "",
-  highlightClassName = "text-sky-400",
+  highlightClassName = "text-(--km-accent)",
 }) => {
-  const alignment = align === "left" ? "text-left" : align === "right" ? "text-right" : "text-center";
+  const kicker = [titlePrefix, titleHighlight].filter(Boolean).join(" ").trim();
   return (
     <AnimatedContent
-      distance={40}
+      distance={30}
       duration={0.6}
       threshold={0.1}
-      className={`km-container ${alignment} mb-10 sm:mb-12 md:mb-14 ${className}`}
+      className={`km-container-wide text-left mb-10 sm:mb-12 md:mb-16 ${className}`}
     >
-      <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold pb-3 sm:pb-4 text-foreground font-heading">
+      <div className="flex items-center gap-4 mb-5" aria-hidden>
+        <span className="h-px w-10 bg-(--km-accent)" />
+        <span className="km-label">{kicker}</span>
+      </div>
+      <h2 className="font-heading font-semibold tracking-tight leading-[1.05] text-foreground text-[clamp(2rem,5vw,3.5rem)]">
         {titlePrefix}
-        {titleHighlight ? (
-          <span className={`text-3xl sm:text-4xl md:text-5xl font-bold italic ml-2 ${highlightClassName}`}>
-            {titleHighlight}
-          </span>
-        ) : null}
+        {titleHighlight ? <span className={`ml-2 ${highlightClassName}`}>{titleHighlight}</span> : null}
       </h2>
       {description ? (
-        <p className={`mt-4 sm:mt-5 text-sm sm:text-base text-foreground/80 km-text ${alignment !== "text-center" ? "mx-0" : ""} ${descriptionClassName}`}>
+        <p className={`mt-5 max-w-2xl text-base md:text-lg leading-relaxed text-foreground/70 ${descriptionClassName}`}>
           {description}
         </p>
       ) : null}
+      <div className="mt-8 h-px w-full bg-foreground/10" aria-hidden />
     </AnimatedContent>
   );
 };

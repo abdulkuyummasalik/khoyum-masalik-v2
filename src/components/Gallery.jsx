@@ -313,7 +313,7 @@ const Gallery = () => {
               >
                 <Link
                   to="/gallery"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-sky-600/80 hover:bg-sky-500/90 transition-colors text-sm font-semibold text-white"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-(--km-accent)/80 hover:bg-(--km-accent)/90 transition-colors text-sm font-semibold text-white"
                 >
                   Lihat semua galeri
                   <ArrowUpRight className="w-4 h-4 text-white" />

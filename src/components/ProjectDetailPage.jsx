@@ -63,14 +63,14 @@ const ProjectDetailPage = () => {
             <SectionHeader
               titlePrefix="Detail"
               titleHighlight="Proyek"
-              highlightClassName="text-emerald-400"
+              highlightClassName="text-(--km-accent)"
               description="Ringkasan menyeluruh tentang konteks, tujuan, dan teknologi yang digunakan dalam proyek ini."
             />
           </div>
 
           {loading ? (
             <div className="w-full py-20 flex justify-center">
-              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+              <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
             </div>
           ) : !current ? (
             <div className="w-full py-20 flex justify-center text-foreground/50">Proyek tidak ditemukan.</div>
@@ -134,7 +134,7 @@ const ProjectDetailPage = () => {
                             href={current.liveUrl}
                             target="_blank"
                             rel="noreferrer noopener"
-                            className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-emerald-500/90 hover:bg-emerald-400 transition-colors text-xs sm:text-sm font-semibold text-white"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full bg-(--km-accent)/90 hover:bg-(--km-accent) transition-colors text-xs sm:text-sm font-semibold text-(--km-accent-fg)"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                             <span>Lihat Live</span>
@@ -265,7 +265,7 @@ const ProjectDetailPage = () => {
             <SectionHeader
               titlePrefix="Proyek"
               titleHighlight="lainnya"
-              highlightClassName="text-sky-400"
+              highlightClassName="text-(--km-accent)"
               description="Beberapa proyek lain yang memiliki pendekatan serupa dalam hal desain dan pengalaman pengguna."
             />
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

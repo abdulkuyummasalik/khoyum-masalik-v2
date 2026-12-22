@@ -65,7 +65,7 @@ const GalleryDetailPage = () => {
             <SectionHeader
               titlePrefix="Detail"
               titleHighlight="visual"
-              highlightClassName="text-sky-400"
+              highlightClassName="text-(--km-accent)"
               description="Satu tampilan yang difokuskan untuk menangkap nuansa warna, komposisi, dan suasana dari sebuah konsep."
             />
           </div>
@@ -80,7 +80,7 @@ const GalleryDetailPage = () => {
           >
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : !current ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Galeri tidak ditemukan.</div>
@@ -160,7 +160,7 @@ const GalleryDetailPage = () => {
               <SectionHeader
                 titlePrefix="Cuplikan"
                 titleHighlight="lainnya"
-                highlightClassName="text-emerald-400"
+                highlightClassName="text-(--km-accent)"
                 description="Beberapa visual lain yang dapat dipadukan untuk membentuk satu sistem desain yang konsisten."
               />
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">

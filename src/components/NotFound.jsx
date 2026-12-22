@@ -11,7 +11,7 @@ export default function NotFound() {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <div className="max-w-md">
-        <p className="font-code text-sm text-sky-400 mb-3">Error 404</p>
+        <p className="font-code text-sm text-(--km-accent) mb-3">Error 404</p>
         <h1 className="font-heading text-6xl md:text-7xl font-bold mb-4">404</h1>
         <h2 className="font-heading text-xl md:text-2xl font-semibold mb-3">
           Halaman tidak ditemukan

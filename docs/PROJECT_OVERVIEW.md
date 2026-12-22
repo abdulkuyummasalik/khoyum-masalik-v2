@@ -228,3 +228,12 @@ Duplikasi pola: halaman daftar/detail (Projects/Gallery/Blog) masing-masing `get
 - **SEO:** `Seo.jsx` baru (JSON-LD + BreadcrumbList, noindex admin/login/404), sitemap dengan image + lastmod.
 - Temuan selesai: lint bersih, ElectricBorder/animasi berhenti di luar viewport, bundle utama ±107 kB.
 - Riwayat: Fase 0–4 + logo pengalaman; hasil ukur di `docs/PERFORMANCE.md`.
+
+## Update redesain (Desember 2026)
+
+- **Arah desain:** editorial — hitam hangat (`--background` oklch hue 75), aksen lime `--km-accent` `#c6f135` (teks di atas aksen: `--km-accent-fg`). Token & util baru di `index.css`: `.km-label`, `.km-chip`, `.km-btn(-primary|-ghost)`, `.km-frame`, `.km-bg`, `.km-container-wide`, `.km-rise` (animasi masuk CSS, mati di reduced-motion).
+- **Hero** ditulis ulang (H1 nyata, status karier, 2 CTA, stack, foto bersih). Status bisa diganti lewat `landing.hero.status`.
+- **Dihapus:** `SplashCursor`, `DotGrid`, `CurvedLoop`, `TextType`, `ImageTrail`, `ProfileCard`. `ElectricBorder` kini wrapper statis (API props sama, tanpa canvas).
+- **SectionHeader** jadi kicker + judul besar rata kiri + garis tipis (props lama tetap diterima, `align` diabaikan).
+- **Urutan landing:** Hero → Projects → Experience → Skills → Services → Certificates → About → Gallery → Resume → Testimonials → Blog → Contact → CTA.
+- Warna biru/hijau/sky Tailwind di komponen publik diganti ke `--km-accent`.

@@ -134,7 +134,7 @@ const Blog = () => {
         <SectionHeader
           titlePrefix="Catatan seputar"
           titleHighlight="desain & pengembangan"
-          highlightClassName="text-emerald-400"
+          highlightClassName="text-(--km-accent)"
           description="Kumpulan tulisan singkat seputar UI, UX, performa web, dan cara membangun produk digital yang lebih baik."
         />
       </div>
@@ -155,7 +155,7 @@ const Blog = () => {
 
           {loading ? (
             <div className="w-full py-20 flex justify-center relative z-10">
-               <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+               <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
             </div>
           ) : filtered.length === 0 ? (
             <div className="w-full py-20 flex justify-center text-foreground/50 relative z-10">Belum ada blog.</div>
@@ -201,7 +201,7 @@ const Blog = () => {
                         <p className="text-xs sm:text-sm text-foreground/50 line-clamp-2">
                           {p.excerpt}
                         </p>
-                        <div className="mt-3 flex items-center gap-1 text-xs text-emerald-400/80">
+                        <div className="mt-3 flex items-center gap-1 text-xs text-(--km-accent)/80">
                           <span>{p.date}</span>
                         </div>
                       </div>
@@ -248,7 +248,7 @@ const Blog = () => {
                         height: "6px",
                         background:
                           currentIndex === i
-                            ? "linear-gradient(90deg, #34d399, #60a5fa)"
+                            ? "linear-gradient(90deg, #c6f135, #8fb81f)"
                             : "rgba(255,255,255,0.2)",
                       }}
                     />

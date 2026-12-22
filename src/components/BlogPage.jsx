@@ -37,7 +37,7 @@ const BlogPage = () => {
             <SectionHeader
               titlePrefix="Tulisan seputar"
               titleHighlight="desain & pengembangan"
-              highlightClassName="text-emerald-400"
+              highlightClassName="text-(--km-accent)"
               description="Kumpulan artikel pendek yang merangkum insight tentang UI, UX, performa web, dan workflow pengembangan."
             />
           </div>
@@ -52,7 +52,7 @@ const BlogPage = () => {
           >
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : posts.length === 0 ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Belum ada blog.</div>

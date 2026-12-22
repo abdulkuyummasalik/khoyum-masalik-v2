@@ -202,7 +202,7 @@ const Services = () => {
       <div className="km-container relative z-10">
         {services.length === 0 ? (
           <div className="w-full py-20 flex justify-center">
-             <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+             <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
           </div>
         ) : (
           services.map((s, i) => (

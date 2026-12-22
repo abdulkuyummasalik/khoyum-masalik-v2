@@ -39,7 +39,7 @@ const Contact = () => {
         <SectionHeader
           titlePrefix="Hubungi"
           titleHighlight="Saya"
-          highlightClassName="text-sky-400"
+          highlightClassName="text-(--km-accent)"
           description="Punya ide proyek atau pertanyaan? Kirim pesan melalui formulir di bawah."
         />
       </div>

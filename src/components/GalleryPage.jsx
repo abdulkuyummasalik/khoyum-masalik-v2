@@ -37,7 +37,7 @@ const GalleryPage = () => {
             <SectionHeader
               titlePrefix="Eksplorasi"
               titleHighlight="visual"
-              highlightClassName="text-sky-400"
+              highlightClassName="text-(--km-accent)"
               description="Kumpulan penuh cuplikan antarmuka, eksperimen desain, dan shot visual yang mewakili gaya desain saya."
             />
           </div>
@@ -52,7 +52,7 @@ const GalleryPage = () => {
           >
             {loading ? (
               <div className="w-full py-20 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
               </div>
             ) : galleryProjects.length === 0 ? (
               <div className="w-full py-20 flex justify-center text-foreground/50">Belum ada galeri.</div>

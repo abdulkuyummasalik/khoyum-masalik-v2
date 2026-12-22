@@ -141,7 +141,7 @@ const FeaturedSlider = ({ featuredProjects }) => {
                   href={proj.liveUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-emerald-600/80 hover:bg-emerald-500 transition-colors text-sm font-semibold text-white"
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-(--km-accent) hover:brightness-110 !text-(--km-accent-fg) transition-colors text-sm font-semibold text-white"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Kunjungi</span>
@@ -174,7 +174,7 @@ const FeaturedSlider = ({ featuredProjects }) => {
             >
               <Link
                 to="/projects"
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-rose-500/80 hover:bg-rose-400 transition-colors text-sm font-semibold text-white ml-auto"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors text-sm font-semibold text-white ml-auto"
               >
                 <span>Lihat semua!</span>
               </Link>
@@ -306,7 +306,7 @@ export const ProjectCard = ({ p }) => (
           >
             <Link
               to={`/projects/${p.slug}`}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500/80 hover:bg-emerald-400 transition-colors px-3 py-2 text-sm font-semibold text-white"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-(--km-accent)/80 hover:bg-(--km-accent) transition-colors px-3 py-2 text-sm font-semibold text-(--km-accent-fg)"
             >
               Detail Proyek
             </Link>
@@ -384,7 +384,7 @@ const Projects = () => {
           <SectionHeader
             titlePrefix="Kontribusi yang"
             titleHighlight="Saya Berikan"
-            highlightClassName="text-emerald-400"
+            highlightClassName="text-(--km-accent)"
             description="Beberapa proyek pilihan yang menunjukkan kualitas, performa, dan perhatian penuh pada detail."
           />
         </div>
@@ -394,7 +394,7 @@ const Projects = () => {
       <div className="km-container relative z-10 mb-12">
         {loading ? (
           <div className="w-full h-96 flex items-center justify-center">
-            <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-emerald-400 animate-spin" />
+            <div className="w-8 h-8 rounded-full border-2 border-foreground/20 border-t-(--km-accent) animate-spin" />
           </div>
         ) : (
           <FeaturedSlider featuredProjects={featured} />
