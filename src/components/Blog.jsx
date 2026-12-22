@@ -232,12 +232,12 @@ const Blog = () => {
               </button>
 
               {/* Dot Indicators */}
-              <div className="flex items-center gap-1.5 ml-2">
+              <div className="flex items-center gap-0 ml-1">
                 {filtered.map((_, i) => (
                   <button
                     key={i}
                     onClick={() => handleDotClick(i)}
-                    className="p-[9px] -m-[9px] flex items-center justify-center"
+                    className="p-[9px] flex items-center justify-center"
                     aria-label={`Go to slide ${i + 1}`}
                     aria-current={currentIndex === i ? "true" : undefined}
                   >

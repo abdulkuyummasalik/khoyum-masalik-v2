@@ -30,22 +30,20 @@ const Hero = () => {
     >
       <div className="km-container-wide relative z-10 grid w-full items-center gap-12 md:grid-cols-12 md:gap-8">
         <div className="md:col-span-7">
-          <p className="km-rise km-label" style={rise(0)}>
+          <p className="km-label">
             <span className="km-dot" aria-hidden /> {status}
           </p>
 
           <h1
             id="hero-title"
-            className="km-rise mt-6 font-heading font-semibold leading-[0.95] tracking-tight text-[clamp(2.75rem,8vw,6.25rem)]"
-            style={rise(1)}
+            className="mt-6 font-heading font-semibold leading-[0.95] tracking-tight text-[clamp(2.75rem,8vw,6.25rem)]"
           >
             {name}
             <span className="block text-muted-foreground">{title}<span className="text-[var(--km-accent)]">.</span></span>
           </h1>
 
           <p
-            className="km-rise mt-8 max-w-xl text-base leading-relaxed text-foreground/75 md:text-lg"
-            style={rise(2)}
+            className="mt-8 max-w-xl text-base leading-relaxed text-foreground/75 md:text-lg"
           >
             {heroData?.headline ||
               "Saya membangun aplikasi web yang andal dan terukur — dari backend, database, hingga antarmuka — dan mendampingi migrasi sistem enterprise."}
@@ -67,7 +65,7 @@ const Hero = () => {
           </ul>
         </div>
 
-        <div className="km-rise md:col-span-5" style={rise(2)}>
+        <div className="md:col-span-5">
           <figure className="relative mx-auto w-full max-w-sm md:max-w-none">
             <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-foreground/10 bg-card">
               <img

@@ -52,3 +52,17 @@ Penyebab utama perbaikan: animasi canvas/rAF hanya berjalan saat terlihat (Elect
 
 Sisa: `target-size` (a11y mobile 97) pada elemen kecil lain, TBT mobile 370 ms, CLS mobile 0.021 (masih di bawah 0.1).
 Catatan: skor di mesin/jaringan Anda bisa berbeda; ukur ulang di PageSpeed Insights setelah deploy (header cache Vercel baru efektif di produksi).
+
+## Setelah redesain (Desember 2026, Lighthouse lokal, build produksi)
+
+| | Mobile | Desktop |
+|---|---|---|
+| Performance | 93 | 100 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+| LCP | 2,2 s | 0,6 s |
+| TBT | 170 ms | 0 ms |
+| CLS | 0,013 | 0,007 |
+
+Catatan: elemen LCP (judul/paragraf/foto Hero) tidak boleh memakai animasi opacity — sempat membuat LCP mobile 5,5 s.

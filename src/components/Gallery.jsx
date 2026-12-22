@@ -278,12 +278,12 @@ const Gallery = () => {
           </div>
 
           {/* Dot indicators */}
-          <div className="flex items-center justify-center gap-2 mt-3 mb-1">
+          <div className="flex items-center justify-center gap-0 mt-3 mb-1">
             {galleryProjects.map((_, i) => (
               <button
                 key={i}
                 onClick={() => { setActiveIndex(i); resetAuto(); }}
-                className="p-[9px] -m-[9px] flex items-center justify-center"
+                className="p-[9px] flex items-center justify-center"
                 aria-label={`Go to slide ${i + 1}`}
                 aria-current={i === activeIndex ? "true" : undefined}
               >
@@ -313,7 +313,7 @@ const Gallery = () => {
               >
                 <Link
                   to="/gallery"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-(--km-accent)/80 hover:bg-(--km-accent)/90 transition-colors text-sm font-semibold text-white"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-(--km-accent) hover:brightness-110 transition-colors text-sm font-semibold text-(--km-accent-fg)"
                 >
                   Lihat semua galeri
                   <ArrowUpRight className="w-4 h-4 text-white" />

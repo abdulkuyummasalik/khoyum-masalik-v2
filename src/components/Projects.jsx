@@ -237,12 +237,12 @@ const FeaturedSlider = ({ featuredProjects }) => {
         </div>
 
         {/* Dot indicators — shown on mobile, hidden sm+ */}
-        <div className="sm:hidden flex items-center justify-center gap-1.5 w-full py-1">
+        <div className="sm:hidden flex items-center justify-center gap-0 w-full py-1">
           {featuredProjects.map((_, i) => (
             <button
               key={i}
               onClick={() => goTo(i)}
-              className="p-[9px] -m-[9px] flex items-center justify-center"
+              className="p-[9px] flex items-center justify-center"
               aria-label={`Slide ${i + 1}`}
               aria-current={i === current ? "true" : undefined}
             >
