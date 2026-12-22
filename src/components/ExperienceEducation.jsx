@@ -28,7 +28,7 @@ const TimelineItem = ({ item, index }) => {
 
             <h3 className={`text-2xl font-bold text-foreground mb-1 flex items-center gap-2 ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
               {item.role}
-              {item.link !== '#' && (
+              {item.link && item.link !== '#' && (
                 <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">
                   <ArrowUpRight className="w-4 h-4" />
                 </a>

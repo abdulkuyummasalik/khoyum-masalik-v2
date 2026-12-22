@@ -254,8 +254,7 @@ export default async function handler(req, res) {
           "image": DEFAULT_IMAGE,
           "jobTitle": "Software Engineer",
           "sameAs": [
-            "https://github.com/Khoyum28",
-            "https://www.linkedin.com/in/khoyum-masalik"
+            "https://github.com/abdulkuyummasalik"
           ]
         },
         {
