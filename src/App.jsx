@@ -20,11 +20,8 @@ const Footer = lazy(() => import("./components/Footer"));
 import Seo from "./components/Seo";
 import { Toaster } from "sonner";
 import { SettingsProvider, useSettings } from "./context/SettingsContext";
-const SplashCursor = lazy(() => import("./components/SplashCursor"));
-const DotGrid = lazy(() => import("./components/DotGrid"));
 import PageLoader from "./components/PageLoader";
 import NoIndex from "./components/NoIndex";
-import { useMediaQuery, REDUCED_MOTION_QUERY, SMALL_OR_TOUCH_QUERY } from "./hooks/useMediaQuery";
 const ProjectsPage = lazy(() => import("./components/ProjectsPage"));
 const ProjectDetailPage = lazy(() => import("./components/ProjectDetailPage"));
 const GalleryPage = lazy(() => import("./components/GalleryPage"));
@@ -90,12 +87,12 @@ const Home = () => {
       <main id="main-content" tabIndex={-1} className="outline-none">
       {isVisible("hero") && <Hero />}
       <Suspense fallback={<div className="min-h-screen" aria-hidden />}>
-      {isVisible("about") && <About />}
-      {isVisible("skills") && <Skills />}
-      {isVisible("services") && <Services />}
       {isVisible("projects") && <Projects />}
       {isVisible("experience") && <ExperienceEducation />}
+      {isVisible("skills") && <Skills />}
+      {isVisible("services") && <Services />}
       {isVisible("certificates") && <Certificates />}
+      {isVisible("about") && <About />}
       {isVisible("gallery") && <Gallery />}
       {isVisible("resume") && <Resume />}
       {isVisible("testimonials") && <Testimonials />}
@@ -125,12 +122,7 @@ const AppContent = () => {
     setIsInitial(false);
   }
 
-  // Efek berat (WebGL/canvas) hanya untuk desktop, bukan route app (/admin, /login),
-  // dan hanya jika pengguna tidak meminta pengurangan gerak.
-  const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
-  const isSmallOrTouch = useMediaQuery(SMALL_OR_TOUCH_QUERY);
   const isAppRoute = location.pathname.startsWith("/admin") || location.pathname === "/login";
-  const fxEnabled = !prefersReducedMotion && !isSmallOrTouch && !isAppRoute;
 
   const loaderKey = isInitial ? "initial-loader" : `route-loader-${location.pathname}`;
 
@@ -150,35 +142,7 @@ const AppContent = () => {
         variant={isInitial ? "initial" : "route"}
         isLoading={isInitial ? dataLoading : false}
       />
-      <div className="fixed inset-0 z-0 bg-neutral-950">
-        {fxEnabled && (
-          <Suspense fallback={null}>
-            <DotGrid
-              dotSize={5}
-              gap={15}
-              baseColor="#271E37"
-              activeColor="#5227FF"
-              proximity={120}
-              shockRadius={250}
-              shockStrength={5}
-              resistance={750}
-              returnDuration={1.5}
-            />
-          </Suspense>
-        )}
-      </div>
-      {fxEnabled && (
-        <Suspense fallback={null}>
-          <SplashCursor
-            SPLAT_RADIUS={0.1}
-            SPLAT_FORCE={3000}
-            DENSITY_DISSIPATION={5.0}
-            VELOCITY_DISSIPATION={4.0}
-            CURL={0.5}
-            COLOR_UPDATE_SPEED={15}
-          />
-        </Suspense>
-      )}
+      <div className="fixed inset-0 z-0 km-bg" aria-hidden />
       <Suspense fallback={<PageLoader variant="route" isLoading={true} />}>
         <Routes>
           <Route path="/" element={<Home />} />
