@@ -16,6 +16,7 @@ import {
   Certificates,
 } from "./sections";
 import Navbar from "./components/Navbar";
+import ScrollProgress from "./components/ScrollProgress";
 const Footer = lazy(() => import("./components/Footer"));
 import Seo from "./components/Seo";
 import { Toaster } from "sonner";
@@ -82,6 +83,7 @@ const Home = () => {
 
   return (
     <div className="relative z-10">
+      <ScrollProgress />
       <Navbar />
       <Seo pageKey="home" />
       <main id="main-content" tabIndex={-1} className="outline-none">

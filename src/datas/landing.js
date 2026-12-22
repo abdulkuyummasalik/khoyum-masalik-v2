@@ -5,9 +5,8 @@ export const landingData = {
     handle: "khoyum_28",
     avatarUrl: "/km.png",
     email: "abdulkuyummasalik@gmail.com",
-    marqueeText: "Khoyum ✦ Masalik ✦ Software ✦ Engineer ✦",
-    headline: "Saya seorang Software Engineer yang berfokus membangun aplikasi web modern, scalable, dan berkualitas tinggi.",
-    subtitle: "Selamat datang di portofolio saya ✦\nGulir ke bawah untuk melihat proyek saya."
+    status: "Application Developer · IBM Maximo — PT Anagile Kharisma Utama",
+    headline: "Saya seorang Software Engineer yang berfokus membangun aplikasi web modern, scalable, dan berkualitas tinggi."
   },
   contact: {
     formspreeId: "mvgrkprr",
