@@ -36,6 +36,11 @@ const clean = (v: unknown): string => {
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => clean(x)).filter(Boolean) : []);
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** Awal karier profesional (kerja pertama): Januari 2025. */
+const CAREER_START = { year: 2025, month: 0 };
+export const yearsSince = (s: { year: number; month: number }, now = new Date()): number =>
+  Math.max(1, Math.round(((now.getFullYear() - s.year) * 12 + now.getMonth() - s.month) / 12));
+
 /** "Januari 2025 - Sekarang" → { start, end, current }. */
 export function parsePeriod(period: string): { start: string; end: string; current: boolean } {
   const [a, b = ""] = period.split(/\s+[-–]\s+/);
@@ -92,7 +97,7 @@ export function buildFreshData(): FreshData {
   out.services = servicesData.map((s, i) => ({
     id: `layanan-${pad(i + 1)}-${slugify(s.title)}`.slice(0, 60),
     data: {
-      title: s.title, desc: s.desc, chips: s.chips ?? [], link: "#kontak", highlighted: false,
+      title: s.title, desc: s.desc, chips: s.chips ?? [], link: "#kontak", highlighted: s.highlighted === true,
       number: pad(i + 1), published: true, order: i + 1,
     },
   }));
@@ -123,7 +128,8 @@ export function buildFreshData(): FreshData {
       id: "data",
       data: {
         profile: { p1: aboutData.profile.p1, p2: aboutData.profile.p2 },
-        stats: aboutData.stats.slice(0, 3).map((s) => ({ n: s.n, l: s.l })),
+        // Angka dihitung dari data yang di-seed supaya selalu cocok dengan isi situs.
+        stats: aboutData.stats.slice(0, 3).map((s, i) => ({ n: [out.projects.length, out.skills.length, yearsSince(CAREER_START)][i], l: s.l })),
       },
     },
   ];
@@ -141,7 +147,7 @@ export function buildFreshData(): FreshData {
         cta: { whatsappUrl: landingData.cta.whatsappUrl, emailUrl: landingData.cta.emailUrl },
         resume: { googleDriveId: landingData.resume.googleDriveId, cvUrl: "" },
         social: { linkedin: SITE.sameAs[1], github: SITE.sameAs[0], instagram: "" },
-        seo: { title: `${SITE.name} — ${SITE.jobTitle}`, description: SITE.description, ogImage: "" },
+        seo: { title: SITE.homeTitle, description: SITE.description, ogImage: "" },
         analytics: { enabled: true },
       },
     },

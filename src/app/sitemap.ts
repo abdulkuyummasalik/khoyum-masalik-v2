@@ -2,12 +2,18 @@ import type { MetadataRoute } from "next";
 import { isPublished } from "@/lib/collections";
 import { getCollection, getDocument } from "@/lib/firestore-server";
 import { listPageEnabled, type SectionsDoc } from "@/lib/sections";
-import { isHttpUrl } from "@/lib/format";
 import { SITE } from "@/lib/site";
 
 type Item = { slug?: string; updateTime?: string; image?: string };
 
 export const revalidate = 3600;
+
+/** Gambar untuk sitemap: URL http(s) apa adanya; jalur lokal ("/content/x.webp") dijadikan absolut. */
+const imageUrl = (u?: string): string | undefined => {
+  if (typeof u !== "string") return undefined;
+  if (u.startsWith("/") && !u.startsWith("//")) return `${SITE.url}${u}`;
+  return /^https?:\/\//.test(u) ? u : undefined;
+};
 
 const when = (i: Item, fallback: Date) => {
   const d = i.updateTime ? new Date(i.updateTime) : fallback;
@@ -34,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: when(i, now),
         changeFrequency: "monthly" as const,
         priority,
-        ...(isHttpUrl(i.image) ? { images: [i.image] } : {}),
+        ...(imageUrl(i.image) ? { images: [imageUrl(i.image) as string] } : {}),
       }));
   const last = (items: Item[]) => (items.length ? newest(items, now) : now);
   return [

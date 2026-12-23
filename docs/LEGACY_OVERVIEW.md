@@ -16,23 +16,23 @@ Website portofolio pribadi **Khoyum Masalik (Abdul Kuyum Masalik)** — Software
 
 ## 2. Tech stack & versi
 
-| Area | Pilihan |
-|---|---|
-| Framework | React **19.2** (JSX, bukan TypeScript), CSR murni |
-| Build tool | **Vite 8 beta** (`^8.0.0-beta.13`, dipaksa lewat `overrides`) + `@vitejs/plugin-react` 5 |
-| Routing | `react-router-dom` 6.30 (`BrowserRouter`, future flags v7 diaktifkan) |
-| Styling | **Tailwind CSS 4.1** (`@tailwindcss/vite`, tanpa `tailwind.config`), `tw-animate-css`, `shadcn/tailwind.css`; shadcn config (`components.json`, style new-york, JS) |
-| Animasi | `gsap` 3.14 (+ ScrollTrigger, InertiaPlugin), `motion` 12 (`motion/react`), canvas/WebGL kustom (SplashCursor, DotGrid) |
-| Backend/BaaS | **Firebase 12**: Firestore (konten), Auth (login admin), Analytics |
-| Upload gambar | **Cloudinary** (unsigned upload preset, via `fetch`) |
-| Form kontak | `@formspree/react` + `react-google-recaptcha` |
-| SEO | `react-helmet` 6 (+ JSON-LD), `api/og-meta.js`, `scripts/generate-sitemap.js` |
-| Ikon | `lucide-react` 0.564, `react-icons` 5 |
-| Dependency dihapus (Fase 3) | lenis, gl-matrix, @use-gesture/react, radix-ui, class-variance-authority, clsx, tailwind-merge |
-| Toast | `sonner` |
-| Lint | ESLint 9 (flat config) + react-hooks, react-refresh |
-| Package manager | **npm** (`package-lock.json`) |
-| Hosting | **Vercel** (`vercel.json`, folder `api/` = serverless function) |
+| Area                        | Pilihan                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework                   | React **19.2** (JSX, bukan TypeScript), CSR murni                                                                                                                   |
+| Build tool                  | **Vite 8 beta** (`^8.0.0-beta.13`, dipaksa lewat `overrides`) + `@vitejs/plugin-react` 5                                                                            |
+| Routing                     | `react-router-dom` 6.30 (`BrowserRouter`, future flags v7 diaktifkan)                                                                                               |
+| Styling                     | **Tailwind CSS 4.1** (`@tailwindcss/vite`, tanpa `tailwind.config`), `tw-animate-css`, `shadcn/tailwind.css`; shadcn config (`components.json`, style new-york, JS) |
+| Animasi                     | `gsap` 3.14 (+ ScrollTrigger, InertiaPlugin), `motion` 12 (`motion/react`), canvas/WebGL kustom (SplashCursor, DotGrid)                                             |
+| Backend/BaaS                | **Firebase 12**: Firestore (konten), Auth (login admin), Analytics                                                                                                  |
+| Upload gambar               | **Cloudinary** (unsigned upload preset, via `fetch`)                                                                                                                |
+| Form kontak                 | `@formspree/react` + `react-google-recaptcha`                                                                                                                       |
+| SEO                         | `react-helmet` 6 (+ JSON-LD), `api/og-meta.js`, `scripts/generate-sitemap.js`                                                                                       |
+| Ikon                        | `lucide-react` 0.564, `react-icons` 5                                                                                                                               |
+| Dependency dihapus (Fase 3) | lenis, gl-matrix, @use-gesture/react, radix-ui, class-variance-authority, clsx, tailwind-merge                                                                      |
+| Toast                       | `sonner`                                                                                                                                                            |
+| Lint                        | ESLint 9 (flat config) + react-hooks, react-refresh                                                                                                                 |
+| Package manager             | **npm** (`package-lock.json`)                                                                                                                                       |
+| Hosting                     | **Vercel** (`vercel.json`, folder `api/` = serverless function)                                                                                                     |
 
 Alias: `@` → `src` (vite.config.js & jsconfig.json). Belum ada folder tests / TypeScript.
 
@@ -70,14 +70,14 @@ Alias: `@` → `src` (vite.config.js & jsconfig.json). Belum ada folder tests / 
 
 Semua route didefinisikan di [App.jsx](../src/App.jsx). Rute publik `/projects*`, `/gallery*`, `/blog*` hanya terdaftar bila `visibility.page_*` ≠ false.
 
-| Route | Komponen | Keterangan |
-|---|---|---|
-| `/` | `Home` | Landing: Navbar, lalu section berurutan (lihat bawah), Footer |
-| `/projects`, `/projects/:slug` | `ProjectsPage`, `ProjectDetailPage` (lazy) | Daftar & studi kasus proyek |
-| `/gallery`, `/gallery/:slug` | `GalleryPage`, `GalleryDetailPage` (lazy) | Galeri visual |
-| `/blog`, `/blog/:slug` | `BlogPage`, `BlogDetailPage` (lazy) | Artikel |
-| `/login` | `Login` | Login Firebase Auth (email/password) |
-| `/admin` (+ `projects, gallery, services, blog, testimonials, about, skills, experience, certificates, settings`) | `ProtectedRoute` → `AdminLayout` → halaman admin | Panel CMS |
+| Route                                                                                                             | Komponen                                         | Keterangan                                                    |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------- |
+| `/`                                                                                                               | `Home`                                           | Landing: Navbar, lalu section berurutan (lihat bawah), Footer |
+| `/projects`, `/projects/:slug`                                                                                    | `ProjectsPage`, `ProjectDetailPage` (lazy)       | Daftar & studi kasus proyek                                   |
+| `/gallery`, `/gallery/:slug`                                                                                      | `GalleryPage`, `GalleryDetailPage` (lazy)        | Galeri visual                                                 |
+| `/blog`, `/blog/:slug`                                                                                            | `BlogPage`, `BlogDetailPage` (lazy)              | Artikel                                                       |
+| `/login`                                                                                                          | `Login`                                          | Login Firebase Auth (email/password)                          |
+| `/admin` (+ `projects, gallery, services, blog, testimonials, about, skills, experience, certificates, settings`) | `ProtectedRoute` → `AdminLayout` → halaman admin | Panel CMS                                                     |
 
 Path tak dikenal → `NotFound` (halaman 404 dark, noindex, tombol ke beranda).
 
@@ -91,22 +91,22 @@ Hero: ProfileCard, TextType (efek ketik), CurvedLoop (teks marquee melengkung).
 
 **Sumber kebenaran = Firestore.** Komponen publik tidak mengimpor `src/datas`. Admin yang mengimpor `datas/*` untuk tombol **Seed** (per modul, atau "Seed Semua Data" di AdminDashboard; ada juga Reset).
 
-| Data | Firestore | Seed file | Dipakai di |
-|---|---|---|---|
-| Hero, kontak (formspreeId, email), CTA (WA/email URL), resume (googleDriveId) | `settings/landing` | `datas/landing.js` | Hero, Contact, CTA, Resume |
-| Menu navbar | `settings/nav` | `datas/nav.js` | Navbar |
-| Footer (nav, bio) + gambar trail | `settings/footer` | `datas/footer.js` | Footer |
-| SEO global & per halaman | `settings/seo` | `datas/seo.js` | Seo.jsx, api/og-meta.js |
-| Visibility section/halaman | `settings/visibility` | (default di SettingsAdmin) | App, Navbar |
-| About | doc `about/data` | `datas/about.js` | About |
-| Skills | doc `skills/data` | `datas/skills.js` | Skills |
-| Projects | koleksi `projects` | `datas/projects.js` (`featuredProjects`) | Projects, ProjectsPage, ProjectDetailPage, og-meta, sitemap |
-| Services | koleksi `services` (urut `number`) | `datas/services.js` | Services |
-| Experience/Education | koleksi `experience` | `datas/experienceEducation.js` | ExperienceEducation |
-| Certificates | koleksi `certificates` (urut `tanggal_didapatkan`) | — (tidak ada seed) | Certificates |
-| Gallery | koleksi `gallery` | `datas/gallery.js` | Gallery* |
-| Blog | koleksi `blog` | `datas/blog.js` | Blog* |
-| Testimonials | koleksi `testimonials` | `datas/testimonials.js` | Testimonials |
+| Data                                                                          | Firestore                                          | Seed file                                | Dipakai di                                                  |
+| ----------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------- |
+| Hero, kontak (formspreeId, email), CTA (WA/email URL), resume (googleDriveId) | `settings/landing`                                 | `datas/landing.js`                       | Hero, Contact, CTA, Resume                                  |
+| Menu navbar                                                                   | `settings/nav`                                     | `datas/nav.js`                           | Navbar                                                      |
+| Footer (nav, bio) + gambar trail                                              | `settings/footer`                                  | `datas/footer.js`                        | Footer                                                      |
+| SEO global & per halaman                                                      | `settings/seo`                                     | `datas/seo.js`                           | Seo.jsx, api/og-meta.js                                     |
+| Visibility section/halaman                                                    | `settings/visibility`                              | (default di SettingsAdmin)               | App, Navbar                                                 |
+| About                                                                         | doc `about/data`                                   | `datas/about.js`                         | About                                                       |
+| Skills                                                                        | doc `skills/data`                                  | `datas/skills.js`                        | Skills                                                      |
+| Projects                                                                      | koleksi `projects`                                 | `datas/projects.js` (`featuredProjects`) | Projects, ProjectsPage, ProjectDetailPage, og-meta, sitemap |
+| Services                                                                      | koleksi `services` (urut `number`)                 | `datas/services.js`                      | Services                                                    |
+| Experience/Education                                                          | koleksi `experience`                               | `datas/experienceEducation.js`           | ExperienceEducation                                         |
+| Certificates                                                                  | koleksi `certificates` (urut `tanggal_didapatkan`) | — (tidak ada seed)                       | Certificates                                                |
+| Gallery                                                                       | koleksi `gallery`                                  | `datas/gallery.js`                       | Gallery\*                                                   |
+| Blog                                                                          | koleksi `blog`                                     | `datas/blog.js`                          | Blog\*                                                      |
+| Testimonials                                                                  | koleksi `testimonials`                             | `datas/testimonials.js`                  | Testimonials                                                |
 
 **Gambar:** URL eksternal (Cloudinary `res.cloudinary.com/ddku7tcxr/...`, Unsplash, picsum, pravatar). Upload baru lewat `ImageUpload` → Cloudinary folder `portfolio-khoyum-masalik/<modul>`. Aset lokal hanya `public/km.png`.
 
@@ -149,6 +149,7 @@ Duplikasi pola: halaman daftar/detail (Projects/Gallery/Blog) masing-masing `get
 `api/og-meta.js` dan `generate-sitemap.js` memakai `VITE_FIREBASE_PROJECT_ID` dengan fallback `portfolio-khoyum-masalik`.
 
 **Scripts:**
+
 - `npm run dev` — Vite dev server
 - `npm run build` — `vite build && node scripts/generate-sitemap.js` (butuh internet ke Firestore; menimpa `public/sitemap.xml` & `public/robots.txt` + tulis ke `dist/`)
 - `npm run preview`, `npm run lint`
@@ -159,6 +160,7 @@ Duplikasi pola: halaman daftar/detail (Projects/Gallery/Blog) masing-masing `get
 ## 10. Temuan
 
 ### Konten usang / placeholder
+
 - `datas/projects.js`: `liveUrl`/`repoUrl` banyak bernilai `"#"` (cek apakah di Firestore sudah diisi). `datas/experienceEducation.js`: semua `link: '#'`.
 - `datas/blog.js`, `gallery.js`, `testimonials.js`: konten **contoh/dummy** (gallery: teks `desc/tujuan/palet/potensi` identik di semua item, nama klien/brand fiktif; testimoni dengan avatar pravatar.cc & nama generik; blog dengan isi generik, `url: "#"`). Jika ini yang ter-seed di produksi, perlu diganti dengan konten asli.
 - ~~`datas/gallery.js` URL Unsplash `auto-format`~~ — diperbaiki (Fase 3).
@@ -168,6 +170,7 @@ Duplikasi pola: halaman daftar/detail (Projects/Gallery/Blog) masing-masing `get
 - `datas/footer.js` `footerNav` memakai `#home`, `#cta` dsb. — cek id-nya benar-benar ada di tiap section.
 
 ### Kode tidak terpakai / duplikat
+
 - ~~`LogoLoop.jsx` tidak terpakai~~ — **koreksi**: dipakai oleh `Skills.jsx` (import `./LogoLoop` bertanda kutip tunggal lolos dari pencarian awal). Dibiarkan.
 - ~~Dependency tak terpakai~~ — 7 paket sudah di-uninstall (Fase 3). `shadcn` (devDep) tetap, hanya untuk `shadcn/tailwind.css`; tidak ada `src/lib/utils.js` (`cn`) meski `components.json` menunjuknya.
 - ~~Aset tak terpakai `react.svg` & CV pdf~~ — dihapus (Fase 3).
@@ -178,6 +181,7 @@ Duplikasi pola: halaman daftar/detail (Projects/Gallery/Blog) masing-masing `get
 - Import `ValidationError`, dll. sudah dipakai; hanya 1 `console.log` tersisa di src.
 
 ### SEO / performa / aksesibilitas
+
 - CSR murni: `<title>`/meta tergantung Firestore + Helmet; `Seo` return `null` sampai settings termuat. Mitigasi bot lewat `api/og-meta`.
 - ~~`og-meta.js` tanpa escape & redirect berulang~~ — diperbaiki (Fase 1): semua nilai di-escape (HTML & JSON-LD), path disanitasi, redirect/meta-refresh dihapus. Catatan desain: Googlebot/Bing untuk `/projects|blog|gallery/:slug` tetap dilayani HTML ringkas dari `og-meta` (bukan SPA).
 - `vercel.json`: rewrite bot catch-all kini mengecualikan `/api/`, `/assets/`, dan path berekstensi file (km.png, sitemap.xml, robots.txt, dll).
@@ -190,6 +194,7 @@ Duplikasi pola: halaman daftar/detail (Projects/Gallery/Blog) masing-masing `get
 - `git status`: `package-lock.json` modified (+17 baris) belum di-commit — cek penyebabnya sebelum commit.
 
 ### Hal yang perlu diperhatikan sebelum update
+
 1. Ubah konten lewat **admin/Firestore**, bukan `datas/*.js` (kecuali ingin mengganti seed). Seed kini butuh ketik nama modul, tapi tetap hindari Seed/Reset di data produksi — itu menimpa/menghapus.
 2. `npm run build` memanggil Firestore dan **menulis ulang** `public/sitemap.xml`/`robots.txt` (akan muncul di git diff).
 3. Nama field Firestore tidak seragam (mis. `tanggal_didapatkan`, `number` string pada services) — cek form admin terkait sebelum mengubah skema.
@@ -210,21 +215,23 @@ Duplikasi pola: halaman daftar/detail (Projects/Gallery/Blog) masing-masing `get
 
 ## Riwayat perubahan
 
-| Commit | Ringkasan |
-|---|---|
-| Fase 1 — Bug & SEO | og-meta: escape HTML/JSON-LD, sanitasi path, tanpa redirect; vercel.json: bot rewrite tidak menangkap aset statis; jobTitle → "Software Engineer"; `lang="id"`; halaman 404; dialog ketik-nama-modul untuk semua Seed (+ Seed Semua); helper `shared/firestore.js` |
-| Fase 2 — Performa | DotGrid/SplashCursor hanya desktop & non-admin & non-reduced-motion (lazy); reduced-motion untuk AnimatedContent/TextType/ImageTrail; lazy-load section & Footer dengan retry scroll `state.scrollTo`; `loading="lazy" decoding="async"` |
-| Fase 3 — Pembersihan | Hapus 7 dependency tak terpakai, `react.svg`, CV pdf; `@apply` duplikat; env Cloudinary di `.env.example`; fix URL Unsplash gallery. `LogoLoop.jsx` dipertahankan (dipakai Skills) |
+| Commit               | Ringkasan                                                                                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Fase 1 — Bug & SEO   | og-meta: escape HTML/JSON-LD, sanitasi path, tanpa redirect; vercel.json: bot rewrite tidak menangkap aset statis; jobTitle → "Software Engineer"; `lang="id"`; halaman 404; dialog ketik-nama-modul untuk semua Seed (+ Seed Semua); helper `shared/firestore.js` |
+| Fase 2 — Performa    | DotGrid/SplashCursor hanya desktop & non-admin & non-reduced-motion (lazy); reduced-motion untuk AnimatedContent/TextType/ImageTrail; lazy-load section & Footer dengan retry scroll `state.scrollTo`; `loading="lazy" decoding="async"`                           |
+| Fase 3 — Pembersihan | Hapus 7 dependency tak terpakai, `react.svg`, CV pdf; `@apply` duplikat; env Cloudinary di `.env.example`; fix URL Unsplash gallery. `LogoLoop.jsx` dipertahankan (dipakai Skills)                                                                                 |
 
 ### Update: logo pengalaman
+
 - Koleksi `experience` punya field opsional `logo` (URL gambar). `ExperienceEducation.jsx` menampilkannya di kotak putih rounded 40px (`object-contain`, Cloudinary f_auto,q_auto,w_96); tanpa logo tampilan lama.
 - Admin Experience: input logo via `ImageUpload` (modul `pengalaman`).
-- Seed `datas/experienceEducation.js`: ditambah entri id 0 (PT Anagile Kharisma Utama, Application Developer IBM Maximo, Okt 2026 – Sekarang) dan logo untuk 5 instansi. Sorting memakai `orderId` naik, jadi id 0 tampil paling atas.
+- Seed `datas/experienceEducation.js`: ditambah entri id 0 (PT. Anagile Kharisma Utama, Application Developer IBM Maximo, Okt 2026 – Sekarang) dan logo untuk 5 instansi. Sorting memakai `orderId` naik, jadi id 0 tampil paling atas.
 - JSON-LD (`Seo.jsx`, `og-meta.js`) tidak memakai data pengalaman — tidak terpengaruh.
 
 ## Update optimasi (putaran 2)
+
 - **Struktur baru:** `shared/firestore.js`; `scripts/prerender-routes.js` (HTML statis /projects /gallery /blog; build = vite build → generate-sitemap → prerender); `src/lib/{data,image,url,iconRegistry,firebaseAuth,typedConfirm}.js`; `src/hooks/useMediaQuery.js`; `src/components/{DynamicIcon,NoIndex,NotFound}.jsx`.
-- **Aset (public/):** favicon.ico/16/32/48, apple-touch-icon, icon-192/512, icon-maskable-512, site.webmanifest, og-default.png (1200×630), km.webp (+ km.png terkompres), fonts/*.woff2 (self-host, latin).
+- **Aset (public/):** favicon.ico/16/32/48, apple-touch-icon, icon-192/512, icon-maskable-512, site.webmanifest, og-default.png (1200×630), km.webp (+ km.png terkompres), fonts/\*.woff2 (self-host, latin).
 - **Data:** komponen publik memakai `lib/data.js` (cache + dedupe, query `where slug` + `limit(1)`, landing proyek `limit(6)`); Firestore **Lite**; Auth hanya di chunk admin; Analytics lazy.
 - **Cache (vercel.json):** `/assets`, `/fonts` immutable 1 tahun; gambar statis 30 hari; index/sitemap/robots/manifest must-revalidate; header keamanan dasar. `SettingsContext` cache localStorage v3 + TTL + SWR.
 - **SEO:** `Seo.jsx` baru (JSON-LD + BreadcrumbList, noindex admin/login/404), sitemap dengan image + lastmod.

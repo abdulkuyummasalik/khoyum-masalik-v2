@@ -1,3 +1,4 @@
+// Urutan kronologis (lama ke baru): SMK, Exorty, Igenia, Anagile, KM DevWorks Agency.
 export const timelineData = [
   {
     id: 1,
@@ -14,7 +15,7 @@ export const timelineData = [
     id: 2,
     type: 'experience',
     role: 'Fullstack Developer',
-    company: 'PT. EXORTY INDONESIA - Kota Bogor',
+    company: 'PT. EXORTY INDONESIA',
     logo: 'https://res.cloudinary.com/ddku7tcxr/image/upload/v1797752700/002_oukog7.jpg',
     period: 'Januari 2025 - Juni 2025',
     description: 'Mengembangkan aplikasi web secara end-to-end mulai dari frontend, backend, database, hingga maintenance sistem.',
@@ -25,7 +26,7 @@ export const timelineData = [
     id: 3,
     type: 'experience',
     role: 'Backend Developer',
-    company: 'PT. INOVASI GENERASI INDONESIA - Kota Tangerang',
+    company: 'PT. INOVASI GENERASI INDONESIA',
     logo: 'https://res.cloudinary.com/ddku7tcxr/image/upload/v1797752699/003_zhjofs.jpg',
     period: 'Januari 2026 - Juni 2026',
     description: 'Mengembangkan backend aplikasi production, membuat API, mengelola database, serta melakukan migrasi arsitektur backend dari Laravel menuju Go (Echo).',
@@ -36,7 +37,7 @@ export const timelineData = [
     id: 4,
     type: 'experience',
     role: 'Application Developer (IT Consultant IBM Maximo)',
-    company: 'PT Anagile Kharisma Utama',
+    company: 'PT. Anagile Kharisma Utama',
     logo: 'https://res.cloudinary.com/ddku7tcxr/image/upload/v1797752699/004_yhfbug.jpg',
     period: 'Oktober 2026 - Sekarang',
     description: 'Konsultan IT produk IBM Maximo; mendampingi klien migrasi Maximo dari versi 7 ke 9, melakukan UAT (User Acceptance Test), SIT (System Integration Test), dan training pengguna.',
@@ -46,12 +47,12 @@ export const timelineData = [
   {
     id: 5,
     type: 'experience',
-    role: 'Freelance Web Developer',
-    company: 'Freelance',
+    role: 'Founder & Software Engineer',
+    company: 'KM DEVWORKS AGENCY',
     logo: 'https://res.cloudinary.com/ddku7tcxr/image/upload/v1797752700/005_spbhq9.png',
-    period: 'Januari 2025 - Sekarang',
-    description: 'Membangun aplikasi web custom, melakukan maintenance sistem, membuat backend API, deployment, dan membantu kebutuhan digital klien.',
-    skills: ['React/Vue', 'Go/Laravel', 'Node.js', 'Fullstack'],
+    period: '2026 - Sekarang',
+    description: 'Memimpin agensi pengembangan software sendiri: merancang dan membangun produk web, termasuk SENTRA (sistem monitoring dan manajemen tenaga kerja dengan presensi wajah dan pemetaan lokasi): arsitektur, pengembangan, pengujian, hingga deployment.',
+    skills: ['React', 'Node.js', 'PostgreSQL', 'Deployment'],
     link: '#'
   }
 ];

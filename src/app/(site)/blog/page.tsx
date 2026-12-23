@@ -42,7 +42,7 @@ export default async function BlogPage() {
             "@type": "Blog",
             name: `Tulisan & catatan — ${SITE.name}`,
             url: absUrl("/blog"),
-            blogPost: posts.slice(0, 10).map((p) => ({ "@type": "BlogPosting", headline: p.title, url: absUrl(`/blog/${p.slug}`), image: ogImage(p.image) })),
+            blogPost: posts.slice(0, 10).map((p) => ({ "@type": "BlogPosting", headline: p.title, url: absUrl(`/blog/${p.slug}`), image: ogImage(p.image) ? absUrl(ogImage(p.image) as string) : undefined })),
           },
         ]}
       />

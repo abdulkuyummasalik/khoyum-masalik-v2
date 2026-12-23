@@ -24,7 +24,7 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: "500", display: "
 
 const baseMetadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} — ${SITE.jobTitle}`, template: `%s — ${SITE.name}` },
+  title: { default: SITE.homeTitle, template: `%s — ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
   authors: [{ name: SITE.name, url: SITE.url }],
@@ -52,7 +52,7 @@ const baseMetadata: Metadata = {
 /** SEO bawaan situs dapat diubah dari admin (settings/landing.seo); kosong → konstanta SITE. */
 export async function generateMetadata(): Promise<Metadata> {
   const seo = (await getLanding()).seo ?? {};
-  const title = seo.title?.trim() || `${SITE.name} — ${SITE.jobTitle}`;
+  const title = seo.title?.trim() || SITE.homeTitle;
   const description = seo.description?.trim() || SITE.description;
   const og = /^https?:\/\//.test(seo.ogImage?.trim() ?? "") ? (seo.ogImage as string).trim() : "/og-default.png";
   return {
@@ -83,14 +83,15 @@ const personLd = (sameAs: string[]) => ({
   image: { "@type": "ImageObject", url: `${SITE.url}/logo-face.png`, width: 512, height: 512 },
   email: `mailto:${SITE.email}`,
   address: { "@type": "PostalAddress", addressLocality: "Bogor", addressCountry: "ID" },
+  worksFor: { "@type": "Organization", name: "PT. Anagile Kharisma Utama" },
+  alumniOf: { "@type": "EducationalOrganization", name: "SMK Wikrama Bogor" },
   knowsAbout: SITE.knowsAbout,
   sameAs,
 });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Gambar sampul/hero datang dari Cloudinary (dan Unsplash untuk data contoh): buka koneksi lebih awal.
+  // Gambar proyek datang dari Cloudinary: buka koneksi lebih awal. Gambar artikel/galeri bawaan ada di /content.
   preconnect("https://res.cloudinary.com");
-  preconnect("https://images.unsplash.com");
   // sameAs mengikuti data CMS yang sama dengan tombol sosial (lib/socials.ts).
   const sameAs = sameAsFrom(resolveSocials(await getLanding()));
   return (

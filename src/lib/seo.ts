@@ -41,9 +41,13 @@ export function breadcrumbLd(items: { name: string; path: string }[]) {
   };
 }
 
-/** Gambar OG 1200x630 (JPG) untuk URL Cloudinary; URL lain dipakai apa adanya. */
+/**
+ * Gambar OG 1200x630 (JPG). Cloudinary: diubah lewat parameter URL. Gambar bawaan situs (/content/x.webp):
+ * memakai pasangannya /content/x-og.jpg (webp kurang andal di pratinjau sosial). Lainnya apa adanya.
+ */
 export function ogImage(url?: string): string | undefined {
   if (!url) return undefined;
+  if (/^\/content\/.+\.webp$/.test(url)) return url.replace(/\.webp$/, "-og.jpg");
   const m = url.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/);
   return m ? `${m[1]}f_jpg,q_auto,w_1200,h_630,c_fill/${m[2]}` : url;
 }

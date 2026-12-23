@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { SplitHeading, type HeadingPart } from "@/components/ui/SplitHeading";
 import { getGallery } from "@/lib/content";
-import { absUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
+import { absUrl, breadcrumbLd, ogImage, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
 export const revalidate = 300;
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: g.alt || (g.slug as string),
     description: g.desc || g.tujuan || `Visual ${g.alt} dari galeri ${SITE.name}.`,
     path: `/gallery/${g.slug}`,
-    image: g.src,
+    image: ogImage(g.src),
   });
 }
 
@@ -67,7 +67,8 @@ export default async function GalleryDetail({ params }: { params: Promise<Params
             "@type": "ImageObject",
             name: title,
             description: g.desc,
-            contentUrl: g.src,
+            contentUrl: g.src ? absUrl(g.src) : undefined,
+            inLanguage: "id-ID",
             url: absUrl(`/gallery/${g.slug}`),
             keywords: g.tags?.join(", "),
             creator: { "@type": "Person", name: SITE.name, url: SITE.url },

@@ -2,7 +2,7 @@ export const aboutData = {
   profile: {
     title: "Perjalanan Saya",
     p1: "Saya adalah lulusan SMK Wikrama Bogor tahun 2026 dari jurusan Pengembangan Perangkat Lunak dan Gim (PPLG).",
-    p2: "Saat ini saya aktif sebagai Freelance Web Developer dengan fokus membangun aplikasi web, sistem informasi, dan solusi digital. Saya berpengalaman membangun aplikasi end-to-end baik di sisi frontend maupun backend."
+    p2: "Saat ini saya bekerja sebagai Application Developer (IT Consultant IBM Maximo) di PT. Anagile Kharisma Utama, mendampingi klien migrasi Maximo 7 ke 9. Di luar itu, saya membangun aplikasi web end-to-end, dari frontend hingga backend, lewat KM DevWorks Agency."
   },
   vision: {
     title: "Visi & Misi",
@@ -15,9 +15,9 @@ export const aboutData = {
     ]
   },
   stats: [
-    { n: 5, l: "Proyek Selesai", d: 1 },
-    { n: 10, l: "Teknologi Dikuasai", d: 2 },
-    { n: 3, l: "Tahun Pengalaman", d: 3 },
+    { n: 5, l: "Proyek Unggulan", d: 1 },
+    { n: 26, l: "Teknologi Dikuasai", d: 2 },
+    { n: 2, l: "Tahun Berkarier", d: 3 },
     { n: 10, l: "Sertifikat", d: 4 }
   ],
   techStack: [

@@ -1,14 +1,16 @@
 export const SITE = {
   name: "Khoyum Masalik",
   jobTitle: "Software Engineer",
+  /** Judul beranda: nama + peran + spesialisasi (≤ 60 karakter agar tidak terpotong di hasil Google). */
+  homeTitle: "Khoyum Masalik — Software Engineer & Konsultan IBM Maximo",
   url: "https://www.abdulkuyummasalik.my.id",
   locale: "id_ID",
   description:
-    "Portofolio Khoyum Masalik, Software Engineer: aplikasi web, sistem kustom, dan konsultasi IBM Maximo.",
+    "Khoyum Masalik, Software Engineer di Bogor: aplikasi web fullstack, backend Go dan Laravel, serta konsultasi migrasi IBM Maximo 7 ke 9.",
   email: "abdulkuyummasalik@gmail.com",
   sameAs: ["https://github.com/abdulkuyummasalik", "https://www.linkedin.com/in/khoyummasalik"],
   timezone: "Asia/Jakarta",
-  knowsAbout: ["IBM Maximo", "Pengembangan web", "React", "Next.js", "Go", "Laravel", "PostgreSQL", "Migrasi sistem"],
+  knowsAbout: ["IBM Maximo", "Migrasi Maximo 7 ke MAS 9", "UAT dan SIT", "Pengembangan web fullstack", "React", "Next.js", "Go (Echo)", "Laravel", "PostgreSQL", "REST API"],
 } as const;
 
 export const ACCENTS = {
@@ -28,7 +30,7 @@ export const HERO_DEFAULTS = {
     "Saya membangun aplikasi web yang andal dan terukur, serta mendampingi migrasi sistem enterprise seperti IBM Maximo.",
   emphasis: "IBM Maximo",
   location: "Bogor, Indonesia",
-  status: "Application Developer · IBM Maximo — PT Anagile Kharisma Utama",
+  status: "Application Developer · IBM Maximo — PT. Anagile Kharisma Utama",
   cta: { label: "Lihat proyek", href: "/#karya" },
   portrait: "/km.webp",
   marquee: ["Software Engineer", "IBM Maximo", "Go", "React", "Laravel", "PostgreSQL"],
@@ -65,7 +67,7 @@ export const ABOUT_DEFAULTS = {
     "Kini saya juga mendampingi klien migrasi IBM Maximo dari versi 7 ke 9: UAT, SIT, dan pelatihan pengguna.",
   ],
   stats: [
-    { value: 8, suffix: "+", label: "Proyek dikerjakan" },
+    { value: 5, label: "Proyek unggulan" },
     { text: "V7–V9", label: "Migrasi IBM Maximo" },
     { value: 2026, label: "Berkarier di enterprise sejak" },
   ],
@@ -90,24 +92,24 @@ export const SKILLS_DEFAULTS = {
  */
 export const SERVICES = [
   {
-    title: "Website Development",
-    desc: "Website perusahaan, landing page, dan portofolio yang cepat, rapi, dan mudah ditemukan di mesin pencari.",
-    tags: ["Next.js", "SEO", "Responsif"],
+    title: "Aplikasi Web Fullstack",
+    desc: "Sistem informasi dan aplikasi bisnis dari perancangan hingga rilis: antarmuka React atau Vue, API, dan basis data, dengan arsitektur yang mudah dirawat.",
+    tags: ["React/Vue", "REST API", "PostgreSQL"],
   },
   {
-    title: "Sistem & Aplikasi Web",
-    desc: "Sistem informasi dan aplikasi bisnis custom dari perencanaan hingga rilis: frontend, backend API, dan database.",
-    tags: ["Fullstack", "REST API", "PostgreSQL"],
+    title: "Backend & API",
+    desc: "Layanan backend yang andal dengan Go (Echo), Laravel, Node.js, atau FastAPI: desain API, kontrol akses berbasis peran, jejak audit, dan migrasi backend bertahap.",
+    tags: ["Go (Echo)", "Laravel", "RBAC"],
   },
   {
     title: "Konsultasi IBM Maximo",
-    desc: "Pendampingan migrasi Maximo v7 ke v9, UAT, SIT, dan pelatihan pengguna agar peralihan berjalan mulus.",
+    desc: "Pendampingan migrasi Maximo 7 ke MAS 9: analisis gap, SIT, UAT, dokumentasi test case, dan pelatihan pengguna agar peralihan berjalan mulus.",
     tags: ["MAS 9", "Migrasi", "UAT & SIT"],
     highlight: true,
   },
   {
-    title: "Pemeliharaan",
-    desc: "Perbaikan bug, penambahan fitur, optimasi performa, dan deployment agar aplikasi tetap sehat.",
-    tags: ["Bug fixing", "Optimasi", "Deployment"],
+    title: "Pengujian, Deployment & Pemeliharaan",
+    desc: "Quality assurance, deployment dan konfigurasi server, perbaikan bug, optimasi performa, serta refactoring agar sistem tetap stabil dan mutakhir.",
+    tags: ["QA", "Deployment", "Optimasi"],
   },
 ] as { title: string; desc: string; tags: string[]; highlight?: boolean }[];

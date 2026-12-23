@@ -1,4 +1,17 @@
-import { parseArticle } from "@/lib/article";
+import { parseArticle, splitInline } from "@/lib/article";
+
+/** Teks dengan **tebal** dan `kode` sebagai elemen React. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {splitInline(text).map((p, i) =>
+        p.t === "b" ? <strong key={i} className="font-extrabold">{p.v}</strong>
+        : p.t === "code" ? <code key={i} className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[0.85em]">{p.v}</code>
+        : <span key={i}>{p.v}</span>,
+      )}
+    </>
+  );
+}
 
 /** Tipografi artikel: lead serif, H2 Anton, pull-quote serif italic bergaris signal, daftar, blok kode mono. */
 export function ArticleBody({ content }: { content: string[] | string | undefined }) {
@@ -22,7 +35,7 @@ export function ArticleBody({ content }: { content: string[] | string | undefine
             const L = b.ordered ? "ol" : "ul";
             return (
               <L key={i} className={`space-y-3 pl-6 ${b.ordered ? "list-decimal" : "list-disc"} marker:text-ink`}>
-                {b.items.map((it, j) => (<li key={j}>{it}</li>))}
+                {b.items.map((it, j) => (<li key={j}><Rich text={it} /></li>))}
               </L>
             );
           }
@@ -34,9 +47,9 @@ export function ArticleBody({ content }: { content: string[] | string | undefine
             );
           default:
             return b.lead ? (
-              <p key={i} className="font-serif-i text-[clamp(1.5rem,2.4vw,34px)] leading-[1.3]">{b.text}</p>
+              <p key={i} className="font-serif-i text-[clamp(1.5rem,2.4vw,34px)] leading-[1.3]"><Rich text={b.text} /></p>
             ) : (
-              <p key={i}>{b.text}</p>
+              <p key={i}><Rich text={b.text} /></p>
             );
         }
       })}
