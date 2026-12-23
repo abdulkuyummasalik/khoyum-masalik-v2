@@ -1,5 +1,5 @@
 "use client";
-import Page from "@/admin/pages/AdminDashboard";
+import Page from "@/admin/pages/Dashboard";
 
 export default function Route() {
   return <Page />;
