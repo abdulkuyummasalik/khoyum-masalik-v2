@@ -1,12 +1,27 @@
+/** SATU-SATUNYA sumber domain kanonik (host www). Dipakai metadata, canonical, JSON-LD, sitemap, robots, dan redirect host. */
+export const SITE_URL = "https://www.abdulkuyummasalik.my.id";
+
+/** Nama: `primary` untuk SEO/JSON-LD, `display` untuk tampilan (desain), `alternates` = variasi yang dikenali mesin pencari. */
+export const NAMES = {
+  primary: "Abdul Kuyum Masalik",
+  display: "Khoyum Masalik",
+  alternates: ["Khoyum Masalik", "Abdul Khoyum Masalik", "Kuyum Masalik"],
+} as const;
+
 export const SITE = {
-  name: "Khoyum Masalik",
+  /** Nama tampilan (desain). Untuk SEO pakai NAMES.primary. */
+  name: NAMES.display,
   jobTitle: "Software Engineer",
-  /** Judul beranda: nama + peran + spesialisasi (≤ 60 karakter agar tidak terpotong di hasil Google). */
-  homeTitle: "Khoyum Masalik — Software Engineer & Konsultan IBM Maximo",
-  url: "https://www.abdulkuyummasalik.my.id",
+  /** Jabatan lengkap untuk metadata dan JSON-LD. */
+  jobTitleFull: "Software Engineer & IT Consultant IBM Maximo",
+  /** Judul beranda (sengaja memuat nama utama, nama panggung, peran, dan kota). */
+  homeTitle: "Abdul Kuyum Masalik (Khoyum Masalik): Software Engineer & IT Consultant IBM Maximo | Bogor",
+  /** Kalimat perkenalan yang terbaca crawler (sr-only di hero, juga dasar deskripsi). */
+  intro: "Abdul Kuyum Masalik (Khoyum Masalik) adalah software engineer dan IT consultant IBM Maximo di Bogor.",
+  url: SITE_URL,
   locale: "id_ID",
   description:
-    "Khoyum Masalik, Software Engineer di Bogor: aplikasi web fullstack, backend Go dan Laravel, serta konsultasi migrasi IBM Maximo 7 ke 9.",
+    "Abdul Kuyum Masalik (Khoyum Masalik): Software Engineer & IT Consultant IBM Maximo di Bogor. Aplikasi web fullstack, backend Go/Laravel, migrasi Maximo 7 ke 9.",
   email: "abdulkuyummasalik@gmail.com",
   sameAs: ["https://github.com/abdulkuyummasalik", "https://www.linkedin.com/in/khoyummasalik"],
   timezone: "Asia/Jakarta",
@@ -63,7 +78,7 @@ export const ABOUT_DEFAULTS = {
     { text: "sistem enterprise." },
   ],
   story: [
-    "Lulusan SMK Wikrama Bogor jurusan PPLG yang terbiasa membangun aplikasi web dari backend hingga antarmuka.",
+    "Abdul Kuyum Masalik (Khoyum Masalik) adalah software engineer di Bogor, lulusan SMK Wikrama Bogor jurusan PPLG yang terbiasa membangun aplikasi web dari backend hingga antarmuka.",
     "Kini saya juga mendampingi klien migrasi IBM Maximo dari versi 7 ke 9: UAT, SIT, dan pelatihan pengguna.",
   ],
   stats: [

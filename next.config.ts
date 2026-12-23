@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { hostRedirects } from "./src/lib/hosts";
 
 // Variabel env lama (VITE_*) dipetakan ke NEXT_PUBLIC_* saat build, supaya file .env
 // tidak perlu diubah. Nilai NEXT_PUBLIC_* yang sudah ada (mis. di Vercel) diprioritaskan.
@@ -60,6 +61,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "picsum.photos" },
       { protocol: "https", hostname: "i.pravatar.cc" },
     ],
+  },
+  // Host lama/alternatif → host kanonik (301/308 permanen, path dan query dipertahankan). Lihat docs/SEARCH_CONSOLE.md.
+  async redirects() {
+    return hostRedirects();
   },
   async headers() {
     const security = [
