@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify:live": "node scripts/verify-live.mjs",
+    "seo:check": "node scripts/jsonld-check.mjs",
     "test:e2e": "playwright test",
     "test:e2e:sections": "playwright test -c playwright.sections.config.ts"
   },

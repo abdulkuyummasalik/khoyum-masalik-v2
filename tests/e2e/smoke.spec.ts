@@ -23,9 +23,9 @@ test.describe("rute publik", () => {
     });
   }
 
-  test("beranda: h1 beraria-label dan skip link", async ({ page }) => {
+  test("beranda: h1 memuat nama lengkap dan skip link", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Khoyum Masalik");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Abdul Kuyum Masalik (Khoyum Masalik)");
     await expect(page.getByRole("link", { name: /lewati ke konten/i })).toHaveCount(1);
   });
 

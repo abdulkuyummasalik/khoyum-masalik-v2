@@ -68,7 +68,7 @@ Logo = foto wajah dalam lingkaran dengan latar gradien oranye brand (bukan kotak
 - JSON-LD beranda: `Person` (`@id`, gambar, alamat Bogor, `knowsAbout`, `sameAs` dari CMS), `WebSite`, `ProfilePage`; halaman daftar/detail: BreadcrumbList, Blog/CollectionPage, BlogPosting/CreativeWork.
 - `sitemap.xml`: `lastmod` dari waktu ubah dokumen Firestore dan gambar sampul (`image:image`).
 - RSS: `/blog/feed.xml` (di-link dari `<head>`). Ikon lengkap di `<head>`; manifest punya `id`, kategori, dan shortcut (Proyek, Tulisan, Hubungi saya).
-- Opsional: isi `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` untuk verifikasi Search Console lewat meta tag.
+- Opsional: isi `NEXT_PUBLIC_BING_SITE_VERIFICATION` untuk Bing Webmaster Tools. Google tidak perlu tag (properti Domain diverifikasi lewat DNS).
 
 ## Pengujian
 - **Unit** (`tests/unit`): `lib/format`, `lib/article`, `lib/socials`, `lib/collections` (published/order/featured/slug), `lib/sections` (urutan, kunci Hero/Kontak, menu, navbar, halaman daftar, daftar admin fail-closed), `lib/fresh-data` (jumlah dokumen, ID unik, semua aktif), `admin/lib/form` (bersihkan/validasi/urut/palet/tanggal/skills), `admin/lib/reset` (batch ≤ 400, hapus lalu tulis, idempoten, dengan adapter tiruan). Jalankan `npm test`.
