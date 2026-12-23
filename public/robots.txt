@@ -1,7 +1,0 @@
-# www.robotstxt.org/
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /login
-
-Sitemap: https://www.abdulkuyummasalik.my.id/sitemap.xml
