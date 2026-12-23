@@ -7,7 +7,7 @@ import { getLanding } from "@/lib/content";
 import { resolveSocials } from "@/lib/socials";
 import { SITE } from "@/lib/site";
 
-export async function Kontak() {
+export async function Kontak({ index = 10 }: { index?: number } = {}) {
   const landing = await getLanding();
   const email = landing.contact?.email || landing.hero?.email || SITE.email;
   const socials = resolveSocials(landing);
@@ -17,7 +17,7 @@ export async function Kontak() {
   return (
     <footer id="kontak" className="relative overflow-hidden bg-signal pb-10 pt-24 text-ink md:pt-32">
       <div className="container-km">
-        <Topbar index={10} label="Kontak" meta="Terbuka untuk diskusi" tone="signal" />
+        <Topbar index={index} label="Kontak" meta="Terbuka untuk diskusi" tone="signal" />
 
         <div className="mt-12 flex flex-col gap-10 md:mt-16 md:flex-row md:items-end md:justify-between">
           <SplitHeading

@@ -22,7 +22,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: "500", display: "swap", variable: "--font-jetbrains" });
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name} — ${SITE.jobTitle}`, template: `%s — ${SITE.name}` },
   description: SITE.description,
@@ -48,6 +48,21 @@ export const metadata: Metadata = {
   // Preview/branch deployment Vercel tidak boleh terindeks.
   ...(process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production" ? { robots: { index: false, follow: false } } : {}),
 };
+
+/** SEO bawaan situs dapat diubah dari admin (settings/landing.seo); kosong → konstanta SITE. */
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = (await getLanding()).seo ?? {};
+  const title = seo.title?.trim() || `${SITE.name} — ${SITE.jobTitle}`;
+  const description = seo.description?.trim() || SITE.description;
+  const og = /^https?:\/\//.test(seo.ogImage?.trim() ?? "") ? (seo.ogImage as string).trim() : "/og-default.png";
+  return {
+    ...baseMetadata,
+    title: { default: title, template: `%s — ${SITE.name}` },
+    description,
+    openGraph: { ...baseMetadata.openGraph, title, description, images: [og] },
+    twitter: { ...baseMetadata.twitter, title, description, images: [og] },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#0d0d0e", colorScheme: "dark" };
 

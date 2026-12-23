@@ -5,7 +5,8 @@ import "server-only";
 // (halaman tetap ter-render, build tidak patah).
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "portfolio-khoyum-masalik";
-const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+// FIRESTORE_BASE_URL (server-only) hanya untuk pengujian e2e dengan server tiruan; produksi memakai Firestore asli.
+const BASE = process.env.FIRESTORE_BASE_URL || `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 export const REVALIDATE = 300;
 /** Tag cache semua pembacaan Firestore; dipakai /api/revalidate untuk menyegarkan situs setelah admin menyimpan. */
 export const FIRESTORE_TAG = "firestore";

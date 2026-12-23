@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { AccentPicker } from "@/components/AccentPicker";
 import { Clock } from "@/components/Clock";
 import { scrollToId, startScroll, stopScroll } from "@/lib/scroll";
-import { MENU_ITEMS } from "@/lib/site";
+import type { MenuItem } from "@/lib/sections";
 
 export type MenuContact = { email: string; phone: string | null; socials: { label: string; href: string }[] };
 
@@ -17,11 +17,13 @@ export function FullMenu({
   onClose,
   active,
   contact,
+  items,
 }: {
   open: boolean;
   onClose: () => void;
   active: string;
   contact: MenuContact;
+  items: MenuItem[];
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -85,7 +87,7 @@ export function FullMenu({
         <div className="grid flex-1 gap-12 py-10 md:grid-cols-[1.8fr_1fr] md:gap-16 md:py-14">
           <nav aria-label="Menu utama">
             <ul className="grid gap-x-10 sm:grid-cols-2">
-              {MENU_ITEMS.map((it, i) => {
+              {items.map((it, i) => {
                 const isActive = active === it.id;
                 return (
                   <li

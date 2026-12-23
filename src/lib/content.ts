@@ -1,6 +1,10 @@
 import "server-only";
 import { cache } from "react";
+import { publishedOnly as publishedOnlyRows, sortByOrder, visibleRows } from "@/lib/collections";
 import { getCollection, getDocument } from "@/lib/firestore-server";
+import type { SectionsDoc } from "@/lib/sections";
+import { parseIdDate } from "@/lib/id-date";
+import { groupSkills, type Skills } from "@/lib/skills";
 
 export type Landing = {
   hero?: { name?: string; handle?: string; title?: string; status?: string; headline?: string; avatarUrl?: string; email?: string };
@@ -9,6 +13,10 @@ export type Landing = {
   resume?: { googleDriveId?: string; cvUrl?: string };
   /** Opsional (belum ada di CMS): { linkedin, github, instagram } berupa URL penuh. */
   social?: { linkedin?: string; github?: string; instagram?: string };
+  /** SEO bawaan situs (opsional). */
+  seo?: { title?: string; description?: string; ogImage?: string };
+  /** Analytics: aktif kecuali enabled === false. */
+  analytics?: { enabled?: boolean };
 };
 
 /** `settings/landing` dari CMS; di-dedupe per request dan di-cache ISR. */
@@ -31,6 +39,9 @@ export function cvUrl(landing: Landing): string | null {
   return id ? `https://drive.google.com/file/d/${id}/view` : null;
 }
 
+/** `settings/sections`: urutan, status aktif, label menu, dan halaman daftar. Kosong = semua aktif. */
+export const getSections = cache(async (): Promise<SectionsDoc> => (await getDocument<SectionsDoc>("settings/sections")) ?? {});
+
 // ── About ────────────────────────────────────────────────────────────────
 export type About = {
   profile?: { p1?: string; p2?: string };
@@ -39,9 +50,8 @@ export type About = {
 export const getAbout = cache(async (): Promise<About> => (await getDocument<About>("about/data")) ?? {});
 
 // ── Skills ───────────────────────────────────────────────────────────────
-export type SkillGroup = { title?: string; items?: string[] };
-export type Skills = { skills?: { title?: string }[]; skillGroups?: SkillGroup[] };
-export const getSkills = cache(async (): Promise<Skills> => (await getDocument<Skills>("skills/data")) ?? {});
+export type { SkillGroup, Skills } from "@/lib/skills";
+export const getSkills = cache(async (): Promise<Skills> => groupSkills(await getCollection<Record<string, unknown>>("skills")));
 
 // ── Projects ─────────────────────────────────────────────────────────────
 export type Project = {
@@ -54,6 +64,9 @@ export type Project = {
   description?: string;
   createdAt?: number | string;
   orderId?: number;
+  order?: number;
+  published?: boolean;
+  featured?: boolean;
   year?: number | string;
   gallery?: string[];
   liveUrl?: string;
@@ -68,18 +81,11 @@ export type Project = {
   results?: { n?: string; l?: string }[];
 };
 
-/** Urutan CMS: `orderId` menaik bila semua ada, jika tidak `createdAt` terbaru dulu. */
-export function sortByCms<T extends { orderId?: number; createdAt?: number | string }>(rows: T[]): T[] {
-  const time = (v: T["createdAt"]) => (typeof v === "number" ? v : v ? Date.parse(v) || 0 : 0);
-  return [...rows].sort((a, b) =>
-    typeof a.orderId === "number" && typeof b.orderId === "number"
-      ? a.orderId - b.orderId
-      : time(b.createdAt) - time(a.createdAt),
-  );
-}
+/** Urutan CMS: `order` menaik; entri tanpa order mengikuti perilaku lama (createdAt terbaru dulu). */
+export const sortByCms = sortByOrder;
 
 export const getProjects = cache(async (): Promise<Project[]> =>
-  sortByCms(await getCollection<Omit<Project, "id">>("projects")).filter((p) => p.slug && p.title),
+  visibleRows(await getCollection<Omit<Project, "id">>("projects")).filter((p) => p.slug && p.title),
 );
 
 // ── Experience ───────────────────────────────────────────────────────────
@@ -90,17 +96,32 @@ export type Experience = {
   period?: string;
   logo?: string;
   skills?: string[];
+  description?: string;
+  start?: string;
+  end?: string;
+  current?: boolean;
+  kind?: string;
   orderId?: number;
+  order?: number;
+  published?: boolean;
   createdAt?: number | string;
 };
+/** Periode tampil: `period` bila ada, jika tidak dirangkai dari start/end/current. */
+export const periodOf = (e: Pick<Experience, "period" | "start" | "end" | "current">): string =>
+  e.period?.trim() || [e.start?.trim(), e.current ? "Sekarang" : e.end?.trim()].filter(Boolean).join(" - ");
 export const getExperience = cache(async (): Promise<Experience[]> =>
-  sortByCms(await getCollection<Omit<Experience, "id">>("experience")).filter((e) => e.company),
+  visibleRows(await getCollection<Omit<Experience, "id">>("experience"))
+    .filter((e) => e.company)
+    .map((e) => ({ ...e, period: periodOf(e) })),
 );
 
 // ── Services / Certificates / Gallery ────────────────────────────────────
-export type ServiceRow = { id: string; title?: string; desc?: string; chips?: string[]; number?: string };
+export type ServiceRow = {
+  id: string; title?: string; desc?: string; chips?: string[]; number?: string;
+  link?: string; highlighted?: boolean; order?: number; published?: boolean;
+};
 export const getServices = cache(async (): Promise<ServiceRow[]> =>
-  (await getCollection<Omit<ServiceRow, "id">>("services")).sort((a, b) => (a.number ?? "").localeCompare(b.number ?? "")),
+  visibleRows(await getCollection<Omit<ServiceRow, "id">>("services")).filter((s) => s.title),
 );
 
 export type Certificate = {
@@ -109,12 +130,17 @@ export type Certificate = {
   kategori?: string;
   gambar?: string;
   tanggal_didapatkan?: string;
+  link?: string;
+  order?: number;
+  published?: boolean;
 };
-export const getCertificates = cache(async (): Promise<Certificate[]> =>
-  (await getCollection<Omit<Certificate, "id">>("certificates"))
-    .filter((c) => c.nama)
-    .sort((a, b) => (Date.parse(b.tanggal_didapatkan ?? "") || 0) - (Date.parse(a.tanggal_didapatkan ?? "") || 0)),
-);
+export const getCertificates = cache(async (): Promise<Certificate[]> => {
+  const rows = visibleRows(await getCollection<Omit<Certificate, "id">>("certificates")).filter((c) => c.nama);
+  // Tanpa order sama sekali: terbaru dulu (perilaku lama); dengan order: ikuti order.
+  return rows.some((c) => typeof c.order === "number")
+    ? rows
+    : [...rows].sort((a, b) => (Date.parse(b.tanggal_didapatkan ?? "") || 0) - (Date.parse(a.tanggal_didapatkan ?? "") || 0));
+});
 
 export type GalleryItem = {
   id: string;
@@ -127,10 +153,13 @@ export type GalleryItem = {
   palet?: string;
   potensi?: string;
   orderId?: number;
+  order?: number;
+  published?: boolean;
   createdAt?: number | string;
 };
+/** Entri tanpa gambar tetap tampil (gambar jatuh ke fallback); wajib punya slug dan judul. */
 export const getGallery = cache(async (): Promise<GalleryItem[]> =>
-  sortByCms(await getCollection<Omit<GalleryItem, "id">>("gallery")).filter((g) => g.slug && g.src),
+  visibleRows(await getCollection<Omit<GalleryItem, "id">>("gallery")).filter((g) => g.slug && g.alt),
 );
 
 /** Tautan unduh langsung PDF (Google Drive) bila ID tersedia; jika tidak, URL CV biasa. */
@@ -141,11 +170,12 @@ export function cvDownloadUrl(landing: Landing): string | null {
 }
 
 // ── Testimonials / Blog ──────────────────────────────────────────────────
-export type Testimonial = { id: string; name?: string; role?: string; quote?: string; avatar?: string; rating?: number };
+export type Testimonial = {
+  id: string; name?: string; role?: string; quote?: string; avatar?: string; rating?: number;
+  highlight?: string; order?: number; published?: boolean;
+};
 export const getTestimonials = cache(async (): Promise<Testimonial[]> =>
-  (await getCollection<Omit<Testimonial, 'id'> & { id?: number }>("testimonials"))
-    .filter((t) => t.quote && t.name)
-    .sort((a, b) => Number(a.id) - Number(b.id)) as unknown as Testimonial[],
+  visibleRows(await getCollection<Omit<Testimonial, "id">>("testimonials")).filter((t) => t.quote && t.name),
 );
 
 export type Post = {
@@ -159,16 +189,12 @@ export type Post = {
   readTime?: string;
   content?: string[] | string;
   author?: string;
+  category?: string;
+  published?: boolean;
 };
-const MONTHS: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, jun: 5, jul: 6, agu: 7, agt: 7, sep: 8, okt: 9, nov: 10, des: 11 };
-/** "Des 2025" → timestamp (0 bila tidak terbaca). */
-export function parseIdDate(s?: string): number {
-  const m = s?.trim().toLowerCase().match(/^(?:(\d{1,2})\s+)?([a-z]{3})[a-z]*\s+(\d{4})$/);
-  if (!m) return Date.parse(s ?? "") || 0;
-  return new Date(Number(m[3]), MONTHS[m[2]] ?? 0, Number(m[1] ?? 1)).getTime();
-}
+export { parseIdDate } from "@/lib/id-date";
 export const getPosts = cache(async (): Promise<Post[]> =>
-  (await getCollection<Omit<Post, "id">>("blog"))
+  publishedOnlyRows(await getCollection<Omit<Post, "id">>("blog"))
     .filter((p) => p.slug && p.title)
     .sort((a, b) => parseIdDate(b.date) - parseIdDate(a.date)),
 );

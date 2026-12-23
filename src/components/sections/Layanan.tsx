@@ -5,20 +5,27 @@ import { Topbar } from "@/components/ui/Topbar";
 import { getServices } from "@/lib/content";
 import { SERVICES } from "@/lib/site";
 
-type Panel = { title: string; desc: string; tags: string[]; highlight?: boolean };
+type Panel = { title: string; desc: string; tags: string[]; highlight?: boolean; href?: string };
+const hrefOf = (link?: string) => {
+  const l = link?.trim();
+  if (!l || l === "#") return "/#kontak";
+  return l.startsWith("#") ? `/${l}` : l;
+};
 
-export async function Layanan() {
-  // CMS dipakai hanya bila memuat layanan Maximo; selain itu konstanta (lihat catatan di site.ts).
+export async function Layanan({ index = 5 }: { index?: number } = {}) {
+  // Data CMS dipakai bila ada; hanya satu layanan yang disorot. Kosong → konstanta (lihat catatan di site.ts).
   const cms = await getServices();
   const fromCms: Panel[] = cms
     .filter((s) => s.title && s.desc)
-    .map((s) => ({ title: s.title as string, desc: s.desc as string, tags: s.chips ?? [], highlight: /maximo/i.test(s.title ?? "") }));
-  const panels = (fromCms.length >= 4 && fromCms.some((p) => p.highlight) ? fromCms : SERVICES).slice(0, 4);
+    .map((s) => ({ title: s.title as string, desc: s.desc as string, tags: s.chips ?? [], highlight: s.highlighted === true, href: hrefOf(s.link) }));
+  const firstHi = fromCms.findIndex((p) => p.highlight);
+  fromCms.forEach((p, i) => { if (p.highlight && i !== firstHi) p.highlight = false; });
+  const panels: Panel[] = (fromCms.length ? fromCms : [...SERVICES]).slice(0, 8);
 
   return (
     <section id="layanan" className="bg-ink py-24 md:py-36">
       <div className="container-km">
-        <Topbar index={5} label="Layanan" meta="Apa yang bisa saya bantu" />
+        <Topbar index={index} label="Layanan" meta="Apa yang bisa saya bantu" />
         <SplitHeading
           parts={[{ text: "Layanan" }, { text: "saya", kind: "serif" }]}
           className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
@@ -27,7 +34,7 @@ export async function Layanan() {
           {panels.map((p, i) => (
             <li key={p.title}>
               <Link
-                href="/#kontak"
+                href={p.href ?? "/#kontak"}
                 className={`group relative flex min-h-[480px] flex-col rounded-3xl p-7 transition duration-300 hover:-translate-y-2 focus-visible:-translate-y-2 ${
                   p.highlight ? "bg-signal text-ink" : "border border-line bg-ink-2 text-paper"
                 }`}

@@ -15,5 +15,4 @@ export const readTimeId = (s?: string) => s?.replace(/min read/i, "menit baca").
 
 export const truncate = (s: string, max: number) => (s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`);
 
-export const slugify = (s: string) =>
-  s.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+export { slugify } from "@/lib/collections";

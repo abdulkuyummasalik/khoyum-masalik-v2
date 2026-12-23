@@ -7,7 +7,18 @@ import { HERO_DEFAULTS as D, SITE } from "@/lib/site";
 
 const NAME_SIZE = "text-[clamp(96px,22vw,320px)] tracking-[0.012em]";
 
+/** Satu kata/frasa bercetak miring: ditandai *seperti ini* di CMS; bila tanpa tanda, memakai kata bawaan. */
 function Description({ text }: { text: string }) {
+  const m = text.match(/\*([^*]+)\*/);
+  if (m && m.index !== undefined) {
+    return (
+      <>
+        {text.slice(0, m.index)}
+        <em className="font-serif-i text-[1.15em] text-paper">{m[1]}</em>
+        {text.slice(m.index + m[0].length)}
+      </>
+    );
+  }
   const i = text.indexOf(D.emphasis);
   if (i < 0) return <>{text}</>;
   return (

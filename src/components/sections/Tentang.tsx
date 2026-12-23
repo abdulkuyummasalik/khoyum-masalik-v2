@@ -6,7 +6,7 @@ import { ABOUT_DEFAULTS as D } from "@/lib/site";
 
 type Stat = { value?: number; text?: string; suffix?: string; label: string };
 
-export async function Tentang() {
+export async function Tentang({ index = 1 }: { index?: number } = {}) {
   const about = await getAbout();
   const story = [about.profile?.p1, about.profile?.p2].filter((s): s is string => !!s?.trim());
   const cms = (about.stats ?? []).slice(0, 3);
@@ -18,7 +18,7 @@ export async function Tentang() {
   return (
     <section id="tentang" className="bg-paper py-24 text-ink md:py-36">
       <div className="container-km">
-        <Topbar index={1} label="Tentang" meta="Profil singkat" tone="light" />
+        <Topbar index={index} label="Tentang" meta="Profil singkat" tone="light" />
         <SplitHeading
           parts={[...D.statement]}
           className="mt-12 text-[clamp(2.75rem,7.5vw,108px)] md:mt-16"

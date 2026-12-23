@@ -15,7 +15,7 @@ const idle = (fn: () => void, timeout: number) =>
  * (satu tahap per idle callback) supaya tidak menjadi satu long task, dan efek khusus mouse
  * (kursor, magnetik) tidak dimuat sama sekali di layar sentuh.
  */
-export default function LateEffects() {
+export default function LateEffects({ analytics = true }: { analytics?: boolean }) {
   const [stage, setStage] = useState(0);
   const [fine, setFine] = useState(false);
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function LateEffects() {
       <PageTransition />
       {stage >= 1 && <EasterEgg />}
       {stage >= 1 && fine && <PointerEffects />}
-      {stage >= 2 && <AnalyticsInit />}
+      {stage >= 2 && analytics && <AnalyticsInit />}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { checkAdmin } from "@/lib/admin-auth";
 import { FIRESTORE_TAG } from "@/lib/firestore-server";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
  * Dua cara otorisasi (salah satu cukup):
  *  1. `x-revalidate-token: <REVALIDATE_TOKEN>`: untuk pemanggilan manual/otomatis (curl, webhook).
  *  2. `Authorization: Bearer <Firebase ID token>`: dipakai dashboard admin; token diverifikasi ke
- *     Identity Toolkit (tanpa firebase-admin). Bila ADMIN_EMAILS diisi (dipisah koma), hanya email itu yang boleh.
+ *     Identity Toolkit (tanpa firebase-admin). ADMIN_EMAILS wajib diisi (dipisah koma); bila kosong semua permintaan jalur ini ditolak (fail-closed).
  * Token rahasia tidak pernah dikirim ke browser.
  */
 /** Pembatas sederhana per-IP (di memori instance; best effort): maksimal 20 permintaan per menit. */
@@ -30,26 +31,8 @@ async function authorized(req: Request): Promise<boolean> {
   const secret = process.env.REVALIDATE_TOKEN;
   const given = req.headers.get("x-revalidate-token");
   if (secret && given && given === secret) return true;
-
-  const bearer = req.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-  if (!bearer || !apiKey) return false;
-  try {
-    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken: bearer }),
-      signal: AbortSignal.timeout(6000),
-      cache: "no-store",
-    });
-    if (!res.ok) return false;
-    const user = ((await res.json()) as { users?: { email?: string }[] }).users?.[0];
-    if (!user) return false;
-    const allow = (process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-    return allow.length === 0 || allow.includes((user.email ?? "").toLowerCase());
-  } catch {
-    return false;
-  }
+  // Jalur admin: fail-closed. ADMIN_EMAILS kosong → ditolak, bukan "semua pengguna Firebase boleh".
+  return (await checkAdmin(req)).admin;
 }
 
 export async function POST(req: Request) {

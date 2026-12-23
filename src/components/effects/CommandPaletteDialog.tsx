@@ -4,13 +4,16 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ACCENT_LABEL, setAccent } from "@/lib/accent";
 import { scrollToId, startScroll, stopScroll } from "@/lib/scroll";
-import { ACCENTS, MENU_ITEMS, type AccentKey } from "@/lib/site";
+import type { MenuItem } from "@/lib/sections";
+import { ACCENTS, type AccentKey } from "@/lib/site";
 
 export type PaletteContact = { email: string; socials: { label: string; href: string }[] };
+/** Section aktif + halaman daftar yang aktif (dari settings/sections). */
+export type PaletteNav = { sections: MenuItem[]; pages: { key: string; label: string; path: string }[] };
 type Item = { id: string; group: string; label: string; hint?: string; run: () => void };
 
 /** Isi command palette (combobox ARIA). Dimuat lazy saat pertama dibuka. */
-export default function CommandPaletteDialog({ contact, onClose }: { contact: PaletteContact; onClose: () => void }) {
+export default function CommandPaletteDialog({ contact, nav: navCfg, onClose }: { contact: PaletteContact; nav: PaletteNav; onClose: () => void }) {
   const router = useRouter();
   const pathname = usePathname();
   const uid = useId();
@@ -26,10 +29,8 @@ export default function CommandPaletteDialog({ contact, onClose }: { contact: Pa
     };
     const nav: Item[] = [
       { id: "home", group: "Navigasi", label: "Beranda", run: () => (pathname === "/" ? window.scrollTo({ top: 0, behavior: "smooth" }) : router.push("/")) },
-      ...MENU_ITEMS.map((m) => ({ id: `s-${m.id}`, group: "Navigasi", label: m.label, hint: "Bagian", run: go(m.id) })),
-      { id: "p-projects", group: "Halaman", label: "Semua proyek", hint: "/projects", run: () => router.push("/projects") },
-      { id: "p-blog", group: "Halaman", label: "Tulisan & catatan", hint: "/blog", run: () => router.push("/blog") },
-      { id: "p-gallery", group: "Halaman", label: "Galeri visual", hint: "/gallery", run: () => router.push("/gallery") },
+      ...navCfg.sections.map((m) => ({ id: `s-${m.id}`, group: "Navigasi", label: m.label, hint: "Bagian", run: go(m.id) })),
+      ...navCfg.pages.map((p) => ({ id: `p-${p.key}`, group: "Halaman", label: p.label, hint: p.path, run: () => router.push(p.path) })),
     ];
     const act: Item[] = [
       {
@@ -50,7 +51,7 @@ export default function CommandPaletteDialog({ contact, onClose }: { contact: Pa
       ...(Object.keys(ACCENTS) as AccentKey[]).map((k) => ({ id: `acc-${k}`, group: "Tampilan", label: `Aksen ${ACCENT_LABEL[k]}`, hint: ACCENTS[k], run: () => setAccent(k) })),
     ];
     return [...nav, ...act];
-  }, [contact, pathname, router]);
+  }, [contact, navCfg, pathname, router]);
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();

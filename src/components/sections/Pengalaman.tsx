@@ -8,14 +8,14 @@ const isCurrent = (period?: string) => /sekarang|present|now/i.test(period ?? ""
 const initials = (name = "") =>
   name.replace(/^PT\.?\s+/i, "").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
-export async function Pengalaman() {
+export async function Pengalaman({ index = 4 }: { index?: number } = {}) {
   const [rows, landing] = await Promise.all([getExperience(), getLanding()]);
   const cv = cvUrl(landing);
 
   return (
     <section id="pengalaman" className="bg-paper py-24 text-ink md:py-36">
       <div className="container-km">
-        <Topbar index={4} label="Pengalaman" meta={rows.length ? `${rows.length} catatan` : undefined} tone="light" />
+        <Topbar index={index} label="Pengalaman" meta={rows.length ? `${rows.length} catatan` : undefined} tone="light" />
         <div className="mt-12 flex flex-col gap-8 md:mt-16 md:flex-row md:items-end md:justify-between">
           <SplitHeading
             parts={[{ text: "Jejak" }, { text: "karier", kind: "mark" }]}

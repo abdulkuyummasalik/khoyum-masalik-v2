@@ -89,32 +89,12 @@ html.lenis, html.lenis body { height: auto; }
 .km-fade { animation: km-fade 0.7s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
 dialog::backdrop { background: rgb(13 13 14 / 0.7); }
 
-/* ── Admin (/admin/**): token tema lama dipertahankan agar tampilan dashboard tidak berubah ── */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-border: var(--border);
-}
-@theme {
-  --font-heading: var(--font-outfit), "Plus Jakarta Sans", system-ui, sans-serif;
-}
-.admin-root {
-  --km-accent: #c6f135;
-  --background: oklch(0.145 0.006 75);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.19 0.006 75);
-  --border: oklch(1 0 0 / 10%);
-  background: var(--background);
-  color: var(--foreground);
-  -webkit-font-smoothing: antialiased;
-}
-.admin-root *, .admin-root ::before, .admin-root ::after { border-color: var(--border); }
-.admin-root h1, .admin-root h2, .admin-root h3, .admin-root h4 { font-family: var(--font-heading); letter-spacing: -0.01em; }
-.admin-root code, .admin-root pre { font-family: var(--font-mono); }
-.km-frame { border: 1px solid oklch(1 0 0 / 14%); transition: border-color .2s ease, background-color .2s ease; }
-.km-frame:hover, .km-frame:focus-within { border-color: color-mix(in oklab, var(--km-accent) 70%, transparent); }
-.km-frame > button, .km-frame > a { border-radius: inherit; }
+/* ── Admin (/admin/**): satu tema tenang dengan token V2 (Plus Jakarta Sans + JetBrains Mono, tanpa font display) ── */
+.admin-root { background: var(--color-ink); color: var(--color-paper); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.admin-root *, .admin-root ::before, .admin-root ::after { border-color: var(--color-line); }
+.admin-root code, .admin-root pre, .admin-root kbd { font-family: var(--font-mono); }
+.admin-root :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.admin-root input[type="date"] { color-scheme: dark; }
 
 /* ── Efek situs publik (Fase 7) ── */
 /* Preloader: overlay, tampil hanya bila html[data-preload="1"] (dipasang skrip inline di <head>). */

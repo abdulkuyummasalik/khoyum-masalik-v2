@@ -3,10 +3,21 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
-export type Testi = { name: string; role?: string; quote: string; avatar?: string };
+export type Testi = { name: string; role?: string; quote: string; avatar?: string; highlight?: string };
 
 /** Kutipan: 3 kata terakhir diberi blok highlighter (teks ink di atas signal). */
-function Quote({ text }: { text: string }) {
+function Quote({ text, highlight }: { text: string; highlight?: string }) {
+  const h = highlight?.trim();
+  const at = h ? text.toLowerCase().indexOf(h.toLowerCase()) : -1;
+  if (h && at >= 0) {
+    return (
+      <>
+        {text.slice(0, at)}
+        <mark className="bg-signal px-[0.12em] text-ink [box-decoration-break:clone]">{text.slice(at, at + h.length)}</mark>
+        {text.slice(at + h.length)}
+      </>
+    );
+  }
   const words = text.trim().split(/\s+/);
   const n = Math.min(3, Math.max(1, Math.floor(words.length / 4)));
   return (
@@ -44,7 +55,7 @@ export function TestimonialSlider({ items }: { items: Testi[] }) {
       <div key={i} className="km-fade relative">
         <span aria-hidden className="font-serif-i pointer-events-none block h-[0.5em] text-[clamp(7rem,14vw,200px)] leading-none text-signal">“</span>
         <blockquote className="font-serif-i mt-4 text-[clamp(2rem,5.4vw,78px)] leading-[1.1]">
-          <Quote text={cur.quote} />
+          <Quote text={cur.quote} highlight={cur.highlight} />
         </blockquote>
         <figcaption className="mt-10 flex items-center gap-4">
           {cur.avatar && (

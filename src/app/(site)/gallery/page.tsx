@@ -4,7 +4,9 @@ import { MiniFooter } from "@/components/MiniFooter";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { SplitHeading } from "@/components/ui/SplitHeading";
-import { getGallery } from "@/lib/content";
+import { getGallery, getSections } from "@/lib/content";
+import { listPageEnabled } from "@/lib/sections";
+import { notFound } from "next/navigation";
 import { absUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
@@ -17,6 +19,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function GalleryPage() {
+  if (!listPageEnabled(await getSections(), "gallery")) notFound();
   const items = await getGallery();
   const cards: GalleryCard[] = items.map((g) => ({ slug: g.slug as string, title: g.alt || (g.slug as string), src: g.src as string, tags: g.tags ?? [] }));
   return (

@@ -6,10 +6,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock } from "@/components/Clock";
 import { FullMenu, type MenuContact } from "@/components/FullMenu";
 import { scrollToId } from "@/lib/scroll";
-import { MENU_ITEMS, NAV_LINKS } from "@/lib/site";
+import type { MenuItem } from "@/lib/sections";
 
 /** Navbar melayang: pill 960px, link bernomor (aktif mengikuti section), jam live, progress scroll, auto-hide. */
-export function Navbar({ contact, ctaHref }: { contact: MenuContact; ctaHref: string }) {
+export function Navbar({ contact, ctaHref, links, menu }: { contact: MenuContact; ctaHref: string; links: MenuItem[]; menu: MenuItem[] }) {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,7 +49,7 @@ export function Navbar({ contact, ctaHref }: { contact: MenuContact; ctaHref: st
   // Link aktif mengikuti section yang terlihat.
   useEffect(() => {
     if (pathname !== "/") return;
-    const els = MENU_ITEMS.map((m) => document.getElementById(m.id)).filter((e): e is HTMLElement => !!e);
+    const els = menu.map((m) => document.getElementById(m.id)).filter((e): e is HTMLElement => !!e);
     if (!els.length) return;
     const io = new IntersectionObserver(
       (entries) => {
@@ -61,7 +61,7 @@ export function Navbar({ contact, ctaHref }: { contact: MenuContact; ctaHref: st
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [pathname]);
+  }, [pathname, menu]);
 
   const go = (e: React.MouseEvent, id: string) => {
     if (pathname === "/" && scrollToId(id)) e.preventDefault();
@@ -86,7 +86,7 @@ export function Navbar({ contact, ctaHref }: { contact: MenuContact; ctaHref: st
 
           <nav aria-label="Navigasi utama" className="mx-auto hidden md:block">
             <ul className="flex items-center gap-1">
-              {NAV_LINKS.map((l, i) => {
+              {links.map((l, i) => {
                 const on = active === l.id;
                 return (
                   <li key={l.id}>
@@ -139,7 +139,7 @@ export function Navbar({ contact, ctaHref }: { contact: MenuContact; ctaHref: st
         </div>
       </header>
 
-      <FullMenu open={menuOpen} onClose={closeMenu} active={active} contact={contact} />
+      <FullMenu open={menuOpen} onClose={closeMenu} active={active} contact={contact} items={menu} />
     </>
   );
 }

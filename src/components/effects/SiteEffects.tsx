@@ -8,7 +8,7 @@ const LateEffects = dynamic(() => import("./LateEffects"), { ssr: false });
  * Pintu masuk efek situs publik (hanya dipasang di route group (site)). Efek dimuat setelah browser idle atau
  * interaksi pertama, supaya tidak menambah JS awal / TBT. /admin dan /login berada di luar group ini.
  */
-export function SiteEffects() {
+export function SiteEffects({ analytics = true }: { analytics?: boolean }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let done = false;
@@ -27,5 +27,5 @@ export function SiteEffects() {
       else clearTimeout(idle as ReturnType<typeof setTimeout>);
     };
   }, []);
-  return ready ? <LateEffects /> : null;
+  return ready ? <LateEffects analytics={analytics} /> : null;
 }

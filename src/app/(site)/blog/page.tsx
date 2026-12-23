@@ -4,7 +4,9 @@ import { MiniFooter } from "@/components/MiniFooter";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { SplitHeading } from "@/components/ui/SplitHeading";
-import { getPosts } from "@/lib/content";
+import { getPosts, getSections } from "@/lib/content";
+import { listPageEnabled } from "@/lib/sections";
+import { notFound } from "next/navigation";
 import { readTimeId } from "@/lib/format";
 import { absUrl, breadcrumbLd, ogImage, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -18,6 +20,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function BlogPage() {
+  if (!listPageEnabled(await getSections(), "blog")) notFound();
   const posts = await getPosts();
   const cards: PostCardData[] = posts.map((p) => ({
     slug: p.slug as string,

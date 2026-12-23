@@ -30,11 +30,13 @@ function warnEnv() {
   const miss = (l: string[]) => l.filter((n) => !pick(n));
   if (miss(must).length) console.warn(`\n[env] PENTING: variabel hilang (konten dari Firestore tidak akan terbaca): ${miss(must).map((n) => "NEXT_PUBLIC_" + n).join(", ")}`);
   if (miss(should).length) console.warn(`[env] Opsional hilang (fitur terkait nonaktif): ${miss(should).map((n) => "NEXT_PUBLIC_" + n).join(", ")}`);
-  if (!process.env.ADMIN_EMAILS) console.warn("[env] ADMIN_EMAILS kosong: semua akun Firebase Auth boleh memicu /api/revalidate. Disarankan diisi.");
-  if (process.env.NEXT_PUBLIC_ENABLE_SEED === "true") console.warn("[env] NEXT_PUBLIC_ENABLE_SEED=true: tombol Seed Semua Data aktif. Jangan dipakai di produksi.");
+  if (!process.env.ADMIN_EMAILS) console.warn("[env] ADMIN_EMAILS kosong: /api/revalidate menolak semua permintaan dashboard (fail-closed), jadi situs baru ikut berubah setelah ±5 menit. Isi dengan email admin.");
+  if (process.env.NEXT_PUBLIC_ENABLE_DATA_TOOLS === "true") console.warn("[env] NEXT_PUBLIC_ENABLE_DATA_TOOLS=true: halaman /admin/data (reset data) aktif. Jangan dipakai di produksi.");
 }
 
 const nextConfig: NextConfig = {
+  // Hanya untuk e2e (tests/e2e-sections): build terpisah per skenario data tiruan. Produksi memakai ".next".
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   env: {

@@ -4,7 +4,9 @@ import { ProjectsBrowser, type ProjectCardData } from "@/components/ProjectsBrow
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { SplitHeading } from "@/components/ui/SplitHeading";
-import { getProjects } from "@/lib/content";
+import { getProjects, getSections } from "@/lib/content";
+import { listPageEnabled } from "@/lib/sections";
+import { notFound } from "next/navigation";
 import { rowTitle, yearOf } from "@/lib/format";
 import { absUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -18,6 +20,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function ProjectsPage() {
+  if (!listPageEnabled(await getSections(), "projects")) notFound();
   const projects = await getProjects();
   const items: ProjectCardData[] = projects.map((p) => ({
     slug: p.slug as string,

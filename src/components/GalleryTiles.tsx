@@ -47,7 +47,7 @@ export function GalleryTiles({ tiles }: { tiles: Tile[] }) {
         active === t.slug ? "ring-2 ring-signal" : ""
       }`}
     >
-      {!broken[t.slug] && (
+      {t.src && !broken[t.slug] && (
         <Image
           src={t.src}
           alt={t.title}

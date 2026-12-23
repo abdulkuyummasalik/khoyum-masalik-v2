@@ -8,7 +8,7 @@ const yearOf = (v?: string) => {
   return d && !Number.isNaN(d.getTime()) ? String(d.getFullYear()) : "";
 };
 
-export async function Sertifikat() {
+export async function Sertifikat({ index = 6 }: { index?: number } = {}) {
   const [certs, landing] = await Promise.all([getCertificates(), getLanding()]);
   const view = cvUrl(landing);
   const download = cvDownloadUrl(landing);
@@ -19,7 +19,7 @@ export async function Sertifikat() {
   return (
     <section id="sertifikat" className="bg-paper py-24 text-ink md:py-36">
       <div className="container-km">
-        <Topbar index={6} label="Sertifikat & CV" meta={certs.length ? `${certs.length} sertifikat` : undefined} tone="light" />
+        <Topbar index={index} label="Sertifikat & CV" meta={certs.length ? `${certs.length} sertifikat` : undefined} tone="light" />
         <SplitHeading
           parts={[{ text: "Sertifikat" }, { text: "& CV", kind: "italic" }]}
           className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
@@ -35,9 +35,9 @@ export async function Sertifikat() {
                 </div>
                 <h3 className="font-display mt-6 text-[clamp(1.5rem,2vw,30px)] leading-[1.05]">{c.nama}</h3>
                 {c.kategori && <p className="mt-2 text-sm font-semibold text-paper-mute">{c.kategori}</p>}
-                {c.gambar && (
+                {(c.link || c.gambar) && (
                   <a
-                    href={c.gambar}
+                    href={c.link || c.gambar}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-auto inline-flex min-h-11 items-center pt-6 font-semibold underline decoration-signal decoration-2 underline-offset-4"

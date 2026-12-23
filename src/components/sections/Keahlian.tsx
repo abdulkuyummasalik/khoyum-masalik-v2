@@ -5,14 +5,14 @@ import { SKILLS_DEFAULTS as D } from "@/lib/site";
 
 const find = (groups: SkillGroup[], re: RegExp) => groups.find((g) => re.test(g.title ?? ""))?.items ?? [];
 
-export async function Keahlian() {
+export async function Keahlian({ index = 2 }: { index?: number } = {}) {
   const [skills, experience] = await Promise.all([getSkills(), getExperience()]);
   const groups = skills.skillGroups ?? [];
 
   // Skill Anagile/Maximo diambil dari entri pengalaman di CMS.
   const anagile = experience.find((e) => /anagile/i.test(e.company ?? ""))?.skills ?? [];
   const enterprise = [...new Set([...anagile, ...find(groups, /enterprise|qa/i)])];
-  const tools = [...find(groups, /tools/i), ...find(groups, /deploy|cloud/i)];
+  const tools = [...new Set([...find(groups, /tools/i), ...find(groups, /deploy|cloud/i)])];
 
   const cols = [
     { title: "Frontend", items: find(groups, /front/i) },
@@ -29,7 +29,7 @@ export async function Keahlian() {
     <section id="keahlian" className="overflow-hidden bg-signal py-20 text-ink md:py-28">
       <h2 className="sr-only">Keahlian</h2>
       <div className="container-km">
-        <Topbar index={2} label="Keahlian" meta="Tumpukan teknologi" tone="signal" />
+        <Topbar index={index} label="Keahlian" meta="Tumpukan teknologi" tone="signal" />
       </div>
 
       <div className="mt-10 select-none md:mt-14" aria-hidden>

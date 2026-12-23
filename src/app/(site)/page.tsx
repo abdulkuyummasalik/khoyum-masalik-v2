@@ -11,15 +11,23 @@ import { Sertifikat } from "@/components/sections/Sertifikat";
 import { Tentang } from "@/components/sections/Tentang";
 import { Testimoni } from "@/components/sections/Testimoni";
 import { Tulisan } from "@/components/sections/Tulisan";
-import { getLanding } from "@/lib/content";
+import { getLanding, getSections } from "@/lib/content";
+import { activeSections, type SectionId } from "@/lib/sections";
 import { SITE } from "@/lib/site";
 
 // Fase 4: Layanan sampai Kontak. Section di bawah lipatan di-stream lewat Suspense; JS interaktifnya (marquee, hover, count-up)
 // baru aktif saat elemen terlihat (IntersectionObserver).
 const Placeholder = () => <div className="min-h-[60svh]" aria-hidden />;
+const SECTIONS: Record<Exclude<SectionId, "beranda">, (p: { index?: number }) => Promise<React.JSX.Element | null>> = {
+  tentang: Tentang, keahlian: Keahlian, karya: Karya, pengalaman: Pengalaman, layanan: Layanan,
+  sertifikat: Sertifikat, galeri: Galeri, testimoni: Testimoni, tulisan: Tulisan, kontak: Kontak,
+};
+const WITH_PLACEHOLDER = new Set<string>(["tentang", "keahlian", "karya", "pengalaman", "layanan", "kontak"]);
 
 export default async function Home() {
-  const landing = await getLanding();
+  const [landing, sectionsDoc] = await Promise.all([getLanding(), getSections()]);
+  // Urutan & status aktif dari settings/sections (Hero selalu pertama, Kontak selalu terakhir).
+  const rest = activeSections(sectionsDoc).filter((s) => s.id !== "beranda") as (ReturnType<typeof activeSections>[number] & { id: Exclude<SectionId, "beranda"> })[];
   return (
     <>
       <JsonLd
@@ -47,36 +55,14 @@ export default async function Home() {
         ]}
       />
       <Hero hero={landing.hero ?? {}} />
-      <Suspense fallback={<Placeholder />}>
-        <Tentang />
-      </Suspense>
-      <Suspense fallback={<Placeholder />}>
-        <Keahlian />
-      </Suspense>
-      <Suspense fallback={<Placeholder />}>
-        <Karya />
-      </Suspense>
-      <Suspense fallback={<Placeholder />}>
-        <Pengalaman />
-      </Suspense>
-      <Suspense fallback={<Placeholder />}>
-        <Layanan />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Sertifikat />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Galeri />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Testimoni />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Tulisan />
-      </Suspense>
-      <Suspense fallback={<Placeholder />}>
-        <Kontak />
-      </Suspense>
+      {rest.map((sec, i) => {
+        const Section = SECTIONS[sec.id];
+        return (
+          <Suspense key={sec.id} fallback={WITH_PLACEHOLDER.has(sec.id) ? <Placeholder /> : null}>
+            <Section index={i + 1} />
+          </Suspense>
+        );
+      })}
     </>
   );
 }

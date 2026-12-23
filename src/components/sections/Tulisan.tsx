@@ -3,17 +3,20 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Topbar } from "@/components/ui/Topbar";
-import { getPosts } from "@/lib/content";
+import { getPosts, getSections } from "@/lib/content";
+import { listPageEnabled } from "@/lib/sections";
 import { readTimeId } from "@/lib/format";
 
-export async function Tulisan() {
-  const posts = (await getPosts()).slice(0, 3);
+export async function Tulisan({ index = 9 }: { index?: number } = {}) {
+  const [all, sections] = await Promise.all([getPosts(), getSections()]);
+  const posts = all.slice(0, 3);
+  const listPage = listPageEnabled(sections, "blog");
   if (!posts.length) return null;
 
   return (
     <section id="tulisan" className="bg-ink py-24 md:py-36">
       <div className="container-km">
-        <Topbar index={9} label="Tulisan" meta="Catatan terbaru" />
+        <Topbar index={index} label="Tulisan" meta="Catatan terbaru" />
         <SplitHeading
           parts={[{ text: "Tulisan" }, { text: "terbaru", kind: "serif" }]}
           className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
@@ -47,9 +50,11 @@ export async function Tulisan() {
             </li>
           ))}
         </ul>
-        <div className="mt-12">
-          <Button href="/blog" variant="paper" large>Lihat semua tulisan</Button>
-        </div>
+        {listPage && (
+          <div className="mt-12">
+            <Button href="/blog" variant="paper" large>Lihat semua tulisan</Button>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,14 +1,14 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import type { PaletteContact } from "./CommandPaletteDialog";
+import type { PaletteContact, PaletteNav } from "./CommandPaletteDialog";
 
 const Dialog = dynamic(() => import("./CommandPaletteDialog"), { ssr: false });
 
 export const PALETTE_EVENT = "km:palette";
 
 /** Pendengar Ctrl/Cmd+K (dan event km:palette). Isi dialog dimuat lazy saat pertama dibuka. */
-export function CommandPalette({ contact }: { contact: PaletteContact }) {
+export function CommandPalette({ contact, nav }: { contact: PaletteContact; nav: PaletteNav }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -25,5 +25,5 @@ export function CommandPalette({ contact }: { contact: PaletteContact }) {
       window.removeEventListener(PALETTE_EVENT, evt);
     };
   }, []);
-  return open ? <Dialog contact={contact} onClose={() => setOpen(false)} /> : null;
+  return open ? <Dialog contact={contact} nav={nav} onClose={() => setOpen(false)} /> : null;
 }

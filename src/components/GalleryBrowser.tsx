@@ -34,7 +34,7 @@ export function GalleryBrowser({ items }: { items: GalleryCard[] }) {
           <li key={g.slug} className="mb-6 break-inside-avoid">
             <Link href={`/gallery/${g.slug}`} data-cursor="LIHAT" className="group relative block overflow-hidden rounded-3xl bg-ink-2 outline-offset-4 transition-shadow duration-300 hover:shadow-[0_0_0_3px_var(--signal)] focus-visible:shadow-[0_0_0_3px_var(--signal)]">
               <div className={`relative ${RATIOS[i % RATIOS.length]}`}>
-                <SafeImage
+                {g.src ? (<SafeImage
                   src={g.src}
                   alt={`Visual ${g.title}`}
                   fill
@@ -42,7 +42,9 @@ export function GalleryBrowser({ items }: { items: GalleryCard[] }) {
                   priority={i === 0}
                   loading={i < 3 ? "eager" : "lazy"}
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+                />) : (
+                  <span aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_12px,rgb(255_255_255/0.045)_12px_24px)]" />
+                )}
               </div>
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/5 to-transparent" aria-hidden />
               <span aria-hidden className="label-mono pointer-events-none absolute left-1/2 top-1/2 hidden h-24 w-24 -translate-x-1/2 -translate-y-1/2 scale-75 place-items-center rounded-full bg-signal text-ink opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 [@media(hover:hover)]:grid">Lihat</span>

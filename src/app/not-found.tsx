@@ -12,7 +12,7 @@ export default function NotFound() {
         <p className="font-serif-i -mt-2 text-[clamp(2rem,5vw,4rem)]">Halaman ini hilang arah.</p>
         <div className="mt-10 flex flex-wrap gap-3">
           <Button href="/" variant="acc" large>Kembali ke beranda</Button>
-          <Button href="/projects" variant="ghost-d" large>Lihat proyek</Button>
+          <Button href="/#karya" variant="ghost-d" large>Lihat proyek</Button>
         </div>
       </div>
       <Marquee className="bg-paper py-4 text-ink" duration={30}>
