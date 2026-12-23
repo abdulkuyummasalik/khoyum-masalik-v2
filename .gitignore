@@ -25,3 +25,18 @@ dist-ssr
 
 .env
 .push
+# Next.js
+.next/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# tes
+/test-results/
+/playwright-report/
+
+# Env dan kredensial: jangan pernah di-commit (kecuali .env.example)
+.env.*
+!.env.example
+.vercel
+*.pem
+*.key
