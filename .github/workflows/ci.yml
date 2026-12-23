@@ -26,3 +26,8 @@ jobs:
           npm run test:e2e
         env:
           CI: "true"
+      - name: E2E sinkronisasi section (Firestore tiruan, baca-saja)
+        run: npm run test:e2e:sections
+        env:
+          CI: "true"
+          NEXT_TELEMETRY_DISABLED: "1"

@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores([".next", "dist", "legacy", "node_modules", "next-env.d.ts"]),
+  globalIgnores([".next", ".next-e2e-*", ".next-pv", "dist", "legacy", "node_modules", "next-env.d.ts"]),
   {
     files: ["**/*.{ts,tsx,js,jsx,mjs}"],
     extends: [js.configs.recommended, tseslint.configs.recommended, reactHooks.configs.flat.recommended],

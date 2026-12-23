@@ -27,6 +27,7 @@ dist-ssr
 .push
 # Next.js
 .next/
+.next-e2e-*/
 next-env.d.ts
 tsconfig.tsbuildinfo
 
