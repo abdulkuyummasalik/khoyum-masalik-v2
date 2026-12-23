@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  /* Warna */
+  --color-ink: #0d0d0e;
+  --color-ink-2: #17171a;
+  --color-line: #2a2a2e;
+  --color-paper: #f2eee5;
+  --color-paper-2: #e7e1d3;
+  --color-paper-line: #cdc6b4;
+  --color-mute: #9c9a95;
+  --color-paper-mute: #58554d;
+  --color-volt: #d4ff3f;
+  --color-signal: var(--signal);
+
+  /* Font (variabel diisi next/font di layout) */
+  --font-display: var(--font-anton), "Arial Narrow", Impact, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --breakpoint-xs: 30rem;
+}
+
+:root {
+  --signal: #ff5a1f;
+}
+html[data-accent="volt"] { --signal: #d4ff3f; }
+html[data-accent="violet"] { --signal: #8b6cff; }
+html[data-accent="mint"] { --signal: #2fe0c0; }
+
+html { color-scheme: dark; scroll-padding-top: 6rem; }
+body {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Fokus keyboard: 3px signal, offset 3px */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+@layer utilities {
+  .font-display { font-family: var(--font-display); text-transform: uppercase; line-height: 0.92; }
+  .font-serif-i { font-family: var(--font-serif); font-style: italic; text-transform: none; font-weight: 400; }
+  .label-mono {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+  .container-km { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3.5rem); }
+}
+
+/* Marquee: dua grup identik, geser 0 → -50% */
+@keyframes km-marquee { to { transform: translateX(-50%); } }
+.km-marquee-track { display: flex; width: max-content; animation: km-marquee var(--marquee-duration, 36s) linear infinite; }
+.km-marquee[data-reverse="true"] .km-marquee-track { animation-direction: reverse; }
+.km-marquee:hover .km-marquee-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .km-marquee-track { animation: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Split-text reveal (kata demi kata, sekali jalan). Diaktifkan via data-reveal dari SplitHeading. */
+.split-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.06em 0.12em 0.06em 0; margin: -0.06em -0.12em -0.06em 0; }
+.split-word > .split-in { display: inline-block; }
+[data-reveal="armed"] .split-in { transform: translateY(110%); }
+[data-reveal="shown"] .split-in {
+  transform: none;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes km-fade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.km-fade { animation: km-fade 0.7s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+dialog::backdrop { background: rgb(13 13 14 / 0.7); }
+
+/* ── Admin (/admin/**): satu tema tenang dengan token V2 (Plus Jakarta Sans + JetBrains Mono, tanpa font display) ── */
+.admin-root { background: var(--color-ink); color: var(--color-paper); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.admin-root *, .admin-root ::before, .admin-root ::after { border-color: var(--color-line); }
+.admin-root code, .admin-root pre, .admin-root kbd { font-family: var(--font-mono); }
+.admin-root :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.admin-root input[type="date"] { color-scheme: dark; }
+
+/* ── Efek situs publik (Fase 7) ── */
+/* Preloader: overlay, tampil hanya bila html[data-preload="1"] (dipasang skrip inline di <head>). */
+.km-preloader { display: none; position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
+html[data-preload="1"] .km-preloader { display: block; animation: km-preload-failsafe 0s linear 4s forwards; }
+@keyframes km-preload-failsafe { to { visibility: hidden; } }
+.km-preloader-panel { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--color-ink); transition: transform 0.65s cubic-bezier(0.7, 0, 0.2, 1); }
+.km-preloader-panel.top { top: 0; }
+.km-preloader-panel.bottom { bottom: 0; }
+.km-preloader-num { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: clamp(5rem, 22vw, 16rem); line-height: 1; color: var(--color-paper); transition: opacity 0.25s ease; }
+.km-preloader[data-open="true"] .top { transform: translateY(-101%); }
+.km-preloader[data-open="true"] .bottom { transform: translateY(101%); }
+.km-preloader[data-open="true"] .km-preloader-num { opacity: 0; }
+
+/* Kursor kustom: lapisan disembunyikan sampai komponen Cursor aktif. */
+.km-cursor-layer { display: none; }
+html.km-cursor .km-cursor-layer { display: block; position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
+html.km-cursor:not(.km-cursor-on) .km-cur-blend, html.km-cursor:not(.km-cursor-on) .km-cur-tag { opacity: 0; }
+html.km-cursor, html.km-cursor *:not(input):not(textarea):not(select):not([contenteditable="true"]) { cursor: none !important; }
+.km-cur-blend { mix-blend-mode: difference; transition: opacity 0.2s; }
+.km-cur-dot, .km-cur-ring, .km-cur-tag { position: fixed; left: 0; top: 0; will-change: transform; }
+.km-cur-dot > i { display: block; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 9999px; background: #fff; }
+.km-cur-ring > i { display: block; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 9999px; border: 1.5px solid #fff; transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.2s; }
+html.km-cursor-hover .km-cur-ring > i { transform: scale(1.5); }
+html.km-cursor-label .km-cur-ring > i { transform: scale(0.4); opacity: 0; }
+.km-cur-tag b { display: grid; place-items: center; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 9999px; background: var(--signal); color: var(--color-ink); font-size: 1.15rem; transform: scale(0); transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.1, 1); }
+html.km-cursor-label.km-cursor-on .km-cur-tag b { transform: scale(1); }
+
+/* Transisi halaman: panel signal + judul masuk per baris. */
+.km-pt-panel { position: fixed; inset: 0; z-index: 9990; background: var(--signal); transform: translateX(-101%); visibility: hidden; pointer-events: none; }
+@keyframes km-line-in { from { transform: translateY(110%); } to { transform: none; } }
+html[data-pt="in"] h1 .split-in { animation: km-line-in 0.85s cubic-bezier(0.2, 0.7, 0.1, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 200ms); }
+html[data-pt="in"] h1:not(:has(.split-in)) { animation: km-fade 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) 0.2s both; }
+
+/* Fokus keyboard terlihat di latar signal dan paper (outline signal tidak kontras di sana). */
+.bg-signal :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.bg-paper :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.bg-paper-2 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline-color: var(--color-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .km-preloader, .km-pt-panel, .km-cursor-layer { display: none !important; }
+}
+
+/* Skeleton pemuatan: kilau halus, mati saat reduced-motion. */
+.km-skel { background: linear-gradient(100deg, var(--color-ink-2) 30%, #222226 50%, var(--color-ink-2) 70%); background-size: 200% 100%; animation: km-skel 1.4s linear infinite; }
+@keyframes km-skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .km-skel { animation: none; } }
+
+/* Logo wajah di navbar: cincin gradien yang berputar saat hover (hanya transform). */
+.km-logo::before { content: ""; position: absolute; inset: -3px; border-radius: 9999px; background: conic-gradient(from 0deg, var(--signal), rgb(242 238 229 / 0.85) 28%, var(--signal) 55%, transparent 80%, var(--signal)); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px)); transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.group:hover .km-logo::before, .group:focus-visible .km-logo::before { transform: rotate(360deg); }
+@media (prefers-reduced-motion: reduce) { .km-logo::before { transition: none; } .group:hover .km-logo::before { transform: none; } }

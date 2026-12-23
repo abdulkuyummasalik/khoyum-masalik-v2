@@ -1,0 +1,68 @@
+import { Suspense } from "react";
+import { Galeri } from "@/components/sections/Galeri";
+import { Kontak } from "@/components/sections/Kontak";
+import { Hero } from "@/components/Hero";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { Keahlian } from "@/components/sections/Keahlian";
+import { Karya } from "@/components/sections/Karya";
+import { Layanan } from "@/components/sections/Layanan";
+import { Pengalaman } from "@/components/sections/Pengalaman";
+import { Sertifikat } from "@/components/sections/Sertifikat";
+import { Tentang } from "@/components/sections/Tentang";
+import { Testimoni } from "@/components/sections/Testimoni";
+import { Tulisan } from "@/components/sections/Tulisan";
+import { getLanding, getSections } from "@/lib/content";
+import { activeSections, type SectionId } from "@/lib/sections";
+import { SITE } from "@/lib/site";
+
+// Fase 4: Layanan sampai Kontak. Section di bawah lipatan di-stream lewat Suspense; JS interaktifnya (marquee, hover, count-up)
+// baru aktif saat elemen terlihat (IntersectionObserver).
+const Placeholder = () => <div className="min-h-[60svh]" aria-hidden />;
+const SECTIONS: Record<Exclude<SectionId, "beranda">, (p: { index?: number }) => Promise<React.JSX.Element | null>> = {
+  tentang: Tentang, keahlian: Keahlian, karya: Karya, pengalaman: Pengalaman, layanan: Layanan,
+  sertifikat: Sertifikat, galeri: Galeri, testimoni: Testimoni, tulisan: Tulisan, kontak: Kontak,
+};
+const WITH_PLACEHOLDER = new Set<string>(["tentang", "keahlian", "karya", "pengalaman", "layanan", "kontak"]);
+
+export default async function Home() {
+  const [landing, sectionsDoc] = await Promise.all([getLanding(), getSections()]);
+  // Urutan & status aktif dari settings/sections (Hero selalu pertama, Kontak selalu terakhir).
+  const rest = activeSections(sectionsDoc).filter((s) => s.id !== "beranda") as (ReturnType<typeof activeSections>[number] & { id: Exclude<SectionId, "beranda"> })[];
+  return (
+    <>
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "@id": `${SITE.url}/#website`,
+            url: SITE.url,
+            name: SITE.name,
+            description: SITE.description,
+            inLanguage: "id-ID",
+            publisher: { "@id": `${SITE.url}/#person` },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            "@id": `${SITE.url}/#profile`,
+            url: SITE.url,
+            name: `${SITE.name} — ${SITE.jobTitle}`,
+            inLanguage: "id-ID",
+            isPartOf: { "@id": `${SITE.url}/#website` },
+            mainEntity: { "@id": `${SITE.url}/#person` },
+          },
+        ]}
+      />
+      <Hero hero={landing.hero ?? {}} />
+      {rest.map((sec, i) => {
+        const Section = SECTIONS[sec.id];
+        return (
+          <Suspense key={sec.id} fallback={WITH_PLACEHOLDER.has(sec.id) ? <Placeholder /> : null}>
+            <Section index={i + 1} />
+          </Suspense>
+        );
+      })}
+    </>
+  );
+}
