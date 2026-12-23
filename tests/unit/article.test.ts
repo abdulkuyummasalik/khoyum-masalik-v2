@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseArticle } from "@/lib/article";
+import { parseArticle, splitInline } from "@/lib/article";
 
 describe("parseArticle", () => {
   it("data kosong tidak error", () => {
@@ -30,5 +30,17 @@ describe("parseArticle", () => {
   });
   it("elemen non-string pada array diabaikan", () => {
     expect(parseArticle(["a", null as unknown as string, "b"]).map((x) => x.t)).toEqual(["p", "p"]);
+  });
+});
+
+describe("splitInline", () => {
+  it("memisahkan teks biasa, tebal, dan kode", () => {
+    expect(splitInline("a **b** c `d` e")).toEqual([
+      { t: "text", v: "a " }, { t: "b", v: "b" }, { t: "text", v: " c " }, { t: "code", v: "d" }, { t: "text", v: " e" },
+    ]);
+  });
+  it("teks tanpa penanda dan HTML mentah tetap teks", () => {
+    expect(splitInline("<b>x</b>")).toEqual([{ t: "text", v: "<b>x</b>" }]);
+    expect(splitInline("")).toEqual([]);
   });
 });

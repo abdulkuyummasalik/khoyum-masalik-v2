@@ -8,16 +8,13 @@ import { getPosts, getSections } from "@/lib/content";
 import { listPageEnabled } from "@/lib/sections";
 import { notFound } from "next/navigation";
 import { readTimeId } from "@/lib/format";
-import { absUrl, breadcrumbLd, ogImage, pageMetadata } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { blogLd, breadcrumbLd } from "@/lib/jsonld";
+import { PAGE_META } from "@/lib/page-meta";
+import { ogImage, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = pageMetadata({
-  title: "Tulisan & Catatan",
-  description: "Catatan teknis Khoyum Masalik tentang pengembangan web, performa, desain antarmuka, dan pengalaman membangun sistem.",
-  path: "/blog",
-});
+export const metadata: Metadata = pageMetadata(PAGE_META.blog);
 
 export default async function BlogPage() {
   if (!listPageEnabled(await getSections(), "blog")) notFound();
@@ -34,18 +31,7 @@ export default async function BlogPage() {
   }));
   return (
     <>
-      <JsonLd
-        data={[
-          breadcrumbLd([{ name: "Beranda", path: "/" }, { name: "Tulisan", path: "/blog" }]),
-          {
-            "@context": "https://schema.org",
-            "@type": "Blog",
-            name: `Tulisan & catatan — ${SITE.name}`,
-            url: absUrl("/blog"),
-            blogPost: posts.slice(0, 10).map((p) => ({ "@type": "BlogPosting", headline: p.title, url: absUrl(`/blog/${p.slug}`), image: ogImage(p.image) })),
-          },
-        ]}
-      />
+      <JsonLd data={[breadcrumbLd([{ name: "Beranda", path: "/" }, { name: "Tulisan", path: "/blog" }]), blogLd(posts.map((p) => ({ slug: p.slug as string, title: p.title as string, image: ogImage(p.image) })))]} />
       <div className="bg-ink pb-24 pt-32 text-paper md:pb-36 md:pt-44">
         <div className="container-km">
           <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Tulisan" }]} className="text-mute" />

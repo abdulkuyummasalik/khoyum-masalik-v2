@@ -74,3 +74,19 @@ export function parseArticle(content: string[] | string | undefined): Block[] {
   if (first && first.t === "p") first.lead = true;
   return blocks;
 }
+
+export type Inline = { t: "text" | "b" | "code"; v: string };
+
+/** Pecah teks menjadi bagian biasa, **tebal**, dan `kode` (tanpa HTML mentah; dirender sebagai elemen React). */
+export function splitInline(text: string): Inline[] {
+  const out: Inline[] = [];
+  const re = /\*\*([^*]+)\*\*|`([^`]+)`/g;
+  let last = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (m.index > last) out.push({ t: "text", v: text.slice(last, m.index) });
+    out.push(m[1] !== undefined ? { t: "b", v: m[1] } : { t: "code", v: m[2] });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({ t: "text", v: text.slice(last) });
+  return out;
+}

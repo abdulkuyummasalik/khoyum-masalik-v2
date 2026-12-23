@@ -138,7 +138,7 @@ export default function SettingsAdmin() {
               setSeoSections(staticSeoConfig.sections);
             } else if (activeTab === "landing") {
               const seedLanding = {
-                hero: { name: "Khoyum Masalik", title: "Software Engineer", handle: "khoyum_28", avatarUrl: "/km.png", email: "abdulkuyummasalik@gmail.com", status: "Application Developer · IBM Maximo — PT Anagile Kharisma Utama", headline: "Saya membangun aplikasi web yang andal dan terukur — dari backend, database, hingga antarmuka — dan mendampingi migrasi sistem enterprise." },
+                hero: { name: "Khoyum Masalik", title: "Software Engineer", handle: "khoyum_28", avatarUrl: "/km.png", email: "abdulkuyummasalik@gmail.com", status: "Application Developer · IBM Maximo — PT. Anagile Kharisma Utama", headline: "Saya membangun aplikasi web yang andal dan terukur — dari backend, database, hingga antarmuka — dan mendampingi migrasi sistem enterprise." },
                 contact: { formspreeId: "mvgrkprr", email: "abdulkuyummasalik@gmail.com" },
                 cta: { whatsappUrl: "https://wa.me/6282246108750?text=Halo%20Khoyum%2C%20saya%20tertarik%20kolaborasi", emailUrl: "mailto:abdulkuyummasalik@gmail.com?subject=Kolaborasi%20Proyek&body=Hai%20Khoyum%2C" },
                 resume: { googleDriveId: "1CGPTaiaD5y3ZHa7e4zaVy7-3jkgxHIXp" }

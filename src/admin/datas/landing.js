@@ -5,8 +5,8 @@ export const landingData = {
     handle: "khoyum_28",
     avatarUrl: "/km.png",
     email: "abdulkuyummasalik@gmail.com",
-    status: "Application Developer · IBM Maximo — PT Anagile Kharisma Utama",
-    headline: "Saya seorang Software Engineer yang berfokus membangun aplikasi web modern, scalable, dan berkualitas tinggi."
+    status: "Application Developer · IBM Maximo — PT. Anagile Kharisma Utama",
+    headline: "Saya seorang Software Engineer yang membangun aplikasi web andal dan mendampingi migrasi sistem enterprise seperti IBM Maximo."
   },
   contact: {
     formspreeId: "mvgrkprr",

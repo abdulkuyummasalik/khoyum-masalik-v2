@@ -4,7 +4,7 @@ import {
 } from "firebase/firestore/lite";
 import { db } from "@/lib/firebase-client";
 import { auth } from "@/lib/firebase-auth";
-import { MAX_BATCH, type AdminData, type Doc, type Op, type Row } from "./adapter";
+import { MAX_BATCH, rowOf, type AdminData, type Doc, type Op } from "./adapter";
 
 // Tidak ada nilai undefined di Firestore.
 const strip = (d: Doc): Doc => JSON.parse(JSON.stringify(d));
@@ -26,7 +26,7 @@ async function postRevalidate(): Promise<boolean> {
 export const firestoreAdapter: AdminData = {
   async list(col) {
     const snap = await getDocs(collection(db, col));
-    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Doc) }) as Row);
+    return snap.docs.map((d) => rowOf(d.id, d.data() as Doc));
   },
   async get(path) {
     const snap = await getDoc(doc(db, path));

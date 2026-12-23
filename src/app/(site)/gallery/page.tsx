@@ -7,16 +7,13 @@ import { SplitHeading } from "@/components/ui/SplitHeading";
 import { getGallery, getSections } from "@/lib/content";
 import { listPageEnabled } from "@/lib/sections";
 import { notFound } from "next/navigation";
-import { absUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { breadcrumbLd, collectionPageLd } from "@/lib/jsonld";
+import { PAGE_META } from "@/lib/page-meta";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = pageMetadata({
-  title: "Galeri Visual",
-  description: "Koleksi visual dan eksplorasi desain antarmuka dari Khoyum Masalik: komposisi, palet warna, dan potensi penerapannya.",
-  path: "/gallery",
-});
+export const metadata: Metadata = pageMetadata(PAGE_META.gallery);
 
 export default async function GalleryPage() {
   if (!listPageEnabled(await getSections(), "gallery")) notFound();
@@ -27,14 +24,7 @@ export default async function GalleryPage() {
       <JsonLd
         data={[
           breadcrumbLd([{ name: "Beranda", path: "/" }, { name: "Galeri", path: "/gallery" }]),
-          {
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            name: "Galeri visual",
-            url: absUrl("/gallery"),
-            isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },
-            hasPart: items.slice(0, 12).map((g) => ({ "@type": "ImageObject", name: g.alt, contentUrl: g.src, url: absUrl(`/gallery/${g.slug}`) })),
-          },
+          collectionPageLd({ path: "/gallery", name: "Galeri visual", description: PAGE_META.gallery.description, parts: items.map((g) => ({ name: g.alt as string, path: `/gallery/${g.slug}` })) }),
         ]}
       />
       <div className="bg-ink pb-24 pt-32 text-paper md:pb-36 md:pt-44">

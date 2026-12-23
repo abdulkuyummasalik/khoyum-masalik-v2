@@ -10,8 +10,9 @@ import { SafeImage } from "@/components/ui/SafeImage";
 import { SplitHeading, type HeadingPart } from "@/components/ui/SplitHeading";
 import { getProjects } from "@/lib/content";
 import { isHttpUrl, rowTitle, yearOf } from "@/lib/format";
-import { absUrl, breadcrumbLd, ogImage, pageMetadata } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { breadcrumbLd, creativeWorkLd } from "@/lib/jsonld";
+import { pageMetadata } from "@/lib/seo";
+import { NAMES } from "@/lib/site";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -34,9 +35,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const p = found.project;
   return pageMetadata({
     title: rowTitle(p.title as string),
-    description: p.description || p.overview?.[0] || `Studi kasus proyek ${p.title} oleh ${SITE.name}.`,
+    description: p.description || p.overview?.[0] || `Studi kasus proyek ${p.title} oleh ${NAMES.primary}: peran, teknologi, dan hasil pengerjaan.`,
     path: `/projects/${p.slug}`,
-    image: ogImage(p.image),
   });
 }
 
@@ -79,17 +79,7 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
             { name: "Proyek", path: "/projects" },
             { name: title, path: `/projects/${p.slug}` },
           ]),
-          {
-            "@context": "https://schema.org",
-            "@type": "CreativeWork",
-            name: title,
-            url: absUrl(`/projects/${p.slug}`),
-            description: p.description,
-            image: p.image,
-            genre: p.category,
-            keywords: p.tags?.join(", "),
-            author: { "@type": "Person", name: SITE.name, url: SITE.url },
-          },
+          creativeWorkLd({ slug: p.slug as string, title, description: p.description, image: p.image, category: p.category, tags: p.tags, year }),
         ]}
       />
       <article className="bg-ink pt-32 text-paper md:pt-44">

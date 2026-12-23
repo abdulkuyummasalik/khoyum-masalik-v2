@@ -12,7 +12,7 @@ const Hero = () => {
   const name = heroData?.name || "Khoyum Masalik";
   const title = heroData?.title || "Software Engineer";
   const email = heroData?.email || "abdulkuyummasalik@gmail.com";
-  const status = heroData?.status || "Application Developer · IBM Maximo — PT Anagile Kharisma Utama";
+  const status = heroData?.status || "Application Developer · IBM Maximo — PT. Anagile Kharisma Utama";
   const cvId = landing?.resume?.googleDriveId || "1CGPTaiaD5y3ZHa7e4zaVy7-3jkgxHIXp";
   const avatar = optimizedAvatar(heroData?.avatarUrl || "/km.png");
 
