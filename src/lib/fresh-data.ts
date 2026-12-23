@@ -147,7 +147,7 @@ export function buildFreshData(): FreshData {
         cta: { whatsappUrl: landingData.cta.whatsappUrl, emailUrl: landingData.cta.emailUrl },
         resume: { googleDriveId: landingData.resume.googleDriveId, cvUrl: "" },
         social: { linkedin: SITE.sameAs[1], github: SITE.sameAs[0], instagram: "" },
-        seo: { title: "", description: "", ogImage: "" }, // kosong → memakai SITE.homeTitle dan SITE.description dari kode
+        seo: { title: SITE.homeTitle, description: SITE.description, ogImage: "" }, // terisi judul dan deskripsi terbaru; ogImage kosong = gambar OG dinamis per halaman
         analytics: { enabled: true },
       },
     },

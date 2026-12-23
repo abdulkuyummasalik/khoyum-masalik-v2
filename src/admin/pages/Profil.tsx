@@ -102,7 +102,7 @@ export default function ProfilPage() {
         cta: { whatsappUrl: normalizeWhatsapp(f.whatsapp), ...(f.email.trim() ? { emailUrl: `mailto:${f.email.trim()}?subject=Kolaborasi%20Proyek` } : {}) },
         resume: cv,
         social: { linkedin: cleanUrl(f.linkedin), github: cleanUrl(f.github), instagram: cleanUrl(f.instagram) },
-        seo: { title: t(f.seoTitle, 70), description: t(f.seoDescription, 170), ogImage: cleanUrl(f.seoImage) },
+        seo: { title: t(f.seoTitle, 100), description: t(f.seoDescription, 170), ogImage: cleanUrl(f.seoImage) },
         analytics: { enabled: f.analytics },
         updatedAt: Date.now(),
       }, true);
@@ -195,7 +195,7 @@ export default function ProfilPage() {
         <Card className="p-5">
           <h2 className="mb-4 text-lg font-bold">SEO bawaan & analitik</h2>
           <div className="grid grid-cols-2 gap-x-4 gap-y-5">
-            {text("seoTitle", "Judul situs", { max: 70, help: "Tampil di tab browser dan hasil pencarian. Kosong = bawaan." })}
+            {text("seoTitle", "Judul situs", { max: 100, help: "Tampil di tab browser dan hasil pencarian. Judul bawaan ±90 karakter; Google memotong tampilan di ±60, jadi bagian terpenting ada di depan." })}
             <FormField label="Deskripsi situs" max={170} count={f.seoDescription.length} help="Maksimal sekitar 160 karakter.">{(a) => <Textarea {...a} rows={2} maxLength={170} value={f.seoDescription} onChange={(e) => set("seoDescription", e.target.value)} />}</FormField>
             <FormField label="Gambar OG (pratinjau tautan)" error={errors.seoImage} help="Rasio 1200×630 disarankan. Kosong = gambar bawaan.">{(a) => <ImageField id={a.id} value={f.seoImage} folder="seo" onChange={(v) => set("seoImage", v)} />}</FormField>
             <div className="col-span-2 flex items-center justify-between gap-4 rounded-lg border border-line px-4 py-3">

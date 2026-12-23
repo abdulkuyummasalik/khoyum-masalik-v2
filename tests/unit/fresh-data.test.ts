@@ -5,6 +5,7 @@ import { parseIdDate } from "@/lib/id-date";
 import { ogImage } from "@/lib/seo";
 import { DATA_COLLECTIONS, DEAD_IMAGE_URLS, buildFreshData, countFresh, parsePeriod } from "@/lib/fresh-data";
 import { SECTION_IDS, resolveSections } from "@/lib/sections";
+import { SITE } from "@/lib/site";
 
 const data = buildFreshData();
 const all = DATA_COLLECTIONS.flatMap((c) => data[c].map((d) => ({ c, ...d })));
@@ -97,5 +98,13 @@ describe("buildFreshData", () => {
     expect(parsePeriod("Januari 2025 - Juni 2025")).toEqual({ start: "Januari 2025", end: "Juni 2025", current: false });
     expect(parsePeriod("Oktober 2026 - Sekarang")).toEqual({ start: "Oktober 2026", end: "", current: true });
     expect(parsePeriod("2026 - Sekarang")).toEqual({ start: "2026", end: "", current: true });
+  });
+
+  it("SEO bawaan terisi judul dan deskripsi terbaru (muat di batas formulir admin)", () => {
+    const landing = data.settings.find((d) => d.id === "landing")!.data as { seo: { title: string; description: string } };
+    expect(landing.seo.title).toBe(SITE.homeTitle);
+    expect(landing.seo.description).toBe(SITE.description);
+    expect(landing.seo.title.length).toBeLessThanOrEqual(100);
+    expect(landing.seo.description.length).toBeLessThanOrEqual(170);
   });
 });
