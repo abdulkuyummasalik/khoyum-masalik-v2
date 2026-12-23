@@ -48,7 +48,8 @@ export default function Dashboard() {
         else if (status) list.push({ ok: true, text: "Penyegaran otomatis situs aktif" });
         list.push(landing?.hero?.avatarUrl ? { ok: true, text: "Foto hero sudah diisi" } : { ok: false, text: "Foto hero belum diisi", href: "/admin/profil" });
         list.push(landing?.resume?.googleDriveId || landing?.resume?.cvUrl ? { ok: true, text: "CV sudah diisi" } : { ok: false, text: "CV belum diisi", href: "/admin/profil" });
-        list.push(landing?.seo?.description ? { ok: true, text: "SEO bawaan sudah diisi" } : { ok: false, text: "SEO bawaan belum diisi (memakai teks standar)", href: "/admin/profil" });
+        // Kosong itu valid: judul dan deskripsi SEO diambil dari kode (sudah memuat nama lengkap dan peran). Admin hanya perlu mengisi bila ingin menimpanya.
+        list.push({ ok: true, text: landing?.seo?.description ? "SEO bawaan dari admin dipakai" : "SEO memakai teks standar dari kode (sudah lengkap)" });
         list.push(sections ? { ok: true, text: "Pengaturan section tersimpan" } : { ok: false, text: "Pengaturan section belum disimpan (memakai bawaan)", href: "/admin/sections" });
         list.push(cloudinaryReady() ? { ok: true, text: "Unggah gambar (Cloudinary) siap" } : { ok: false, text: "Cloudinary belum diatur: unggah gambar tidak aktif", hint: "Isi NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME dan NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET, atau tempel URL gambar manual." });
         list.push(drafts ? { ok: false, text: `Ada ${drafts} entri berstatus draf`, hint: "Draf tidak tampil di situs." } : { ok: true, text: "Tidak ada entri draf" });
