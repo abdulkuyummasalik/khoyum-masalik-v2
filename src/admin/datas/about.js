@@ -1,7 +1,7 @@
 export const aboutData = {
   profile: {
     title: "Perjalanan Saya",
-    p1: "Saya adalah lulusan SMK Wikrama Bogor tahun 2026 dari jurusan Pengembangan Perangkat Lunak dan Gim (PPLG).",
+    p1: "Abdul Kuyum Masalik (Khoyum Masalik) adalah software engineer di Bogor, lulusan SMK Wikrama Bogor tahun 2026 dari jurusan Pengembangan Perangkat Lunak dan Gim (PPLG).",
     p2: "Saat ini saya bekerja sebagai Application Developer (IT Consultant IBM Maximo) di PT. Anagile Kharisma Utama, mendampingi klien migrasi Maximo 7 ke 9. Di luar itu, saya membangun aplikasi web end-to-end, dari frontend hingga backend, lewat KM DevWorks Agency."
   },
   vision: {

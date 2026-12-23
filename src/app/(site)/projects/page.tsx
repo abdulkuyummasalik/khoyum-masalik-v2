@@ -8,16 +8,13 @@ import { getProjects, getSections } from "@/lib/content";
 import { listPageEnabled } from "@/lib/sections";
 import { notFound } from "next/navigation";
 import { rowTitle, yearOf } from "@/lib/format";
-import { absUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { breadcrumbLd, collectionPageLd } from "@/lib/jsonld";
+import { PAGE_META } from "@/lib/page-meta";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = pageMetadata({
-  title: "Semua Proyek",
-  description: "Kumpulan proyek aplikasi web, sistem kustom, dan backend karya Khoyum Masalik, lengkap dengan studi kasus dan teknologi yang dipakai.",
-  path: "/projects",
-});
+export const metadata: Metadata = pageMetadata(PAGE_META.projects);
 
 export default async function ProjectsPage() {
   if (!listPageEnabled(await getSections(), "projects")) notFound();
@@ -37,14 +34,7 @@ export default async function ProjectsPage() {
       <JsonLd
         data={[
           breadcrumbLd([{ name: "Beranda", path: "/" }, { name: "Proyek", path: "/projects" }]),
-          {
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            name: "Semua proyek",
-            url: absUrl("/projects"),
-            isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },
-            hasPart: projects.slice(0, 12).map((p) => ({ "@type": "CreativeWork", name: p.title, url: absUrl(`/projects/${p.slug}`) })),
-          },
+          collectionPageLd({ path: "/projects", name: "Semua proyek", description: PAGE_META.projects.description, parts: projects.map((p) => ({ name: rowTitle(p.title as string), path: `/projects/${p.slug}` })) }),
         ]}
       />
       <div className="bg-ink pb-24 pt-32 text-paper md:pb-36 md:pt-44">

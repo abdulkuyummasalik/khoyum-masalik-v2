@@ -51,7 +51,7 @@ export async function Kontak({ index = 10 }: { index?: number } = {}) {
         <ul className="mt-14 flex flex-wrap gap-3 border-t border-ink/30 pt-8">
           {socials.map((s) => (
             <li key={s.key}>
-              <Button href={s.href} variant="ghost-l" arrow={false} target="_blank" rel="noopener noreferrer">
+              <Button href={s.href} variant="ghost-l" arrow={false} target="_blank" rel={s.key === "whatsapp" ? "noopener noreferrer" : "me noopener noreferrer"}>
                 {s.label} <span aria-hidden>↗</span>
               </Button>
             </li>

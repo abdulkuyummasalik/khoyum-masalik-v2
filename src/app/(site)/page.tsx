@@ -11,7 +11,9 @@ import { Sertifikat } from "@/components/sections/Sertifikat";
 import { Tentang } from "@/components/sections/Tentang";
 import { Testimoni } from "@/components/sections/Testimoni";
 import { Tulisan } from "@/components/sections/Tulisan";
-import { getLanding, getSections } from "@/lib/content";
+import { getExperience, getLanding, getSections, getSkills } from "@/lib/content";
+import { entitiesFromExperience, organizationLd, personLd, profilePageLd, websiteLd } from "@/lib/jsonld";
+import { resolveSocials, sameAsFrom } from "@/lib/socials";
 import { activeSections, type SectionId } from "@/lib/sections";
 import { SITE } from "@/lib/site";
 
@@ -25,34 +27,28 @@ const SECTIONS: Record<Exclude<SectionId, "beranda">, (p: { index?: number }) =>
 const WITH_PLACEHOLDER = new Set<string>(["tentang", "keahlian", "karya", "pengalaman", "layanan", "kontak"]);
 
 export default async function Home() {
-  const [landing, sectionsDoc] = await Promise.all([getLanding(), getSections()]);
+  const [landing, sectionsDoc, experience, skills] = await Promise.all([getLanding(), getSections(), getExperience(), getSkills()]);
+  const ent = entitiesFromExperience(experience);
+  const email = landing.contact?.email || landing.hero?.email || SITE.email;
+  const knowsAbout = [...SITE.knowsAbout, ...(skills.skills ?? []).map((s) => s.title ?? "")];
   // Urutan & status aktif dari settings/sections (Hero selalu pertama, Kontak selalu terakhir).
   const rest = activeSections(sectionsDoc).filter((s) => s.id !== "beranda") as (ReturnType<typeof activeSections>[number] & { id: Exclude<SectionId, "beranda"> })[];
   return (
     <>
       <JsonLd
         data={[
-          {
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            "@id": `${SITE.url}/#website`,
-            url: SITE.url,
-            name: SITE.name,
-            description: SITE.description,
-            inLanguage: "id-ID",
-            publisher: { "@id": `${SITE.url}/#person` },
-          },
-          {
-            "@context": "https://schema.org",
-            "@type": "ProfilePage",
-            "@id": `${SITE.url}/#profile`,
-            url: SITE.url,
-            name: `${SITE.name} — ${SITE.jobTitle}`,
-            inLanguage: "id-ID",
-            isPartOf: { "@id": `${SITE.url}/#website` },
-            mainEntity: { "@id": `${SITE.url}/#person` },
-          },
-        ]}
+          websiteLd(),
+          personLd({
+            image: landing.hero?.avatarUrl || "/logo-face.png",
+            email,
+            sameAs: sameAsFrom(resolveSocials(landing)),
+            knowsAbout,
+            worksFor: ent.worksFor,
+            alumniOf: ent.alumniOf,
+          }),
+          profilePageLd(),
+          organizationLd(ent.organization),
+        ].filter(Boolean)}
       />
       <Hero hero={landing.hero ?? {}} />
       {rest.map((sec, i) => {

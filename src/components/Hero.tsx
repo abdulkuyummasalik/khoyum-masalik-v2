@@ -3,7 +3,7 @@ import { HeroPortrait } from "@/components/HeroPortrait";
 import { Button } from "@/components/ui/Button";
 import { VelocityMarquee } from "@/components/ui/VelocityMarquee";
 import type { Landing } from "@/lib/content";
-import { HERO_DEFAULTS as D, SITE } from "@/lib/site";
+import { HERO_DEFAULTS as D, NAMES, SITE } from "@/lib/site";
 
 const NAME_SIZE = "text-[clamp(96px,22vw,320px)] tracking-[0.012em]";
 
@@ -48,7 +48,8 @@ export function Hero({ hero }: { hero: NonNullable<Landing["hero"]> }) {
       />
 
       <HeroMotion className="relative flex flex-1 flex-col">
-        <h1 aria-label={`${first} ${last}`} className="sr-only">{`${first} ${last}`}</h1>
+        <h1 className="sr-only">{`${NAMES.primary} (${NAMES.display})`}</h1>
+        <p className="sr-only">{SITE.intro}</p>
 
         <div className="relative mx-auto mt-24 flex w-full max-w-[1440px] flex-1 flex-col items-center md:mt-28" style={{ minHeight: "min(70svh, 760px)" }}>
           {/* Nama belakang */}
@@ -60,7 +61,7 @@ export function Hero({ hero }: { hero: NonNullable<Landing["hero"]> }) {
             data-parallax="mid"
             className="pointer-events-none absolute bottom-0 left-1/2 z-10 aspect-[531/708] h-[72%] -translate-x-1/2 md:h-[96%]"
           >
-            <HeroPortrait src={portrait} alt={`Foto ${first} ${last}, ${role}`} />
+            <HeroPortrait src={portrait} alt={`Foto ${NAMES.primary}, ${role}`} />
             <div className="absolute inset-x-0 bottom-0 h-1/6 bg-gradient-to-t from-ink to-transparent" aria-hidden />
           </div>
           {/* Nama depan */}

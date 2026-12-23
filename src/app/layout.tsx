@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { preconnect } from "react-dom";
 import { getLanding } from "@/lib/content";
-import { resolveSocials, sameAsFrom } from "@/lib/socials";
-import { ACCENTS, SITE } from "@/lib/site";
+import { cmsSeo } from "@/lib/seo";
+import { ACCENTS, NAMES, SITE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const anton = Anton({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-anton" });
@@ -23,13 +23,13 @@ const jakarta = Plus_Jakarta_Sans({
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: "500", display: "swap", variable: "--font-jetbrains" });
 
 const baseMetadata: Metadata = {
-  metadataBase: new URL(SITE.url),
-  title: { default: SITE.homeTitle, template: `%s — ${SITE.name}` },
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE.homeTitle, template: `%s | ${NAMES.primary}` },
   description: SITE.description,
-  applicationName: SITE.name,
-  authors: [{ name: SITE.name, url: SITE.url }],
-  openGraph: { type: "website", locale: SITE.locale, siteName: SITE.name, url: SITE.url, images: ["/og-default.png"] },
-  twitter: { card: "summary_large_image", images: ["/og-default.png"] },
+  applicationName: NAMES.primary,
+  authors: [{ name: NAMES.primary, url: SITE_URL }],
+  openGraph: { type: "website", locale: SITE.locale, siteName: NAMES.primary, url: SITE_URL },
+  twitter: { card: "summary_large_image" },
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -40,27 +40,28 @@ const baseMetadata: Metadata = {
     ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
-  creator: SITE.name,
+  creator: NAMES.primary,
   category: "technology",
   formatDetection: { telephone: false, email: false, address: false },
-  alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/blog/feed.xml", title: `Tulisan — ${SITE.name}` }] } },
-  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } } : {}),
+  alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/blog/feed.xml", title: `Tulisan — ${NAMES.primary}` }] } },
+  // Verifikasi Bing opsional (Google sudah terverifikasi lewat properti Domain). Dirender hanya bila env terisi.
+  ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { verification: { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } } } : {}),
   // Preview/branch deployment Vercel tidak boleh terindeks.
   ...(process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production" ? { robots: { index: false, follow: false } } : {}),
 };
 
-/** SEO bawaan situs dapat diubah dari admin (settings/landing.seo); kosong → konstanta SITE. */
+/** SEO bawaan situs dapat diubah dari admin (settings/landing.seo); kosong → konstanta SITE. Gambar OG: file opengraph-image per halaman, kecuali CMS menetapkan ogImage sendiri. */
 export async function generateMetadata(): Promise<Metadata> {
   const seo = (await getLanding()).seo ?? {};
-  const title = seo.title?.trim() || SITE.homeTitle;
-  const description = seo.description?.trim() || SITE.description;
-  const og = /^https?:\/\//.test(seo.ogImage?.trim() ?? "") ? (seo.ogImage as string).trim() : "/og-default.png";
+  const title = cmsSeo(seo.title, SITE.homeTitle);
+  const description = cmsSeo(seo.description, SITE.description);
+  const ogUrl = /^https?:\/\//.test(seo.ogImage?.trim() ?? "") ? (seo.ogImage as string).trim() : null;
   return {
     ...baseMetadata,
-    title: { default: title, template: `%s — ${SITE.name}` },
+    title: { default: title, template: `%s | ${NAMES.primary}` },
     description,
-    openGraph: { ...baseMetadata.openGraph, title, description, images: [og] },
-    twitter: { ...baseMetadata.twitter, title, description, images: [og] },
+    openGraph: { ...baseMetadata.openGraph, title, description, ...(ogUrl ? { images: [ogUrl] } : {}) },
+    twitter: { ...baseMetadata.twitter, title, description, ...(ogUrl ? { images: [ogUrl] } : {}) },
   };
 }
 
@@ -71,29 +72,9 @@ const accentScript = `try{var P=/^\\/(admin|login)(\\/|$)/.test(location.pathnam
   Object.keys(ACCENTS),
 )}.indexOf(a)>-1&&a!=='signal')document.documentElement.setAttribute('data-accent',a);if(!P&&!sessionStorage.getItem('km-pre')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.setAttribute('data-preload','1')}catch(e){}`;
 
-const personLd = (sameAs: string[]) => ({
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": `${SITE.url}/#person`,
-  name: SITE.name,
-  alternateName: "Abdul Kuyum Masalik",
-  jobTitle: SITE.jobTitle,
-  description: SITE.description,
-  url: SITE.url,
-  image: { "@type": "ImageObject", url: `${SITE.url}/logo-face.png`, width: 512, height: 512 },
-  email: `mailto:${SITE.email}`,
-  address: { "@type": "PostalAddress", addressLocality: "Bogor", addressCountry: "ID" },
-  worksFor: { "@type": "Organization", name: "PT. Anagile Kharisma Utama" },
-  alumniOf: { "@type": "EducationalOrganization", name: "SMK Wikrama Bogor" },
-  knowsAbout: SITE.knowsAbout,
-  sameAs,
-});
-
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Gambar proyek datang dari Cloudinary: buka koneksi lebih awal. Gambar artikel/galeri bawaan ada di /content.
   preconnect("https://res.cloudinary.com");
-  // sameAs mengikuti data CMS yang sama dengan tombol sosial (lib/socials.ts).
-  const sameAs = sameAsFrom(resolveSocials(await getLanding()));
   return (
     <html
       lang="id"
@@ -102,10 +83,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: accentScript }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd(sameAs)).replace(/</g, "\\u003c") }}
-        />
       </head>
       <body>
         <a
