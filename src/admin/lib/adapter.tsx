@@ -9,6 +9,12 @@ export type Op = { type: "set"; path: string; data: Doc; merge?: boolean } | { t
 
 export const MAX_BATCH = 400;
 
+/**
+ * Baris dari dokumen Firestore. `id` SELALU ID dokumen, ditaruh terakhir: data lama punya field `id` sendiri (angka 1, 2, 3)
+ * yang kalau menimpa ID dokumen membuat hapus/ubah/reset mengenai path yang salah.
+ */
+export const rowOf = (id: string, data: Doc): Row => ({ ...data, id });
+
 export interface AdminData {
   list(col: string): Promise<Row[]>;
   get(path: string): Promise<Doc | null>;

@@ -42,7 +42,8 @@ export function parseValue(v: FsValue | undefined): unknown {
 function parseDoc<T>(d: FsDoc): T & { id: string } {
   const data: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(d.fields ?? {})) data[k] = parseValue(v);
-  return { id: d.name.split("/").pop() as string, ...(d.updateTime ? { updateTime: d.updateTime } : {}), ...data } as T & { id: string };
+  // `id` terakhir: data lama punya field `id` sendiri (angka) yang tidak boleh menimpa ID dokumen.
+  return { ...data, ...(d.updateTime ? { updateTime: d.updateTime } : {}), id: d.name.split("/").pop() as string } as T & { id: string };
 }
 
 /**

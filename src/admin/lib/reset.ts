@@ -29,6 +29,8 @@ export async function countExisting(data: AdminData, cols: readonly DataCollecti
 /**
  * Hapus SEMUA dokumen di tiap koleksi lalu tulis ulang dari data bawaan (setDoc, ID deterministik, aman diulang).
  * Hapus dan tulis dibagi batch ≤ 400 operasi. Kegagalan satu koleksi tidak menghentikan koleksi lain.
+ * Daftar dokumen dibaca ulang tepat sebelum menghapus (daftar dari dialog bisa usang), dan setelah menulis diperiksa:
+ * dokumen di luar data bawaan yang masih tersisa dihapus lagi; bila tetap ada, koleksi dilaporkan gagal (bukan "berhasil").
  */
 export async function runReset(
   data: AdminData,
@@ -39,11 +41,14 @@ export async function runReset(
 ): Promise<ResetProgress[]> {
   const results: ResetProgress[] = [];
   for (const c of cols) {
-    const ids = existing[c] ?? [];
     const docs = fresh[c];
+    const keep = new Set(docs.map((d) => d.id));
+    let ids = existing[c] ?? [];
     const p: ResetProgress = { collection: c, status: "running", toDelete: ids.length, deleted: 0, toWrite: docs.length, written: 0 };
     onProgress({ ...p });
     try {
+      ids = [...new Set([...ids, ...(await data.list(c)).map((r) => r.id)])];
+      p.toDelete = ids.length;
       for (const part of chunk(ids)) {
         await data.commit(part.map((id): Op => ({ type: "delete", path: `${c}/${id}` })));
         p.deleted += part.length;
@@ -55,10 +60,25 @@ export async function runReset(
         p.written += part.length;
         onProgress({ ...p });
       }
+      // Verifikasi: tidak boleh ada dokumen lama yang tersisa.
+      for (let pass = 0; pass < 2; pass++) {
+        const stale = (await data.list(c)).map((r) => r.id).filter((id) => !keep.has(id));
+        if (!stale.length) break;
+        p.toDelete += stale.length;
+        for (const part of chunk(stale)) {
+          await data.commit(part.map((id): Op => ({ type: "delete", path: `${c}/${id}` })));
+          p.deleted += part.length;
+        }
+      }
+      const left = (await data.list(c)).filter((r) => !keep.has(r.id)).length;
+      if (left) throw Object.assign(new Error("stale"), { code: "stale", left });
       p.status = "done";
     } catch (e) {
       p.status = "error";
-      p.error = (e as { code?: string })?.code === "permission-denied" ? "Ditolak aturan Firestore (izin)." : "Gagal; coba ulang (aman diulang).";
+      const code = (e as { code?: string })?.code;
+      p.error = code === "permission-denied" ? "Ditolak aturan Firestore (izin)."
+        : code === "stale" ? `Masih ada ${(e as unknown as { left: number }).left} dokumen lama yang tidak bisa dihapus; hapus manual di Firebase Console.`
+        : "Gagal; coba ulang (aman diulang).";
     }
     onProgress({ ...p });
     results.push({ ...p });

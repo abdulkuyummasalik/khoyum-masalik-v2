@@ -107,7 +107,7 @@ describe("tanggal & skills", () => {
 import { normalizeWhatsapp, parseCv, splitHeadline, whatsappToInput } from "@/admin/lib/profile";
 import { chunk, runReset } from "@/admin/lib/reset";
 import { buildFreshData } from "@/lib/fresh-data";
-import { MAX_BATCH, type AdminData, type Op } from "@/admin/lib/adapter";
+import { MAX_BATCH, rowOf, type AdminData, type Op } from "@/admin/lib/adapter";
 
 describe("profil", () => {
   it("whatsapp", () => {
@@ -131,14 +131,21 @@ describe("profil", () => {
   });
 });
 
-function fakeAdapter(existing: Record<string, string[]>, failOn?: string) {
+/** Adapter tiruan berstatus: hapus/tulis memengaruhi list(). `ghost` = ID yang tidak pernah bisa dihapus. */
+function fakeAdapter(existing: Record<string, string[]>, failOn?: string, ghost?: string) {
   const batches: Op[][] = [];
+  const store = new Map<string, Set<string>>(Object.entries(existing).map(([c, ids]) => [c, new Set(ids)]));
   const data = {
-    list: async (c: string) => (existing[c] ?? []).map((id) => ({ id })),
+    list: async (c: string) => [...(store.get(c) ?? [])].map((id) => ({ id })),
     commit: async (ops: Op[]) => {
       if (ops.length > MAX_BATCH) throw new Error("terlalu besar");
       if (failOn && ops.some((o) => o.path.startsWith(`${failOn}/`))) throw Object.assign(new Error("x"), { code: "permission-denied" });
       batches.push(ops);
+      for (const o of ops) {
+        const [c, id] = o.path.split("/");
+        if (!store.has(c)) store.set(c, new Set());
+        if (o.type === "delete") { if (id !== ghost) store.get(c)!.delete(id); } else store.get(c)!.add(id);
+      }
     },
   } as unknown as AdminData;
   return { data, batches };
@@ -173,6 +180,37 @@ describe("reset data (adapter tiruan, tanpa Firestore)", () => {
     expect(res[0].status).toBe("error");
     expect(res[0].error).toMatch(/izin/);
     expect(res[1].status).toBe("done");
+  });
+  it("dokumen lama yang tidak ada di daftar dialog (usang) tetap dihapus", async () => {
+    const { data, batches } = fakeAdapter({ experience: ["acak-1", "acak-2"] });
+    const res = await runReset(data, ["experience"], {}, () => {}); // dialog menganggap koleksi kosong
+    expect(res[0].status).toBe("done");
+    expect(batches.flat().filter((o) => o.type === "delete").map((o) => o.path).sort()).toEqual(["experience/acak-1", "experience/acak-2"]);
+    expect([...(await data.list("experience"))].every((r) => /^0\d-/.test(r.id))).toBe(true);
+  });
+  it("dokumen lama yang gagal dihapus membuat koleksi dilaporkan gagal, bukan berhasil", async () => {
+    const { data } = fakeAdapter({ blog: ["lama-1"] }, undefined, "lama-1");
+    const res = await runReset(data, ["blog"], { blog: ["lama-1"] }, () => {});
+    expect(res[0].status).toBe("error");
+    expect(res[0].error).toMatch(/1 dokumen lama/);
+  });
+  it("data lama dengan field `id` sendiri (angka) tidak menimpa ID dokumen; reset menghapus path yang benar", async () => {
+    expect(rowOf("0BxFRFgU30o8lS1P8wJg", { id: 1, company: "x" })).toEqual({ id: "0BxFRFgU30o8lS1P8wJg", company: "x" });
+    const store = new Map<string, Record<string, unknown>>([["0BxFRFgU30o8lS1P8wJg", { id: 1 }], ["acak-2", { id: 2 }]]);
+    const deleted: string[] = [];
+    const data = {
+      list: async () => [...store].map(([id, d]) => rowOf(id, d)),
+      commit: async (ops: Op[]) => {
+        for (const o of ops) {
+          const id = o.path.split("/")[1];
+          if (o.type === "delete") { deleted.push(o.path); store.delete(id); } else store.set(id, o.data);
+        }
+      },
+    } as unknown as AdminData;
+    const res = await runReset(data, ["experience"], {}, () => {});
+    expect(res[0].status).toBe("done");
+    expect(deleted.sort()).toEqual(["experience/0BxFRFgU30o8lS1P8wJg", "experience/acak-2"]);
+    expect([...store.keys()].every((k) => /^0\d-/.test(k))).toBe(true);
   });
   it("idempoten: dijalankan dua kali menulis dokumen yang sama", async () => {
     const a = fakeAdapter({});
