@@ -2,7 +2,7 @@
 // Pengikat efek berbasis atribut data-m (lihat docs/MOTION.md). Dipanggil MotionRoot di dalam gsap.context sehingga
 // semua tween/ScrollTrigger otomatis dibersihkan. Hanya transform dan opacity (clip-path hanya pada reveal gambar sekali jalan).
 import type { GsapKit } from "@/lib/gsap-client";
-import { DUR, EASE, STAGGER, isBelowFold, type MotionMode } from "@/lib/motion";
+import { DUR, EASE, LAYERS, STAGGER, isBelowFold, type MotionMode } from "@/lib/motion";
 import { onFirstInput } from "@/lib/motion-input";
 
 export type Kit = GsapKit & { mode: Exclude<MotionMode, "off">; cleanups: (() => void)[] };
@@ -13,32 +13,71 @@ const wc = (el: HTMLElement, on: boolean, prop = "transform") => {
   el.style.willChange = on ? prop : "auto";
 };
 
+// ── Parallax berlapis: SATU timeline ScrollTrigger (scrub) per section ────────────────────────────────────
+// Setiap elemen `[data-layer]` (lihat lib/layer-attrs.ts) punya depth/x/rotate/scale/fade. Hero bergerak dari posisi
+// rapat (progress 0) menjadi terpisah ("exploded"); section lain bergerak simetris di sekitar posisi aslinya.
+const num = (el: HTMLElement, key: string) => parseFloat(el.dataset[key] ?? "") || 0;
+
+const layered = (host: HTMLElement, k: Kit, kind: "hero" | "section") => {
+  const { gsap } = k;
+  const els = gsap.utils.toArray<HTMLElement>(host.querySelectorAll("[data-layer]"));
+  if (!els.length || LAYERS.intensity <= 0) return;
+  const I = LAYERS.intensity;
+  const dy = kind === "hero" ? LAYERS.hero : LAYERS.section;
+  const isHero = kind === "hero";
+  const tl = gsap.timeline({
+    defaults: { ease: "none", duration: 1 },
+    scrollTrigger: {
+      trigger: host,
+      start: isHero ? "top top" : "top bottom",
+      end: "bottom top",
+      scrub: LAYERS.scrub,
+      invalidateOnRefresh: true,
+      onToggle: (s) => els.forEach((l) => wc(l, s.isActive)),
+    },
+  });
+  els.forEach((el) => {
+    const d = num(el, "depth");
+    const x = num(el, "x");
+    const rot = num(el, "rot");
+    const sc = num(el, "scale");
+    const fade = num(el, "fade");
+    // Hero: 0 → nilai akhir. Section: -nilai → +nilai (posisi asli di tengah lintasan).
+    const from: gsap.TweenVars = {};
+    const to: gsap.TweenVars = {};
+    const span = (v: () => number) => ({ from: () => (isHero ? 0 : -v()), to: v });
+    if (d) {
+      const p = span(() => d * dy * I * vh());
+      from.y = p.from;
+      to.y = p.to;
+    }
+    if (x) {
+      const p = span(() => x * LAYERS.x * I * window.innerWidth);
+      from.x = p.from;
+      to.x = p.to;
+    }
+    if (rot) {
+      from.rotation = isHero ? 0 : -rot * I;
+      to.rotation = rot * I;
+    }
+    if (sc) {
+      from.scale = isHero ? 1 : 1 - (sc * I) / 2;
+      to.scale = isHero ? 1 + sc * I : 1 + (sc * I) / 2;
+    }
+    if (Object.keys(to).length) tl.fromTo(el, from, to, 0);
+    // Hero memudar keluar sepanjang scroll; section memudar masuk di 40% pertama.
+    if (fade) tl.fromTo(el, { opacity: isHero ? 1 : 1 - fade }, { opacity: isHero ? 1 - fade : 1, duration: isHero ? 1 : 0.4 }, 0);
+  });
+};
+
 // ── Hero: parallax berlapis + tilt (koreografi masuk = CSS murni, lihat globals.css "m-in-*") ───────────────
 const hero: Binder = (el, k) => {
   const { gsap, mode } = k;
   if (mode !== "full") return;
-  const pick = (s: string) => gsap.utils.toArray<HTMLElement>(el.querySelectorAll(s));
-  const layer = (n: string) => pick(`[data-m-layer="${n}"]`);
-
-  // Parallax berlapis (scrub). Nilai relatif tinggi viewport; lapisan lambat (glow, nama belakang) vs cepat (nama depan).
-  const layers = [...layer("glow"), ...layer("back"), ...layer("mid"), ...layer("front"), ...layer("copy"), ...layer("marquee")];
-  const trigger = {
-    trigger: el,
-    start: "top top",
-    end: "bottom top",
-    scrub: true,
-    invalidateOnRefresh: true,
-    onToggle: (s: { isActive: boolean }) => layers.forEach((l) => wc(l, s.isActive)),
-  };
-  gsap.to(layer("glow"), { y: () => vh() * 0.16, scale: 1.12, ease: "none", scrollTrigger: trigger });
-  gsap.to(layer("back"), { y: () => -vh() * 0.06, ease: "none", scrollTrigger: trigger });
-  gsap.to(layer("mid"), { y: () => -vh() * 0.12, scale: 1.06, ease: "none", scrollTrigger: trigger });
-  gsap.to(layer("front"), { y: () => -vh() * 0.22, ease: "none", scrollTrigger: trigger });
-  gsap.to(layer("copy"), { y: () => -vh() * 0.05, ease: "none", scrollTrigger: trigger });
-  gsap.to(layer("marquee"), { y: () => -vh() * 0.03, ease: "none", scrollTrigger: trigger });
+  layered(el, k, "hero");
 
   // Tilt portrait halus mengikuti kursor (±3°), ber-lerp lewat quickTo. Hanya mouse; berhenti setelah hero keluar layar.
-  const tilt = pick("[data-m-tilt]")[0];
+  const tilt = gsap.utils.toArray<HTMLElement>(el.querySelectorAll("[data-m-tilt]"))[0];
   if (tilt) {
     gsap.set(tilt, { transformPerspective: 900, transformOrigin: "50% 100%" });
     const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: "power3.out" });
@@ -51,6 +90,11 @@ const hero: Binder = (el, k) => {
     window.addEventListener("pointermove", move, { passive: true });
     k.cleanups.push(() => window.removeEventListener("pointermove", move));
   }
+};
+
+/** Section dengan lapisan (data-m="layers"): satu timeline; hanya desktop (HP memakai mesin ringan). */
+const layers: Binder = (el, k) => {
+  if (k.mode === "full") layered(el, k, "section");
 };
 
 // ── Gambar: parallax di dalam bingkai + reveal sekali jalan ─────────────────────────────────────────
@@ -197,7 +241,7 @@ const rise: Binder = (el, k) => {
   );
 };
 
-const BINDERS: Record<string, Binder> = { hero, pimg, words, reveal, stack, timeline, rise };
+const BINDERS: Record<string, Binder> = { hero, layers, pimg, words, reveal, stack, timeline, rise };
 
 /** Pasang efek pada elemen `[data-m]` yang belum terikat di bawah `root`; elemen yang diikat dicatat di `bound`. */
 export function bindTree(root: ParentNode, k: Kit, bound: HTMLElement[]) {

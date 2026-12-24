@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { ParallaxLayer } from "@/components/motion/ParallaxLayer";
+import { layerAttrs } from "@/lib/layer-attrs";
 import { Button } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Topbar } from "@/components/ui/Topbar";
@@ -13,18 +15,23 @@ export async function Pengalaman({ index = 4 }: { index?: number } = {}) {
   const cv = cvUrl(landing);
 
   return (
-    <section id="pengalaman" className="bg-paper py-24 text-ink md:py-36">
-      <div className="container-km">
+    <section id="pengalaman" data-m="layers" className="relative overflow-clip bg-paper py-24 text-ink md:py-36">
+      <ParallaxLayer decor depth={0.55} rotate={-30} lite className="absolute -left-28 top-24 h-[380px] w-[380px] rounded-full border border-ink/10" />
+      <div className="container-km relative">
         <Topbar index={index} label="Pengalaman" meta={rows.length ? `${rows.length} catatan` : undefined} tone="light" />
         <div className="mt-12 flex flex-col gap-8 md:mt-16 md:flex-row md:items-end md:justify-between">
-          <SplitHeading
-            parts={[{ text: "Jejak" }, { text: "karier", kind: "mark" }]}
-            className="text-[clamp(3.5rem,10.8vw,156px)]"
-          />
+          <ParallaxLayer depth={0.25} lite>
+            <SplitHeading
+              parts={[{ text: "Jejak" }, { text: "karier", kind: "mark" }]}
+              className="text-[clamp(3.5rem,10.8vw,156px)]"
+            />
+          </ParallaxLayer>
           {cv && (
-            <Button href={cv} variant="ink" large target="_blank" rel="noopener noreferrer" className="shrink-0 self-start md:self-auto">
-              Unduh CV
-            </Button>
+            <ParallaxLayer depth={-0.25} className="shrink-0 self-start md:self-auto">
+              <Button href={cv} variant="ink" large target="_blank" rel="noopener noreferrer">
+                Unduh CV
+              </Button>
+            </ParallaxLayer>
           )}
         </div>
 
@@ -38,7 +45,7 @@ export async function Pengalaman({ index = 4 }: { index?: number } = {}) {
           {rows.length ? (
             rows.map((e) => (
               <li key={e.id} data-m-row className="relative grid grid-cols-[72px_1fr] items-center gap-x-5 gap-y-2 border-b border-paper-line py-7 md:grid-cols-[72px_1fr_auto] md:gap-x-8 md:py-9">
-                <div data-m-logo className="relative grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-2xl border border-paper-line bg-white">
+                <div data-m-logo {...layerAttrs({ depth: -0.12 })} className="relative grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-2xl border border-paper-line bg-white">
                   {e.logo ? (
                     <Image src={e.logo} alt={`Logo ${e.company}`} width={72} height={72} loading="lazy" className="h-full w-full object-contain p-2" />
                   ) : (

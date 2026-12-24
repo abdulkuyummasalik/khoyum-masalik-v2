@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ParallaxLayer } from "@/components/motion/ParallaxLayer";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Tag } from "@/components/ui/Chip";
 import { Topbar } from "@/components/ui/Topbar";
@@ -23,13 +24,16 @@ export async function Layanan({ index = 5 }: { index?: number } = {}) {
   const panels: Panel[] = (fromCms.length ? fromCms : [...SERVICES]).slice(0, 8);
 
   return (
-    <section id="layanan" className="bg-ink py-24 md:py-36">
-      <div className="container-km">
+    <section id="layanan" data-m="layers" className="relative overflow-clip bg-ink py-24 md:py-36">
+      <ParallaxLayer decor depth={-0.5} rotate={30} lite className="absolute -right-28 top-16 h-[360px] w-[360px] rounded-full border border-signal/25" />
+      <div className="container-km relative">
         <Topbar index={index} label="Layanan" meta="Apa yang bisa saya bantu" />
-        <SplitHeading
-          parts={[{ text: "Layanan" }, { text: "saya", kind: "serif" }]}
-          className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
-        />
+        <ParallaxLayer depth={0.28} lite>
+          <SplitHeading
+            parts={[{ text: "Layanan" }, { text: "saya", kind: "serif" }]}
+            className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
+          />
+        </ParallaxLayer>
         <ul data-m="stack" className="m-stack mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 md:mt-20">
           {panels.map((p, i) => (
             <li key={p.title} data-m-item style={{ "--i": i } as React.CSSProperties}>

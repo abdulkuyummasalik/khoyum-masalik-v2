@@ -1,3 +1,4 @@
+import { ParallaxLayer } from "@/components/motion/ParallaxLayer";
 import { ProjectRows, type ProjectRow } from "@/components/ProjectRows";
 import { Button } from "@/components/ui/Button";
 import { SplitHeading } from "@/components/ui/SplitHeading";
@@ -21,13 +22,16 @@ export async function Karya({ index = 3 }: { index?: number } = {}) {
   }));
 
   return (
-    <section id="karya" className="bg-ink py-24 md:py-36">
-      <div className="container-km">
+    <section id="karya" data-m="layers" className="relative overflow-clip bg-ink py-24 md:py-36">
+      <ParallaxLayer decor depth={-0.5} rotate={25} lite className="absolute -right-24 top-32 h-[320px] w-[320px] rounded-full border border-signal/30" />
+      <div className="container-km relative">
         <Topbar index={index} label="Karya" meta={rows.length ? `${rows.length} proyek terpilih` : undefined} />
-        <SplitHeading
-          parts={[{ text: "Proyek" }, { text: "pilihan", kind: "serif" }]}
-          className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
-        />
+        <ParallaxLayer depth={0.32} lite>
+          <SplitHeading
+            parts={[{ text: "Proyek" }, { text: "pilihan", kind: "serif" }]}
+            className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
+          />
+        </ParallaxLayer>
         <div className="mt-12 md:mt-20">
           {rows.length ? (
             <ProjectRows rows={rows} />

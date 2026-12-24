@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { ParallaxLayer } from "@/components/motion/ParallaxLayer";
 import { SplitHeading } from "@/components/ui/SplitHeading";
 import { Topbar } from "@/components/ui/Topbar";
 import { cvDownloadUrl, cvUrl, getCertificates, getLanding } from "@/lib/content";
@@ -17,13 +18,16 @@ export async function Sertifikat({ index = 6 }: { index?: number } = {}) {
   if (!certs.length && !view) return null;
 
   return (
-    <section id="sertifikat" className="bg-paper py-24 text-ink md:py-36">
-      <div className="container-km">
+    <section id="sertifikat" data-m="layers" className="relative overflow-clip bg-paper py-24 text-ink md:py-36">
+      <ParallaxLayer decor depth={-0.5} rotate={30} lite className="absolute -right-28 top-20 h-[340px] w-[340px] rounded-full border border-ink/10" />
+      <div className="container-km relative">
         <Topbar index={index} label="Sertifikat & CV" meta={certs.length ? `${certs.length} sertifikat` : undefined} tone="light" />
-        <SplitHeading
-          parts={[{ text: "Sertifikat" }, { text: "& CV", kind: "italic" }]}
-          className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
-        />
+        <ParallaxLayer depth={0.28} lite>
+          <SplitHeading
+            parts={[{ text: "Sertifikat" }, { text: "& CV", kind: "italic" }]}
+            className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
+          />
+        </ParallaxLayer>
 
         {certs.length > 0 && (
           <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 md:mt-20">

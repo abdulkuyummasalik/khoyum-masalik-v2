@@ -2,7 +2,7 @@
 // Mesin ringan untuk layar sentuh / sempit ("lite"): tanpa GSAP/ScrollTrigger/Lenis (nol vendor JS di HP, TBT aman).
 // IntersectionObserver + Web Animations API + satu pendengar scroll ber-rAF. Hanya transform, opacity, dan clip-path sekali jalan.
 // Efeknya sama dengan versi GSAP untuk: reveal daftar, reveal gambar, kata terisi, garis timeline, "naik" Kontak.
-import { DUR, EASE, STAGGER, isBelowFold } from "@/lib/motion";
+import { DUR, EASE, LAYERS, STAGGER, isBelowFold } from "@/lib/motion";
 import { onFirstInput } from "@/lib/motion-input";
 
 type Cleanup = (() => void)[];
@@ -170,7 +170,42 @@ const rise = (el: HTMLElement, cleanups: Cleanup) => {
   cleanups.push(() => (el.style.transform = ""));
 };
 
-const BINDERS: Record<string, (el: HTMLElement, c: Cleanup) => void> = { reveal, stack: reveal, pimg, words, timeline, rise };
+/**
+ * Parallax berlapis versi HP: hanya elemen `[data-layer][data-lite]` (2-3 per section), hanya sumbu y, pergeseran kecil,
+ * tanpa rotasi/skala/fade. Hero: 0 → akhir (rapat lalu terpisah); section: simetris di sekitar posisi asli.
+ */
+const layers = (host: HTMLElement, cleanups: Cleanup) => {
+  const els = [...host.querySelectorAll<HTMLElement>("[data-layer][data-lite]")];
+  if (!els.length || LAYERS.intensity <= 0) return;
+  const isHero = host.dataset.m === "hero";
+  const depths = els.map((e) => parseFloat(e.dataset.depth ?? "") || 0);
+  let idle = 0;
+  addScrub(
+    host,
+    (vh) => {
+      const r = host.getBoundingClientRect();
+      const p = isHero ? clamp(-r.top / Math.max(1, r.height)) : clamp((vh - r.top) / (vh + r.height));
+      const t = isHero ? p : 2 * p - 1;
+      els.forEach((el, i) => {
+        el.style.willChange = "transform";
+        el.style.transform = `translate3d(0, ${(depths[i] * LAYERS.lite * LAYERS.intensity * vh * t).toFixed(1)}px, 0)`;
+      });
+      // will-change hanya selama bergerak: dilepas 180 ms setelah scroll berhenti.
+      clearTimeout(idle);
+      idle = window.setTimeout(() => els.forEach((el) => (el.style.willChange = "")), 180);
+    },
+    cleanups,
+  );
+  cleanups.push(() => {
+    clearTimeout(idle);
+    els.forEach((el) => {
+      el.style.transform = "";
+      el.style.willChange = "";
+    });
+  });
+};
+
+const BINDERS: Record<string, (el: HTMLElement, c: Cleanup) => void> = { reveal, stack: reveal, pimg, words, timeline, rise, layers, hero: layers };
 
 /** Pasang efek ringan; mengembalikan true bila ada binder untuk elemen ini. */
 export function bindLite(root: ParentNode, cleanups: Cleanup, bound: HTMLElement[]) {

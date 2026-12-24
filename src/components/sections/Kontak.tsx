@@ -1,4 +1,5 @@
 import { BackToTop, ContactDrawer, EmailCopy } from "@/components/ContactActions";
+import { ParallaxLayer } from "@/components/motion/ParallaxLayer";
 import { Button } from "@/components/ui/Button";
 import { AccentPicker } from "@/components/AccentPicker";
 import { SplitHeading } from "@/components/ui/SplitHeading";
@@ -15,16 +16,20 @@ export async function Kontak({ index = 10 }: { index?: number } = {}) {
   const formspreeId = landing.contact?.formspreeId;
 
   return (
-    <footer id="kontak" className="relative overflow-hidden bg-signal pb-10 pt-24 text-ink md:pt-32">
-      <div data-m="rise" className="container-km">
+    <footer id="kontak" data-m="layers" className="relative overflow-hidden bg-signal pb-10 pt-24 text-ink md:pt-32">
+      <ParallaxLayer decor depth={0.5} rotate={25} lite className="absolute -left-32 top-24 h-[520px] w-[520px] rounded-full border border-ink/10" />
+      <div data-m="rise" className="container-km relative">
         <Topbar index={index} label="Kontak" meta="Terbuka untuk diskusi" tone="signal" />
 
         <div className="mt-12 flex flex-col gap-10 md:mt-16 md:flex-row md:items-end md:justify-between">
-          <SplitHeading
-            parts={[{ text: "Ayo" }, { text: "ngobrol.", kind: "italic" }]}
-            className="text-[clamp(5rem,17vw,260px)] leading-[0.85]"
-          />
+          <ParallaxLayer depth={0.18} lite>
+            <SplitHeading
+              parts={[{ text: "Ayo" }, { text: "ngobrol.", kind: "italic" }]}
+              className="text-[clamp(5rem,17vw,260px)] leading-[0.85]"
+            />
+          </ParallaxLayer>
           {wa && (
+            <ParallaxLayer depth={-0.4} rotate={10} lite className="shrink-0">
             <a
               href={wa.href}
               target="_blank"
@@ -35,6 +40,7 @@ export async function Kontak({ index = 10 }: { index?: number } = {}) {
             >
               <span className="font-semibold">Hubungi saya <span aria-hidden>↗</span></span>
             </a>
+            </ParallaxLayer>
           )}
         </div>
 

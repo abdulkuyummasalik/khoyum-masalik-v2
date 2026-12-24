@@ -15,6 +15,7 @@ export function VelocityMarquee({
   speed = 70,
   className = "",
   layer,
+  layerProps,
   skew = false,
   drift = 0,
 }: {
@@ -24,6 +25,8 @@ export function VelocityMarquee({
   className?: string;
   /** Nama lapisan untuk parallax hero (data-m-layer). */
   layer?: string;
+  /** Atribut data-layer dari layerAttrs() untuk parallax berlapis. */
+  layerProps?: Record<string, string>;
   skew?: boolean;
   drift?: number;
 }) {
@@ -105,7 +108,7 @@ export function VelocityMarquee({
   }, [direction, speed, skew, drift]);
 
   return (
-    <div ref={root} data-m-layer={layer} className={`overflow-hidden ${className}`} role="presentation">
+    <div ref={root} data-m-layer={layer} {...layerProps} className={`overflow-hidden ${className}`} role="presentation">
       <div ref={track} className="flex w-max will-change-transform">
         <div className="flex shrink-0 items-center">{children}</div>
         <div className="flex shrink-0 items-center" aria-hidden>{children}</div>
