@@ -40,6 +40,7 @@ export function GalleryTiles({ tiles }: { tiles: Tile[] }) {
     <Link
       key={t.slug}
       href={`/gallery/${t.slug}`}
+      data-pt-title={t.title}
       onMouseEnter={() => setActive(t.slug)}
       onFocus={() => setActive(t.slug)}
       onBlur={() => setActive(null)}

@@ -24,12 +24,18 @@ export function MotionRoot() {
   // Mesin: dipilih sekali per masa pakai layout.
   useEffect(() => {
     const mode = motionMode();
+    // Tanda "mesin efek siap" untuk progres preloader (tugas nyata, lihat lib/preload-progress.ts).
+    const announce = () => {
+      document.documentElement.dataset.motionReady = "1";
+      window.dispatchEvent(new Event("km:motion-ready"));
+    };
     if (mode === "off") {
       engine.current = Promise.resolve(null);
       return;
     }
     if (mode === "lite") {
       engine.current = Promise.resolve({ kind: "lite" });
+      announce();
       return;
     }
     let dead = false;
@@ -63,11 +69,13 @@ export function MotionRoot() {
         };
         return { kind: "full" as const, gsap, ScrollTrigger };
       })();
+      engine.current.then(announce, announce);
     };
 
     // Tunggu browser idle supaya tidak menambah TBT saat dimuat.
-    const usedRic = "requestIdleCallback" in window;
-    const idle = usedRic ? window.requestIdleCallback(start, { timeout: 800 }) : window.setTimeout(start, 300);
+    // Saat preloader tampil, mesin dimuat segera (itu salah satu tugas progresnya); selain itu menunggu idle.
+    const usedRic = "requestIdleCallback" in window && html.dataset.preload !== "1";
+    const idle = usedRic ? window.requestIdleCallback(start, { timeout: 800 }) : window.setTimeout(start, html.dataset.preload === "1" ? 0 : 300);
     engine.current = Promise.resolve(null); // diganti start() saat idle; efek pengikat menunggunya
     return () => {
       dead = true;

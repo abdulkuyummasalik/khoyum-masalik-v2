@@ -44,6 +44,7 @@ export function ProjectRows({ rows }: { rows: ProjectRow[] }) {
           <li key={r.slug} data-m-item className="border-b border-line">
             <Link
               href={`/projects/${r.slug}`}
+              data-pt-title={r.title}
               data-cursor="LIHAT"
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}

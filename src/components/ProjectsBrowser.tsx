@@ -47,7 +47,7 @@ export function ProjectsBrowser({ items }: { items: ProjectCardData[] }) {
         <ul className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((p, idx) => (
             <li key={p.slug}>
-              <Link href={`/projects/${p.slug}`} data-cursor="LIHAT" className="group block rounded-[20px] outline-offset-8">
+              <Link href={`/projects/${p.slug}`} data-pt-title={p.title} data-cursor="LIHAT" className="group block rounded-[20px] outline-offset-8">
                 <ParallaxImage
                   className="aspect-[424/300] rounded-[20px] bg-ink-2 transition-shadow duration-300 group-hover:shadow-[0_0_0_3px_var(--signal)] group-focus-visible:shadow-[0_0_0_3px_var(--signal)]"
                   overlay={

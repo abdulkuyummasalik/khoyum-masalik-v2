@@ -32,7 +32,7 @@ export function GalleryBrowser({ items }: { items: GalleryCard[] }) {
       <ul className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
         {visible.map((g, i) => (
           <li key={g.slug} className="mb-6 break-inside-avoid">
-            <Link href={`/gallery/${g.slug}`} data-m="pimg" data-cursor="LIHAT" className="group relative block overflow-hidden rounded-3xl bg-ink-2 outline-offset-4 transition-shadow duration-300 hover:shadow-[0_0_0_3px_var(--signal)] focus-visible:shadow-[0_0_0_3px_var(--signal)]">
+            <Link href={`/gallery/${g.slug}`} data-pt-title={g.title} data-m="pimg" data-cursor="LIHAT" className="group relative block overflow-hidden rounded-3xl bg-ink-2 outline-offset-4 transition-shadow duration-300 hover:shadow-[0_0_0_3px_var(--signal)] focus-visible:shadow-[0_0_0_3px_var(--signal)]">
               <div className={`relative ${RATIOS[i % RATIOS.length]}`}>
                 <div className="m-pimg-inner">{g.src ? (<SafeImage
                   src={g.src}

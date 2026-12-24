@@ -32,7 +32,7 @@ export function BlogBrowser({ posts }: { posts: PostCardData[] }) {
       )}
 
       {first && (
-        <Link href={`/blog/${first.slug}`} data-cursor="BUKA" className="group mt-10 grid items-center gap-8 rounded-3xl md:mt-14 md:grid-cols-2 md:gap-10 xl:grid-cols-[minmax(0,640px)_minmax(0,1fr)] xl:gap-14">
+        <Link href={`/blog/${first.slug}`} data-pt-title={first.title} data-cursor="BUKA" className="group mt-10 grid items-center gap-8 rounded-3xl md:mt-14 md:grid-cols-2 md:gap-10 xl:grid-cols-[minmax(0,640px)_minmax(0,1fr)] xl:gap-14">
           <ParallaxImage
             className="aspect-[640/440] rounded-3xl bg-ink-2"
             overlay={first.tag ? <span className="label-mono absolute left-5 top-5 rounded-full bg-signal px-3.5 py-2 text-ink">{first.tag}</span> : undefined}
@@ -56,6 +56,7 @@ export function BlogBrowser({ posts }: { posts: PostCardData[] }) {
             <li key={p.slug} className="border-b border-line">
               <Link
                 href={`/blog/${p.slug}`}
+                data-pt-title={p.title}
                 data-cursor="BUKA"
                 className="group flex flex-wrap items-center gap-x-8 gap-y-2 py-6 text-paper transition-colors duration-300 hover:bg-signal hover:text-ink focus-visible:bg-signal focus-visible:text-ink md:-mx-6 md:min-h-[100px] md:flex-nowrap md:px-6"
               >
