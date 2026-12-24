@@ -240,11 +240,57 @@ html[data-hero-in] [data-m-layer="marquee"] { animation: m-in-bar 0.9s var(--m-e
 [data-m-row][data-dim] [data-m-logo] { scale: 0.84; }
 [data-m-row][data-lit] [data-m-logo] { border-color: var(--color-ink); box-shadow: 0 0 0 4px var(--signal); }
 
-/* Peralihan antar-section yang lembut: tepi atas section mengalir ke section sebelumnya (overlap tipis, sudut membulat).
-   Tidak mengubah warna latar sehingga kontras teks tetap. Hanya di beranda (.m-flow), hero dan section pertama setelahnya tidak. */
-.m-flow > section:not(#beranda):not(#beranda + section),
-.m-flow > footer { position: relative; border-radius: 2rem 2rem 0 0; margin-top: -2rem; }
-@media (min-width: 768px) {
-  .m-flow > section:not(#beranda):not(#beranda + section),
-  .m-flow > footer { border-radius: 3rem 3rem 0 0; margin-top: -3rem; }
+/* Latar antar-section melebur (Fase 13): tepi atas tiap section memuat gradien dari warna section sebelumnya ke warna sendiri
+   (ink / paper / signal), jadi pergantian warna mengalir, bukan potongan tegas. Pseudo-elemen di bawah konten (z-index -1) → kontras
+   teks tidak berubah. Pasangan ditentukan dari kelas bg-* sehingga tetap benar walau urutan section diubah di CMS. */
+.m-flow > :is(section, footer):not(#beranda) { position: relative; isolation: isolate; }
+.m-flow > :is(section, footer):not(#beranda)::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: clamp(72px, 11vh, 120px); z-index: -1; pointer-events: none; }
+.m-flow > .bg-ink + .bg-paper::before { background: linear-gradient(to bottom, var(--color-ink), color-mix(in srgb, var(--color-ink) 55%, transparent) 35%, color-mix(in srgb, var(--color-ink) 16%, transparent) 70%, transparent); }
+.m-flow > .bg-ink + .bg-signal::before { background: linear-gradient(to bottom, var(--color-ink), color-mix(in srgb, var(--color-ink) 55%, transparent) 35%, color-mix(in srgb, var(--color-ink) 16%, transparent) 70%, transparent); }
+.m-flow > .bg-paper + .bg-ink::before { background: linear-gradient(to bottom, var(--color-paper), color-mix(in srgb, var(--color-paper) 55%, transparent) 35%, color-mix(in srgb, var(--color-paper) 16%, transparent) 70%, transparent); }
+.m-flow > .bg-paper + .bg-signal::before { background: linear-gradient(to bottom, var(--color-paper), color-mix(in srgb, var(--color-paper) 55%, transparent) 35%, color-mix(in srgb, var(--color-paper) 16%, transparent) 70%, transparent); }
+.m-flow > .bg-signal + .bg-ink::before { background: linear-gradient(to bottom, var(--signal), color-mix(in srgb, var(--signal) 55%, transparent) 35%, color-mix(in srgb, var(--signal) 16%, transparent) 70%, transparent); }
+.m-flow > .bg-signal + .bg-paper::before { background: linear-gradient(to bottom, var(--signal), color-mix(in srgb, var(--signal) 55%, transparent) 35%, color-mix(in srgb, var(--signal) 16%, transparent) 70%, transparent); }
+
+/* ══ Fase 13: efek premium (lihat docs/MOTION.md) ══ */
+
+/* Transisi bersama: sampul detail memakai nama yang sama dengan bingkai kartu yang diklik (nama kartu dipasang saat klik). */
+.vt-cover { view-transition-name: vt-cover; }
+::view-transition-group(vt-cover) { animation-duration: 0.7s; animation-timing-function: var(--m-ease); overflow: clip; border-radius: 1.25rem; }
+::view-transition-old(vt-cover), ::view-transition-new(vt-cover) { height: 100%; width: 100%; object-fit: cover; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
+
+/* Tombol: teks bergulir + panah bergeser saat hover (hanya perangkat hover, bukan reduced-motion). Salinan teks lewat ::after
+   (data-label) dengan alt kosong supaya pembaca layar dan crawler tidak membaca dua kali. */
+.km-roll { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; }
+.km-roll > span { display: inline-block; }
+.km-roll::after { content: attr(data-label); content: attr(data-label) / ""; position: absolute; left: 0; top: 0; white-space: nowrap; transform: translateY(110%); }
+.km-arrow { display: inline-block; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .km-roll > span, .km-roll::after { transition: transform 0.35s var(--m-ease); }
+  .km-arrow { transition: translate 0.35s var(--m-ease); }
+  .km-btn:hover .km-roll > span, .km-btn:focus-visible .km-roll > span { transform: translateY(-110%); }
+  .km-btn:hover .km-roll::after, .km-btn:focus-visible .km-roll::after { transform: translateY(0); }
+  .km-btn:hover .km-arrow, .km-btn:focus-visible .km-arrow { translate: 5px 0; }
 }
+
+/* Kartu proyek: tilt 3D tipis + kilau mengikuti kursor (hanya pointer halus). Variabel diatur CardTilt (transform saja). */
+.km-shine { display: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-tilt] { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.5s var(--m-ease); }
+  [data-tilt][data-tilt-on] { transition: transform 0.12s linear; will-change: transform; }
+  .km-shine { display: block; position: absolute; left: 0; top: 0; z-index: 2; width: 75%; aspect-ratio: 1; border-radius: 9999px; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, rgb(255 255 255 / 0.3), transparent); transform: translate3d(calc(var(--sx, 50%) - 50%), calc(var(--sy, 50%) - 50%), 0); transition: opacity 0.3s ease; }
+  [data-tilt]:hover .km-shine { opacity: 1; }
+}
+
+/* Email disalin: lencana dengan centang (lingkaran muncul membesar, centang terbuka lewat clip-path). */
+.km-copied { position: absolute; right: 0; top: -2.9rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.8rem 0.35rem 0.4rem; border-radius: 9999px; background: var(--color-ink); color: var(--color-paper); font-size: 0.8rem; font-weight: 600; pointer-events: none; animation: km-pop 0.45s var(--m-ease) both; }
+.km-copied svg { width: 1.4rem; height: 1.4rem; padding: 0.3rem; border-radius: 9999px; background: var(--signal); color: var(--color-ink); }
+.km-copied path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes km-pop { from { opacity: 0; transform: translateY(8px) scale(0.85); } }
+@keyframes km-tick { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: no-preference) { .km-copied path { animation: km-tick 0.4s var(--m-ease) 0.15s both; } }
+@media (prefers-reduced-motion: reduce) { .km-copied { animation: none; } }
+
+/* Judul besar terurai per huruf: huruf dalam topeng kata (.split-word). Dikendalikan GSAP (data-m="chars") di desktop. */
+.ch { display: inline-block; }

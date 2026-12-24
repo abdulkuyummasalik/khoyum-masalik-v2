@@ -11,16 +11,37 @@ const SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
 /** Email besar: klik = salin ke clipboard + toast. */
 export function EmailCopy({ email }: { email: string }) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2200);
+    return () => clearTimeout(t);
+  }, [copied]);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(email);
       toast.success("Email disalin ke clipboard");
+      setCopied(true);
+      // Confetti kecil dari tombol (lazy; dilewati saat reduced-motion).
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const r = btn.current?.getBoundingClientRect();
+        import("@/lib/confetti").then((m) => m.burst({ x: r ? r.left + Math.min(r.width, 480) / 2 : undefined, y: r ? r.top + r.height / 2 : undefined, count: 36, power: 0.7 }));
+      }
     } catch {
       window.location.href = `mailto:${email}`;
     }
   };
   return (
+    <span className="relative inline-block max-w-full">
+    {copied && (
+      <span aria-hidden className="km-copied">
+        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        Disalin
+      </span>
+    )}
     <button
+      ref={btn}
       type="button"
       onClick={copy}
       aria-label={`Salin email ${email}`}
@@ -29,6 +50,7 @@ export function EmailCopy({ email }: { email: string }) {
     >
       {email}
     </button>
+    </span>
   );
 }
 
@@ -79,6 +101,7 @@ export function ContactDrawer({ formspreeId }: { formspreeId: string }) {
         throw new Error(j?.errors?.[0]?.message || "server");
       }
       toast.success("Pesan terkirim! Saya akan membalas secepatnya.");
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) import("@/lib/confetti").then((m) => m.burst({ count: 48, power: 0.8 }));
       (e.target as HTMLFormElement).reset();
       setToken(null);
       setOpen(false);
@@ -102,7 +125,7 @@ export function ContactDrawer({ formspreeId }: { formspreeId: string }) {
 
   return (
     <>
-      <Button variant="ink" large onClick={() => { setError(""); setOpen(true); }} aria-haspopup="dialog">Kirim pesan</Button>
+      <Button variant="ink" large data-magnetic onClick={() => { setError(""); setOpen(true); }} aria-haspopup="dialog">Kirim pesan</Button>
       <dialog
         ref={dlg}
         onClose={() => setOpen(false)}

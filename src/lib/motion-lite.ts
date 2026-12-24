@@ -205,7 +205,7 @@ const layers = (host: HTMLElement, cleanups: Cleanup) => {
   });
 };
 
-const BINDERS: Record<string, (el: HTMLElement, c: Cleanup) => void> = { reveal, stack: reveal, pimg, words, timeline, rise, layers, hero: layers };
+const BINDERS: Record<string, (el: HTMLElement, c: Cleanup) => void> = { reveal, stack: reveal, pimg, words, timeline, rise, layers, hero: layers, chars: () => {} };
 
 /** Pasang efek ringan; mengembalikan true bila ada binder untuk elemen ini. */
 export function bindLite(root: ParentNode, cleanups: Cleanup, bound: HTMLElement[]) {

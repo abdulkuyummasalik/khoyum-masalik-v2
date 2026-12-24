@@ -20,14 +20,20 @@ type Props = {
   | ({ href?: undefined } & Omit<ComponentProps<"button">, "className" | "children">)
 );
 
-/** Tombol pill 48px (52px untuk `large`), target sentuh ≥ 44px. */
+/** Tombol pill 48px (52px untuk `large`), target sentuh ≥ 44px. Label teks bergulir saat hover (.km-roll) dan panah bergeser (.km-arrow). */
 export function Button({ variant = "acc", large, arrow = true, children, className = "", ...rest }: Props) {
-  const cls = `inline-flex items-center justify-center gap-2 rounded-full px-7 font-semibold transition
+  const cls = `km-btn inline-flex items-center justify-center gap-2 rounded-full px-7 font-semibold transition
     ${large ? "h-[52px] text-base" : "h-12 text-[15px]"} ${variants[variant]} ${className}`;
   const content = (
     <>
-      {children}
-      {arrow && <span aria-hidden>→</span>}
+      {typeof children === "string" ? (
+        <span className="km-roll" data-label={children}>
+          <span>{children}</span>
+        </span>
+      ) : (
+        children
+      )}
+      {arrow && <span aria-hidden className="km-arrow">→</span>}
     </>
   );
   if ("href" in rest && rest.href !== undefined) {
