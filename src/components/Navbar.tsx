@@ -78,7 +78,7 @@ export function Navbar({ contact, ctaHref, links, menu }: { contact: MenuContact
         <div className="relative flex h-14 items-center gap-2 overflow-hidden rounded-full border border-paper/12 bg-ink-2/70 pl-2 pr-2 backdrop-blur-[14px] md:h-16 md:gap-4 md:pl-3">
           <Link href="/" aria-label="Khoyum Masalik, beranda" className="group flex min-h-11 items-center gap-2.5 rounded-full pr-2">
             <span className="km-logo relative grid h-10 w-10 shrink-0 place-items-center rounded-full">
-              <Image src="/logo-face.webp" alt="" width={40} height={40} sizes="40px" className="h-10 w-10 rounded-full bg-signal object-cover" />
+              <Image src="/logo-face.webp" alt="" width={40} height={40} sizes="40px" loading="eager" className="h-10 w-10 rounded-full bg-signal object-cover" />
               <span aria-hidden className="absolute -bottom-px -right-px h-3 w-3 rounded-full border-2 border-ink-2 bg-volt" />
             </span>
             <span className="sr-only font-semibold lg:not-sr-only">Khoyum</span>

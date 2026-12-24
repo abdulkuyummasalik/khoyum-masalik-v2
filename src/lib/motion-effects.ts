@@ -2,7 +2,7 @@
 // Pengikat efek berbasis atribut data-m (lihat docs/MOTION.md). Dipanggil MotionRoot di dalam gsap.context sehingga
 // semua tween/ScrollTrigger otomatis dibersihkan. Hanya transform dan opacity (clip-path hanya pada reveal gambar sekali jalan).
 import type { GsapKit } from "@/lib/gsap-client";
-import { DUR, EASE, LAYERS, STAGGER, isBelowFold, type MotionMode } from "@/lib/motion";
+import { DUR, EASE, LAYERS, STAGGER, isBelowFold, isHydrated, type MotionMode } from "@/lib/motion";
 import { onFirstInput } from "@/lib/motion-input";
 
 export type Kit = GsapKit & { mode: Exclude<MotionMode, "off">; cleanups: (() => void)[] };
@@ -250,7 +250,7 @@ export function bindTree(root: ParentNode, k: Kit, bound: HTMLElement[]) {
   for (const el of list) {
     if (el.dataset.mb) continue;
     const fn = BINDERS[el.dataset.m ?? ""];
-    if (!fn) continue;
+    if (!fn || !isHydrated(el)) continue; // belum dihidrasi: dicoba lagi oleh MotionRoot
     el.dataset.mb = "1";
     bound.push(el);
     try {

@@ -34,6 +34,13 @@ export function motionMode(): MotionMode {
   return window.matchMedia(FINE).matches && window.matchMedia(WIDE).matches ? "full" : "lite";
 }
 
+/**
+ * Sudah dihidrasi React? Elemen hasil server yang belum dihidrasi (mis. di dalam batas Suspense yang masih streaming)
+ * TIDAK boleh diubah atributnya (data-*, style): React akan melaporkan "hydration mismatch". React menempelkan kunci
+ * `__reactFiber$…` pada setiap elemen yang sudah dihidrasi; mesin gerak hanya mengikat elemen seperti itu.
+ */
+export const isHydrated = (el: Element): boolean => Object.keys(el).some((k) => k.startsWith("__reactFiber$"));
+
 /** Di bawah lipatan? Elemen yang sudah terlihat saat dimuat tidak disembunyikan (tanpa flash, LCP aman). */
 export const isBelowFold = (el: Element, ratio = 0.92): boolean => el.getBoundingClientRect().top > window.innerHeight * ratio;
 

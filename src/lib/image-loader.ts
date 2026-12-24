@@ -11,6 +11,7 @@ export default function imageLoader({ src, width, quality }: { src: string; widt
     u.searchParams.set("q", String(q));
     return u.toString();
   }
-  if (src.startsWith("/")) return src;
+  // Berkas statis lokal: parameter lebar hanya agar next/image menganggap loader menghormati lebar (berkas sama, tanpa transformasi).
+  if (src.startsWith("/")) return `${src}${src.includes("?") ? "&" : "?"}w=${width}`;
   return src;
 }

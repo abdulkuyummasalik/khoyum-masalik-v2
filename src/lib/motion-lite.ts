@@ -2,7 +2,7 @@
 // Mesin ringan untuk layar sentuh / sempit ("lite"): tanpa GSAP/ScrollTrigger/Lenis (nol vendor JS di HP, TBT aman).
 // IntersectionObserver + Web Animations API + satu pendengar scroll ber-rAF. Hanya transform, opacity, dan clip-path sekali jalan.
 // Efeknya sama dengan versi GSAP untuk: reveal daftar, reveal gambar, kata terisi, garis timeline, "naik" Kontak.
-import { DUR, EASE, LAYERS, STAGGER, isBelowFold } from "@/lib/motion";
+import { DUR, EASE, LAYERS, STAGGER, isBelowFold, isHydrated } from "@/lib/motion";
 import { onFirstInput } from "@/lib/motion-input";
 
 type Cleanup = (() => void)[];
@@ -214,7 +214,7 @@ export function bindLite(root: ParentNode, cleanups: Cleanup, bound: HTMLElement
   for (const el of list) {
     if (el.dataset.mb) continue;
     const fn = BINDERS[el.dataset.m ?? ""];
-    if (!fn) continue;
+    if (!fn || !isHydrated(el)) continue; // belum dihidrasi: dicoba lagi oleh MotionRoot
     el.dataset.mb = "1";
     bound.push(el);
     fn(el, cleanups);

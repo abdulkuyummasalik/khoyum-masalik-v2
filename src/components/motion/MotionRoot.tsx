@@ -110,8 +110,19 @@ export function MotionRoot() {
       if (cancelled || !eng) return;
       const scope = document.getElementById("konten") ?? document.body;
 
+      // Elemen yang belum dihidrasi (Suspense streaming) dilewati bindTree/bindLite; dicoba lagi tiap 200 ms (maks. 12 dtk).
+      const retry = (rebind: () => void) => {
+        let tries = 0;
+        const id = window.setInterval(() => {
+          if (cancelled || ++tries > 60 || !scope.querySelector("[data-m]:not([data-mb])")) return clearInterval(id);
+          rebind();
+        }, 200);
+        cleanups.push(() => clearInterval(id));
+      };
+
       if (eng.kind === "lite") {
         bindLite(scope, cleanups, bound);
+        retry(() => bindLite(scope, cleanups, bound));
         let queue: Node[] = [];
         let raf = 0;
         mo = new MutationObserver((muts) => {
@@ -137,6 +148,10 @@ export function MotionRoot() {
       };
       ctx!.add(() => bindTree(scope, k, bound));
       refresh();
+      retry(() => {
+        ctx!.add(() => bindTree(scope, k, bound));
+        refresh();
+      });
 
       let queue: Node[] = [];
       let raf = 0;
