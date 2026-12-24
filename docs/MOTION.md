@@ -83,3 +83,79 @@ Menambah efek baru: tulis fungsi `Binder` di `src/lib/motion-effects.ts`, daftar
 - **Efek peredup diaktifkan setelah input pertama** (`lib/motion-input.ts`, `onFirstInput`): kata pernyataan (opacity 0,16) dan baris timeline (opacity 0,38) baru diredupkan setelah pengguna scroll/menyentuh/menekan tombol. Sebelum itu konten penuh dan kontras teks aman (audit warna Lighthouse/axe menghitung opacity).
 - **Anchor**: `scrollToId` memberi Lenis target numerik (posisi − `NAV_OFFSET` 72 px), bukan elemen, supaya Lenis tidak menambah `scroll-padding-top`.
 - **Nilai Lighthouse bervariasi** di mesin yang sedang sibuk (beranda mobile bisa melonjak ke TBT 300+ ms pada satu sesi pengukuran); ulangi bila ada lonjakan tunggal dan bandingkan dengan baseline di mesin yang sama.
+
+---
+
+# Fase 12: parallax berlapis, preloader valid, transisi halaman besar
+
+## 1. Parallax berlapis ("exploded layers")
+
+Komposisi awal rapat; saat scroll tiap lapisan terpisah ke arah/kecepatan berbeda. **Satu timeline ScrollTrigger (scrub 0,6) per section**
+(`layered()` di `lib/motion-effects.ts`), bukan banyak trigger terpisah.
+
+| Komponen / fungsi | Peran |
+|---|---|
+| `<ParallaxLayer depth x rotate scale fade lite decor>` (`components/motion/ParallaxLayer.tsx`) | Satu lapisan (server component, hanya menulis atribut data-*). `decor` = aria-hidden + pointer-events none. |
+| `layerAttrs({...})` (`lib/layer-attrs.ts`) | Atribut yang sama untuk elemen yang sudah ada (tanpa pembungkus). |
+| `data-m="layers"` pada section, `data-m="hero"` pada hero | Penanda host timeline. |
+| `LAYERS` di `lib/motion.ts` | **Satu tempat intensitas.** `intensity` (0 = semua diam, 1 = bawaan), `hero`, `section`, `x`, `lite`, `scrub`. |
+
+Atribut lapisan: `data-depth` (sumbu y, -1..1; **>0 tertinggal/di belakang, <0 lebih cepat/di depan**), `data-x` (-1..1), `data-rot` (derajat),
+`data-scale` (selisih skala), `data-fade` (0..1; hero memudar keluar, section memudar masuk), `data-lite` (ikut di HP).
+Hero bergerak dari posisi rapat (progress 0) ke terpisah; section lain bergerak simetris di sekitar posisi aslinya.
+
+**Daftar lapisan**
+
+| Section | Lapisan (depth) |
+|---|---|
+| Hero | glow (+.25, scale +.5) · KHOYUM (-.38, melebar) · portrait (+.12, scale +.08) · MASALIK (+.34) · blok teks kiri (x -.7, fade) · blok teks kanan + CTA (x +.7, fade) · marquee (-.12) · label melayang "(01) Bogor", "IBM Maximo", "UAT / SIT", "Full-stack" (rotasi ±7-12°) · cincin, titik, garis, kotak dekoratif |
+| Tentang | cincin (+.6) · garis · pernyataan (+.1) · teks cerita (+.22) · tiga angka (-.18, -.3, -.42, melayang ke atas) |
+| Keahlian | dua cincin · marquee atas (-.14) · marquee bawah (+.14) · empat kolom skill (+.06 .. +.34) |
+| Karya | cincin (-.5) · judul raksasa (+.32, naik lebih lambat dari daftar baris) |
+| Pengalaman | cincin · judul (+.25) · tombol CV (-.25) · logo tiap baris (-.12) |
+| Layanan, Galeri, Tulisan, Sertifikat | cincin dekoratif · judul raksasa (+.28). Daftar kartu Layanan sengaja TIDAK digeser (sticky-stack) |
+| Testimoni | tanda kutip raksasa (-.55, rotasi) · judul (+.28) |
+| Kontak | cincin (+.5) · judul (+.18) · lingkaran "Hubungi saya" (-.4, rotasi 10°) |
+
+**HP / sentuh (mesin ringan, tanpa GSAP/Lenis):** hanya elemen `data-lite` (2-3 per section), hanya sumbu y, pergeseran kecil
+(`LAYERS.lite`), tanpa rotasi/skala/fade; will-change hanya selama bergerak. **Reduced-motion:** mesin tidak dimuat, semua lapisan diam.
+Elemen dekoratif: aria-hidden, tidak menangkap pointer, absolut di dalam section ber-`overflow-clip`/`hidden` (tanpa CLS dan tanpa scroll horizontal).
+
+**Mengubah intensitas:** edit `LAYERS` di `lib/motion.ts` (mis. `intensity: 0.6`). **Mematikan:** `intensity: 0` (semua), hapus
+`data-m="layers"` dari satu section, atau hapus atribut `data-layer` dari satu elemen.
+
+## 2. Preloader dengan progres nyata
+
+Angka 0-100 = jumlah bobot tugas yang **benar-benar selesai** (`lib/preload-progress.ts`, diuji unit):
+
+| Tugas | Bobot | Selesai bila |
+|---|---|---|
+| `fonts` | 25 | `document.fonts.ready` (diperiksa dua kali, satu frame di antaranya) |
+| `image` | 20 | gambar portrait hero `img.decode()` |
+| `load` | 15 | `window load` |
+| `motion` | 25 | mesin efek siap (MotionRoot menandai `html[data-motion-ready]` + event `km:motion-ready`; GSAP/Lenis dimuat segera saat preloader tampil) |
+| `data` | 15 | konten pertama dari server ada di DOM dan tergambar (2 frame setelah hidrasi) |
+
+Angka tampilan mengikuti progres nyata dengan interpolasi halus, **tidak pernah mundur**, tidak lebih cepat dari **minimum 1,4 dtk**, dan hanya mencapai 100 bila
+semua tugas selesai; **maksimum 4 dtk** memaksa lanjut (peringatan konsol hanya di dev). Koneksi cepat: ≤ minimum + 300 ms. Label mono mengikuti tugas yang berjalan
+(Memuat font / Menyiapkan gambar / Menyiapkan efek / Hampir siap), nama "ABDUL KUYUM MASALIK" menyusun diri, garis progres tipis; empat panel membuka bergantian lalu koreografi hero
+dimulai 160 ms kemudian (tanpa celah). Tampil **sekali per sesi** dan **hanya bila halaman pertama yang dibuka adalah beranda** (skrip inline di `<head>`; mendarat di
+`/projects` dst. menandai sesi sebagai sudah melihatnya). a11y: `role="status"`, `aria-live="polite"`, hanya milestone "Memuat 0% / 50% / 100%" yang diumumkan; stage keluar dengan
+translate + visibility (bukan opacity) supaya audit kontras tidak menangkap teks setengah transparan. Fallback: animasi CSS `km-preload-failsafe` menyembunyikan overlay setelah 5,6 dtk bila JS gagal;
+tanpa JS overlay tidak pernah dipasang. Konfigurasi: `PRELOAD` di `lib/motion.ts`. Mematikan: hapus `<Preloader />` dari `app/(site)/layout.tsx`.
+
+## 3. Transisi halaman besar
+
+`components/effects/PageTransition.tsx`: 5 kolom × 3 lapisan warna (signal → paper → ink) menutup layar bergelombang (±400 ms); di tengah tampil nama halaman tujuan
+(Anton raksasa, mask naik masuk dan keluar), "Abdul Kuyum Masalik" serif italic + "02 / Proyek", dan cincin signal yang berdenyut sebagai animasi idle; lalu panel membuka (±400 ms).
+Total ≤ ±1 dtk. Halaman tujuan di-prefetch saat klik dan dimuat **paralel** (navigasi dimulai di ±62% fase tutup); panel membuka setelah tutup + tahan (80 ms) **dan** halaman siap; bila halaman lambat
+overlay menunggu dan dibuka paksa setelah 2,5 dtk. Judul tujuan: `data-pt-title` pada tautan (judul proyek/artikel/galeri) → bila tidak ada, diturunkan dari slug; dipotong rapi (`lib/page-titles.ts`).
+
+- Back/forward: penyingkapan singkat tanpa teks (scroll restoration tetap oleh Next). Klik ganda diabaikan. Hash di halaman yang sama, tautan modifier/_blank/eksternal, `/admin`, `/login`, `/api` tidak memicu transisi.
+- Reduced-motion: fade 150 ms tanpa teks. Aksesibilitas: overlay aria-hidden; setelah navigasi fokus dipindah ke h1 (tanpa menggulir); judul dokumen dari metadata Next; kursor kustom disembunyikan selama transisi.
+- SEO/prefetch tidak berubah (konten tetap server-rendered; transisi hanya overlay). Konfigurasi: `PT` di `lib/motion.ts`. Mematikan: hapus `<PageTransition />` dari `LateEffects.tsx`.
+
+## Uji Fase 12
+
+`tests/e2e/motion-v2.spec.ts` (21 tes, baca-saja) dan `tests/unit/preload-progress.test.ts` (13 tes): progres monoton, 100 hanya di akhir, minimum/maksimum, sekali per sesi, dibuka langsung ke `/projects`,
+fallback JS gagal/mati, reduced-motion, judul tujuan, durasi transisi, back/forward, klik ganda, anchor, lapisan hero terpisah saat scroll, tanpa scroll horizontal di 390/768/1440/1920, HP hanya sumbu y.
