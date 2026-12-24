@@ -35,7 +35,7 @@ export async function Galeri({ index = 7 }: { index?: number } = {}) {
         </div>
         {listPage && (
           <div className="mt-12">
-            <Button href="/gallery" variant="paper" large>Lihat semua galeri</Button>
+            <Button href="/gallery" variant="paper" large data-magnetic>Lihat semua galeri</Button>
           </div>
         )}
       </div>

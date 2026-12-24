@@ -14,19 +14,23 @@ export function ParallaxImage({
   overlay,
   parallax = true,
   reveal = true,
+  vt,
 }: {
   className?: string;
   children: ReactNode;
   overlay?: ReactNode;
   parallax?: boolean;
   reveal?: boolean;
+  /** Transisi bersama ke halaman detail: "card" = bingkai kartu (diberi nama saat diklik), "cover" = sampul halaman detail. */
+  vt?: "card" | "cover";
 }) {
   return (
     <div
       data-m="pimg"
       data-m-parallax={parallax ? undefined : "off"}
       data-m-reveal={reveal ? undefined : "off"}
-      className={`relative overflow-hidden ${className}`}
+      data-vt={vt === "card" ? "" : undefined}
+      className={`relative overflow-hidden ${vt === "cover" ? "vt-cover " : ""}${className}`}
     >
       <div className="m-pimg-inner">{children}</div>
       {overlay}

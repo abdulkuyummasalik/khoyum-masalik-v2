@@ -78,7 +78,7 @@ export default async function BlogDetail({ params }: { params: Promise<Params> }
           <h1 className="font-display mt-6 max-w-[16ch] text-[clamp(2.75rem,8vw,116px)] leading-[0.95] md:max-w-none">{p.title}</h1>
           <p className="mt-8 text-paper-mute">Oleh <span className="font-semibold text-ink">{author}</span></p>
           {p.image && (
-            <ParallaxImage className="mt-10 aspect-[1328/640] rounded-3xl bg-paper-2">
+            <ParallaxImage vt="cover" className="mt-10 aspect-[1328/640] rounded-3xl bg-paper-2">
               <SafeImage src={p.image} alt={`Sampul artikel ${p.title}`} fill priority sizes="(min-width: 1440px) 1328px, 100vw" className="object-cover" />
             </ParallaxImage>
           )}

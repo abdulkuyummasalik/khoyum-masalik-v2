@@ -75,7 +75,7 @@ export default async function GalleryDetail({ params }: { params: Promise<Params
           )}
           {g.desc && <p className="mt-8 max-w-3xl text-lg leading-relaxed text-mute">{g.desc}</p>}
           {g.src && (
-            <ParallaxImage className="mt-12 aspect-[1328/700] rounded-3xl bg-ink-2">
+            <ParallaxImage vt="cover" className="mt-12 aspect-[1328/700] rounded-3xl bg-ink-2">
               <SafeImage src={g.src} alt={`Visual ${title}`} fill priority sizes="(min-width: 1440px) 1328px, 100vw" className="object-cover" />
             </ParallaxImage>
           )}

@@ -68,9 +68,9 @@ export async function Sertifikat({ index = 6 }: { index?: number } = {}) {
               <p className="mt-5 text-mute">Ringkasan pengalaman, keahlian, dan pendidikan dalam satu dokumen.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 {download && (
-                  <Button href={download} variant="acc" large target="_blank" rel="noopener noreferrer">Unduh PDF</Button>
+                  <Button href={download} variant="acc" large data-magnetic target="_blank" rel="noopener noreferrer">Unduh PDF</Button>
                 )}
-                <Button href={view} variant="ghost-d" large target="_blank" rel="noopener noreferrer">Lihat online</Button>
+                <Button href={view} variant="ghost-d" large data-magnetic target="_blank" rel="noopener noreferrer">Lihat online</Button>
               </div>
             </div>
           </div>

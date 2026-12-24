@@ -41,7 +41,7 @@ export async function Karya({ index = 3 }: { index?: number } = {}) {
         </div>
         {listPage && all.length > 0 && (
           <div className="mt-12">
-            <Button href="/projects" variant="paper" large>Lihat semua proyek</Button>
+            <Button href="/projects" variant="paper" large data-magnetic>Lihat semua proyek</Button>
           </div>
         )}
       </div>

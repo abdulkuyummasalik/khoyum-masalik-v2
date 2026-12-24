@@ -34,6 +34,7 @@ export function BlogBrowser({ posts }: { posts: PostCardData[] }) {
       {first && (
         <Link href={`/blog/${first.slug}`} data-pt-title={first.title} data-cursor="BUKA" className="group mt-10 grid items-center gap-8 rounded-3xl md:mt-14 md:grid-cols-2 md:gap-10 xl:grid-cols-[minmax(0,640px)_minmax(0,1fr)] xl:gap-14">
           <ParallaxImage
+            vt="card"
             className="aspect-[640/440] rounded-3xl bg-ink-2"
             overlay={first.tag ? <span className="label-mono absolute left-5 top-5 rounded-full bg-signal px-3.5 py-2 text-ink">{first.tag}</span> : undefined}
           >

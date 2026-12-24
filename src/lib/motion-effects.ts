@@ -82,10 +82,26 @@ const hero: Binder = (el, k) => {
     gsap.set(tilt, { transformPerspective: 900, transformOrigin: "50% 100%" });
     const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: "power3.out" });
     const rx = gsap.quickTo(tilt, "rotationX", { duration: 0.9, ease: "power3.out" });
+    // Glow mengikuti kursor (xPercent/yPercent: terpisah dari y/scale milik timeline scroll) dan nama bergeser tipis berlawanan arah.
+    const q = (s: string) => el.querySelector<HTMLElement>(s);
+    const glow = q('[data-m-layer="glow"]');
+    const back = q('[data-m-layer="back"]');
+    const front = q('[data-m-layer="front"]');
+    const follow = (t: HTMLElement | null, prop: string, dur: number) => (t ? gsap.quickTo(t, prop, { duration: dur, ease: "power3.out" }) : null);
+    const gx = follow(glow, "xPercent", 1.4);
+    const gy = follow(glow, "yPercent", 1.4);
+    const bx = follow(back, "x", 1.1);
+    const fx = follow(front, "x", 0.9);
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || window.scrollY > vh()) return;
-      ry((e.clientX / window.innerWidth - 0.5) * 6);
-      rx(-(e.clientY / vh() - 0.5) * 4);
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / vh() - 0.5;
+      ry(nx * 6);
+      rx(-ny * 4);
+      gx?.(nx * 60);
+      gy?.(ny * 60);
+      bx?.(-nx * 16);
+      fx?.(-nx * 26);
     };
     window.addEventListener("pointermove", move, { passive: true });
     k.cleanups.push(() => window.removeEventListener("pointermove", move));
@@ -95,6 +111,39 @@ const hero: Binder = (el, k) => {
 /** Section dengan lapisan (data-m="layers"): satu timeline; hanya desktop (HP memakai mesin ringan). */
 const layers: Binder = (el, k) => {
   if (k.mode === "full") layered(el, k, "section");
+};
+
+// ── Judul besar: huruf terurai saat masuk dan keluar (desktop; dipasang setelah interaksi pertama) ─────────────────
+const chars: Binder = (el, k) => {
+  if (k.mode !== "full" || LAYERS.intensity <= 0) return;
+  const { gsap } = k;
+  const letters = gsap.utils.toArray<HTMLElement>(el.querySelectorAll(".ch"));
+  if (!letters.length) return;
+  // Judul di footer (Kontak, dasar halaman) hanya masuk: tidak terurai karena pengunjung berhenti di sana.
+  const exit = !el.closest("footer");
+  // Setelah interaksi pertama: sebelum itu teks penuh (kontras terukur benar, tanpa keadaan setengah transparan).
+  k.cleanups.push(
+    onFirstInput(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: el, start: "top 94%", end: "bottom 4%", scrub: LAYERS.scrub, invalidateOnRefresh: true },
+      });
+      // Masuk (0-0,45): huruf naik dari balik topeng kata dengan stagger halus. Keluar (0,7-1): huruf terurai ke atas, miring, memudar.
+      tl.fromTo(
+        letters,
+        { yPercent: 112, rotation: (i: number) => (i % 2 ? 6 : -6) },
+        { yPercent: 0, rotation: 0, duration: 0.25, stagger: { amount: 0.2 } },
+        0,
+      );
+      if (exit)
+        tl.to(
+        letters,
+        { yPercent: (i: number) => -(26 + (i % 3) * 14), rotation: (i: number) => (i % 2 ? -8 : 8), opacity: 0.22, duration: 0.15, stagger: { amount: 0.15 } },
+        0.7,
+      );
+      k.ScrollTrigger.refresh();
+    }),
+  );
 };
 
 // ── Gambar: parallax di dalam bingkai + reveal sekali jalan ─────────────────────────────────────────
@@ -241,7 +290,7 @@ const rise: Binder = (el, k) => {
   );
 };
 
-const BINDERS: Record<string, Binder> = { hero, layers, pimg, words, reveal, stack, timeline, rise };
+const BINDERS: Record<string, Binder> = { hero, layers, chars, pimg, words, reveal, stack, timeline, rise };
 
 /** Pasang efek pada elemen `[data-m]` yang belum terikat di bawah `root`; elemen yang diikat dicatat di `bound`. */
 export function bindTree(root: ParentNode, k: Kit, bound: HTMLElement[]) {

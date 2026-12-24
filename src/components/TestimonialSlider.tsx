@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export type Testi = { name: string; role?: string; quote: string; avatar?: string; highlight?: string };
@@ -34,6 +34,7 @@ export function TestimonialSlider({ items }: { items: Testi[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const n = items.length;
+  const dragX = useRef<number | null>(null);
 
   useEffect(() => {
     if (reduced || paused || n < 2) return;
@@ -51,6 +52,16 @@ export function TestimonialSlider({ items }: { items: Testi[] }) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      // Geser (mouse/sentuh) untuk berpindah testimoni; kursor kustom menampilkan label "GESER".
+      data-cursor={n > 1 ? "GESER" : undefined}
+      style={{ touchAction: "pan-y" }}
+      onPointerDown={(e) => { dragX.current = e.clientX; }}
+      onPointerUp={(e) => {
+        const d = dragX.current === null ? 0 : e.clientX - dragX.current;
+        dragX.current = null;
+        if (n > 1 && Math.abs(d) > 50) setI((v) => (v + (d < 0 ? 1 : n - 1)) % n);
+      }}
+      onPointerCancel={() => { dragX.current = null; }}
     >
       <div key={i} className="km-fade relative">
         <span aria-hidden className="font-serif-i pointer-events-none block h-[0.5em] text-[clamp(7rem,14vw,200px)] leading-none text-signal">“</span>

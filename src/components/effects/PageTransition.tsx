@@ -27,7 +27,7 @@ export function PageTransition() {
   const title = useRef<HTMLSpanElement>(null);
   const sub = useRef<HTMLParagraphElement>(null);
   const subLabel = useRef<HTMLSpanElement>(null);
-  const state = useRef({ phase: "idle" as "idle" | "closing" | "waiting" | "opening", arrived: false, openAt: 0, last: pathname, timers: [] as number[], reduced: false, quick: false });
+  const state = useRef({ phase: "idle" as "idle" | "closing" | "waiting" | "opening", arrived: false, openAt: 0, last: pathname, timers: [] as number[], reduced: false, quick: false, vt: null as null | (() => void) });
 
   const q = (sel: string) => Array.from(root.current?.querySelectorAll<HTMLElement>(sel) ?? []);
   const later = (fn: () => void, ms: number) => {
@@ -100,6 +100,13 @@ export function PageTransition() {
     if (pathname === s.last) return;
     s.last = pathname;
     s.arrived = true;
+    if (s.vt) {
+      // Transisi bersama: halaman baru sudah dirender → lepaskan snapshot "baru". Memakai setTimeout (bukan rAF): selama callback
+      // transisi, rendering ditangguhkan dan rAF tidak berjalan.
+      const done = s.vt;
+      window.setTimeout(done, 60);
+      return;
+    }
     if (s.phase === "waiting") settle();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
@@ -138,6 +145,36 @@ export function PageTransition() {
       e.preventDefault();
       if (s.phase !== "idle") return; // klik ganda cepat: abaikan, state tetap utuh
       const href = a.pathname + a.search + a.hash;
+      // Transisi bersama (View Transitions API): gambar kartu berubah mulus menjadi sampul halaman detail. Tanpa dukungan browser
+      // (atau reduced-motion) dipakai transisi panel di bawah.
+      const frame = a.matches("[data-vt]") ? a : a.querySelector<HTMLElement>("[data-vt]");
+      if (frame && typeof document.startViewTransition === "function" && !mql.matches) {
+        s.phase = "closing";
+        s.arrived = false;
+        frame.style.viewTransitionName = "vt-cover";
+        const vt = document.startViewTransition(
+          () =>
+            new Promise<void>((resolve) => {
+              s.vt = () => {
+                s.vt = null;
+                resolve();
+              };
+              router.push(href);
+              later(() => s.vt?.(), PT.wait); // batas tunggu halaman tujuan
+            }),
+        );
+        vt.finished.finally(() => {
+          frame.style.viewTransitionName = "";
+          s.vt = null;
+          reset();
+          const h = document.querySelector<HTMLElement>("main h1, h1");
+          if (h) {
+            if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+            h.focus({ preventScroll: true });
+          }
+        });
+        return;
+      }
       const dest = destinationOf(a.pathname, a.dataset.ptTitle);
       s.phase = "closing";
       s.arrived = false;

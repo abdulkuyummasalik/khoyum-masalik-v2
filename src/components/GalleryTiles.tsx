@@ -45,6 +45,7 @@ export function GalleryTiles({ tiles }: { tiles: Tile[] }) {
       onFocus={() => setActive(t.slug)}
       onBlur={() => setActive(null)}
       data-m="pimg"
+      data-vt
       className={`group relative block min-h-[320px] flex-1 overflow-hidden rounded-3xl bg-ink-2 outline-offset-4 transition-shadow duration-300 ${
         active === t.slug ? "ring-2 ring-signal" : ""
       }`}

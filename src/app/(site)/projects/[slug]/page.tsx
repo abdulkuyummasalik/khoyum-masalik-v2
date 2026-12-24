@@ -104,7 +104,7 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
           )}
 
           {p.image && (
-            <ParallaxImage className="mt-12 aspect-[1328/640] rounded-3xl bg-ink-2">
+            <ParallaxImage vt="cover" className="mt-12 aspect-[1328/640] rounded-3xl bg-ink-2">
               <SafeImage src={p.image} alt={`Tampilan utama proyek ${title}`} fill priority sizes="(min-width: 1440px) 1328px, 100vw" className="object-cover" />
             </ParallaxImage>
           )}

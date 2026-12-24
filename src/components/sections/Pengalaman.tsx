@@ -28,7 +28,7 @@ export async function Pengalaman({ index = 4 }: { index?: number } = {}) {
           </ParallaxLayer>
           {cv && (
             <ParallaxLayer depth={-0.25} className="shrink-0 self-start md:self-auto">
-              <Button href={cv} variant="ink" large target="_blank" rel="noopener noreferrer">
+              <Button href={cv} variant="ink" large data-magnetic target="_blank" rel="noopener noreferrer">
                 Unduh CV
               </Button>
             </ParallaxLayer>

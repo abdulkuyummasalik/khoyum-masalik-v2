@@ -31,6 +31,7 @@ export async function Tulisan({ index = 9 }: { index?: number } = {}) {
             <li key={p.id} data-m-item>
               <Link href={`/blog/${p.slug}`} data-pt-title={p.title} data-cursor="BUKA" className="group block">
                 <ParallaxImage
+                  vt="card"
                   className="aspect-[424/260] rounded-3xl bg-ink-2"
                   overlay={p.tags?.[0] ? <span className="label-mono absolute left-4 top-4 rounded-full bg-signal px-3 py-1.5 text-ink">{p.tags[0]}</span> : undefined}
                 >
@@ -57,7 +58,7 @@ export async function Tulisan({ index = 9 }: { index?: number } = {}) {
         </ul>
         {listPage && (
           <div className="mt-12">
-            <Button href="/blog" variant="paper" large>Lihat semua tulisan</Button>
+            <Button href="/blog" variant="paper" large data-magnetic>Lihat semua tulisan</Button>
           </div>
         )}
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { CardTilt } from "./CardTilt";
 import { Cursor } from "./Cursor";
 import { Magnetic } from "./Magnetic";
 
@@ -8,6 +9,7 @@ export default function PointerEffects() {
     <>
       <Cursor />
       <Magnetic />
+      <CardTilt />
     </>
   );
 }

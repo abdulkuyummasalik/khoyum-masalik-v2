@@ -47,13 +47,17 @@ export function ProjectsBrowser({ items }: { items: ProjectCardData[] }) {
         <ul className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((p, idx) => (
             <li key={p.slug}>
-              <Link href={`/projects/${p.slug}`} data-pt-title={p.title} data-cursor="LIHAT" className="group block rounded-[20px] outline-offset-8">
+              <Link href={`/projects/${p.slug}`} data-pt-title={p.title} data-cursor="LIHAT" data-tilt className="group block rounded-[20px] outline-offset-8">
                 <ParallaxImage
+                  vt="card"
                   className="aspect-[424/300] rounded-[20px] bg-ink-2 transition-shadow duration-300 group-hover:shadow-[0_0_0_3px_var(--signal)] group-focus-visible:shadow-[0_0_0_3px_var(--signal)]"
                   overlay={
+                    <>
+                    <span aria-hidden className="km-shine" />
                     <span className="label-mono absolute bottom-4 left-4 translate-y-2 rounded-full bg-signal px-3.5 py-2 text-ink opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                       Lihat studi kasus
                     </span>
+                    </>
                   }
                 >
                   {p.image && (
