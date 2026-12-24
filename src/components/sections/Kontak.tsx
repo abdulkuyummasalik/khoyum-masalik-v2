@@ -16,7 +16,7 @@ export async function Kontak({ index = 10 }: { index?: number } = {}) {
 
   return (
     <footer id="kontak" className="relative overflow-hidden bg-signal pb-10 pt-24 text-ink md:pt-32">
-      <div className="container-km">
+      <div data-m="rise" className="container-km">
         <Topbar index={index} label="Kontak" meta="Terbuka untuk diskusi" tone="signal" />
 
         <div className="mt-12 flex flex-col gap-10 md:mt-16 md:flex-row md:items-end md:justify-between">

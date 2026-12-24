@@ -1,3 +1,4 @@
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
@@ -21,11 +22,14 @@ export async function Tulisan({ index = 9 }: { index?: number } = {}) {
           parts={[{ text: "Tulisan" }, { text: "terbaru", kind: "serif" }]}
           className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
         />
-        <ul className="mt-12 grid gap-8 md:mt-20 md:grid-cols-3">
+        <ul data-m="reveal" className="mt-12 grid gap-8 md:mt-20 md:grid-cols-3">
           {posts.map((p) => (
-            <li key={p.id}>
+            <li key={p.id} data-m-item>
               <Link href={`/blog/${p.slug}`} data-cursor="BUKA" className="group block">
-                <div className="relative aspect-[424/260] overflow-hidden rounded-3xl bg-ink-2">
+                <ParallaxImage
+                  className="aspect-[424/260] rounded-3xl bg-ink-2"
+                  overlay={p.tags?.[0] ? <span className="label-mono absolute left-4 top-4 rounded-full bg-signal px-3 py-1.5 text-ink">{p.tags[0]}</span> : undefined}
+                >
                   {p.image && (
                     <SafeImage
                       src={p.image}
@@ -33,13 +37,10 @@ export async function Tulisan({ index = 9 }: { index?: number } = {}) {
                       fill
                       sizes="(min-width: 768px) 33vw, 100vw"
                       loading="lazy"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="object-cover transition-transform duration-[350ms] group-hover:scale-105"
                     />
                   )}
-                  {p.tags?.[0] && (
-                    <span className="label-mono absolute left-4 top-4 rounded-full bg-signal px-3 py-1.5 text-ink">{p.tags[0]}</span>
-                  )}
-                </div>
+                </ParallaxImage>
                 <p className="label-mono mt-5 text-mute">
                   {[p.date, readTimeId(p.readTime)].filter(Boolean).join(" · ")}
                 </p>

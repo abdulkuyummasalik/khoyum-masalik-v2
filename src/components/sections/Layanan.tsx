@@ -30,15 +30,16 @@ export async function Layanan({ index = 5 }: { index?: number } = {}) {
           parts={[{ text: "Layanan" }, { text: "saya", kind: "serif" }]}
           className="mt-12 text-[clamp(3.5rem,10.8vw,156px)] md:mt-16"
         />
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 md:mt-20">
+        <ul data-m="stack" className="m-stack mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 md:mt-20">
           {panels.map((p, i) => (
-            <li key={p.title}>
+            <li key={p.title} data-m-item style={{ "--i": i } as React.CSSProperties}>
               <Link
                 href={p.href ?? "/#kontak"}
                 className={`group relative flex min-h-[480px] flex-col rounded-3xl p-7 transition duration-300 hover:-translate-y-2 focus-visible:-translate-y-2 ${
                   p.highlight ? "bg-signal text-ink" : "border border-line bg-ink-2 text-paper"
                 }`}
               >
+                <span aria-hidden data-m-dim className="m-stack-dim pointer-events-none absolute inset-0 rounded-3xl bg-ink opacity-0" />
                 <div className="flex items-start justify-between">
                   <span className="font-display text-[88px] leading-none">{String(i + 1).padStart(2, "0")}</span>
                   <span

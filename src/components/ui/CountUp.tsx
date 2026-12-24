@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { EASE } from "@/lib/motion";
 
 /** Angka count-up saat masuk viewport (sekali). SSR/reduced-motion menampilkan nilai akhir. */
 export function CountUp({
   value,
   prefix = "",
   suffix = "",
-  duration = 1400,
+  duration = 1600,
   className = "",
 }: {
   value: number;
@@ -29,7 +30,7 @@ export function CountUp({
         const t0 = performance.now();
         const step = (t: number) => {
           const p = Math.min(1, (t - t0) / duration);
-          const eased = 1 - Math.pow(1 - p, 3);
+          const eased = EASE.fn(p);
           el.textContent = `${prefix}${Math.round(value * eased)}${suffix}`;
           if (p < 1) raf = requestAnimationFrame(step);
         };

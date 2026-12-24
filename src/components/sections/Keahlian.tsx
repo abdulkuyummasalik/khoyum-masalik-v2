@@ -33,7 +33,7 @@ export async function Keahlian({ index = 2 }: { index?: number } = {}) {
       </div>
 
       <div className="mt-10 select-none md:mt-14" aria-hidden>
-        <VelocityMarquee direction={-1} speed={80}>
+        <VelocityMarquee direction={-1} speed={80} skew drift={90}>
           {a.map((t) => (
             <span key={t} className="font-display flex items-center whitespace-nowrap pr-10 text-[clamp(96px,15vw,215px)]">
               {t}
@@ -41,7 +41,7 @@ export async function Keahlian({ index = 2 }: { index?: number } = {}) {
             </span>
           ))}
         </VelocityMarquee>
-        <VelocityMarquee direction={1} speed={70} className="-mt-2 md:-mt-4">
+        <VelocityMarquee direction={1} speed={70} skew drift={-90} className="-mt-2 md:-mt-4">
           {b.map((t) => (
             <span key={t} className="font-serif-i flex items-center whitespace-nowrap pr-10 text-[clamp(88px,14vw,200px)] leading-[1.05]">
               {t}

@@ -21,6 +21,7 @@ export async function Tentang({ index = 1 }: { index?: number } = {}) {
         <Topbar index={index} label="Tentang" meta="Profil singkat" tone="light" />
         <SplitHeading
           parts={[...D.statement]}
+          scrub
           className="mt-12 text-[clamp(2.75rem,7.5vw,108px)] md:mt-16"
         />
         <div className="mt-16 grid gap-10 md:mt-24 md:grid-cols-4 md:gap-8">

@@ -28,11 +28,17 @@ export async function Pengalaman({ index = 4 }: { index?: number } = {}) {
           )}
         </div>
 
-        <ul className="mt-12 border-t border-paper-line md:mt-20">
+        <ul data-m="timeline" className="relative mt-12 border-t border-paper-line md:mt-20">
+          {rows.length > 0 && (
+            <>
+              <span aria-hidden className="pointer-events-none absolute bottom-0 left-9 top-0 w-px -translate-x-1/2 bg-paper-line" />
+              <span aria-hidden data-m-line className="m-tl-line pointer-events-none absolute bottom-0 left-9 top-0 w-0.5 -translate-x-1/2 bg-signal" />
+            </>
+          )}
           {rows.length ? (
             rows.map((e) => (
-              <li key={e.id} className="grid grid-cols-[72px_1fr] items-center gap-x-5 gap-y-2 border-b border-paper-line py-7 md:grid-cols-[72px_1fr_auto] md:gap-x-8 md:py-9">
-                <div className="grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-2xl border border-paper-line bg-white">
+              <li key={e.id} data-m-row className="relative grid grid-cols-[72px_1fr] items-center gap-x-5 gap-y-2 border-b border-paper-line py-7 md:grid-cols-[72px_1fr_auto] md:gap-x-8 md:py-9">
+                <div data-m-logo className="relative grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-2xl border border-paper-line bg-white">
                   {e.logo ? (
                     <Image src={e.logo} alt={`Logo ${e.company}`} width={72} height={72} loading="lazy" className="h-full w-full object-contain p-2" />
                   ) : (

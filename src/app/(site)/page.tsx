@@ -34,7 +34,7 @@ export default async function Home() {
   // Urutan & status aktif dari settings/sections (Hero selalu pertama, Kontak selalu terakhir).
   const rest = activeSections(sectionsDoc).filter((s) => s.id !== "beranda") as (ReturnType<typeof activeSections>[number] & { id: Exclude<SectionId, "beranda"> })[];
   return (
-    <>
+    <div className="m-flow">
       <JsonLd
         data={[
           websiteLd(),
@@ -59,6 +59,6 @@ export default async function Home() {
           </Suspense>
         );
       })}
-    </>
+    </div>
   );
 }
