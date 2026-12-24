@@ -159,3 +159,21 @@ overlay menunggu dan dibuka paksa setelah 2,5 dtk. Judul tujuan: `data-pt-title`
 
 `tests/e2e/motion-v2.spec.ts` (21 tes, baca-saja) dan `tests/unit/preload-progress.test.ts` (13 tes): progres monoton, 100 hanya di akhir, minimum/maksimum, sekali per sesi, dibuka langsung ke `/projects`,
 fallback JS gagal/mati, reduced-motion, judul tujuan, durasi transisi, back/forward, klik ganda, anchor, lapisan hero terpisah saat scroll, tanpa scroll horizontal di 390/768/1440/1920, HP hanya sumbu y.
+
+---
+
+# Fase 13: efek premium
+
+Semua efek: transform/opacity saja (clip-path hanya untuk tick kecil), mati/diganti statis saat reduced-motion, tanpa library baru.
+
+| # | Efek | Cara kerja | Mematikan |
+|---|---|---|---|
+| 1 | **Transisi bersama** kartu → sampul detail | `PageTransition.tsx`: klik tautan yang membungkus `[data-vt]` (ParallaxImage `vt="card"`, atau tile galeri) → `document.startViewTransition`; bingkai kartu diberi `view-transition-name: vt-cover` saat klik, sampul detail (`vt="cover"` → kelas `.vt-cover`) memakai nama yang sama. Halaman tujuan dimuat paralel (`router.push` di dalam callback), snapshot baru dilepas begitu pathname berubah (setTimeout, bukan rAF: rendering ditangguhkan selama callback). CSS di `globals.css` (`::view-transition-*`). **Tanpa dukungan browser atau reduced-motion → transisi panel Fase 12.** Fokus pindah ke h1 setelah selesai. | hapus `data-vt`/`vt` dari kartu |
+| 2 | **Kursor kontekstual** | `Cursor.tsx` (sudah ada): label "LIHAT" (proyek/galeri), "BUKA" (artikel/Kontak), "SALIN" (email), **"GESER"** (slider testimoni, `data-cursor`; slider kini bisa digeser mouse/sentuh) dan cincin membesar di atas elemen interaktif. `Magnetic.tsx`: **semua CTA** (`data-magnetic`: hero, "Lihat semua…", CV, Kirim pesan, sertifikat). Hanya `pointer: fine`. | hapus `data-cursor` / `data-magnetic` |
+| 3 | **Hero mengikuti kursor** | binder `hero` (`motion-effects.ts`): glow bergerak lewat `xPercent/yPercent` (terpisah dari y/scale timeline scroll), KHOYUM ±16 px dan MASALIK ±26 px berlawanan arah kursor (`quickTo`, lerp). Hanya mouse, berhenti setelah hero keluar layar. | hapus blok kursor di binder `hero` |
+| 4 | **Kartu proyek tilt + kilau** | `CardTilt.tsx` (dimuat via PointerEffects): satu pendengar terdelegasi, ±4°, variabel CSS `--rx/--ry/--sx/--sy`; kilau `.km-shine` bergerak lewat transform. Atribut `data-tilt` (kartu `/projects`). Rata kembali saat kursor pergi atau diklik. | hapus `data-tilt` |
+| 5 | **Judul terurai per huruf** | `SplitHeading` membungkus tiap huruf `.ch` (aria-label menjaga nama aksesibel); binder `chars` (full saja, dipasang setelah input pertama): satu timeline scrub, huruf naik dari topeng kata saat masuk dan terurai (naik, miring, memudar ke 0,22) saat keluar, stagger halus. Judul di footer hanya masuk. Mode lite memakai reveal kata CSS lama. | `LAYERS.intensity: 0` atau hapus `data-m="chars"` |
+| 6 | **Latar melebur** | `.m-flow` di `globals.css`: tiap section mendapat `::before` (gradien dari warna section sebelumnya ke warna sendiri, tinggi 72-120 px, z-index -1 sehingga kontras teks tetap). Pasangan ditentukan dari kelas `bg-ink/paper/signal`, jadi benar walau urutan section diubah di CMS. Menggantikan sudut membulat + overlap Fase 11. | hapus aturan `::before` di blok "Latar antar-section melebur" |
+| 7 | **Mikro-interaksi** | `Button`: teks bergulir saat hover (`.km-roll`, salinan lewat `::after` + `data-label` ber-alt kosong sehingga tidak terbaca dua kali), panah bergeser (`.km-arrow`). Email disalin: lencana "Disalin" dengan centang (`.km-copied`, tick via clip-path) + confetti kecil dari tombol (`lib/confetti.ts`, kini berparameter x/y/count/power; lazy). Confetti juga saat pesan terkirim. Reduced-motion: lencana statis, tanpa confetti. | hapus kelas di blok "Tombol" |
+
+Pengujian: `tests/e2e/motion-v3.spec.ts` (13 tes).
