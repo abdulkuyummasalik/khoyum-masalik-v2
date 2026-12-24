@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { Chip } from "@/components/ui/Chip";
 import { useQueryParams } from "@/hooks/useQueryParams";
@@ -32,12 +33,14 @@ export function BlogBrowser({ posts }: { posts: PostCardData[] }) {
 
       {first && (
         <Link href={`/blog/${first.slug}`} data-cursor="BUKA" className="group mt-10 grid items-center gap-8 rounded-3xl md:mt-14 md:grid-cols-2 md:gap-10 xl:grid-cols-[minmax(0,640px)_minmax(0,1fr)] xl:gap-14">
-          <div className="relative aspect-[640/440] overflow-hidden rounded-3xl bg-ink-2">
+          <ParallaxImage
+            className="aspect-[640/440] rounded-3xl bg-ink-2"
+            overlay={first.tag ? <span className="label-mono absolute left-5 top-5 rounded-full bg-signal px-3.5 py-2 text-ink">{first.tag}</span> : undefined}
+          >
             {first.image && (
-              <SafeImage src={first.image} alt={`Sampul artikel ${first.title}`} fill priority sizes="(min-width: 768px) 640px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+              <SafeImage src={first.image} alt={`Sampul artikel ${first.title}`} fill priority sizes="(min-width: 768px) 640px, 100vw" className="object-cover transition-transform duration-[350ms] group-hover:scale-105" />
             )}
-            {first.tag && <span className="label-mono absolute left-5 top-5 rounded-full bg-signal px-3.5 py-2 text-ink">{first.tag}</span>}
-          </div>
+          </ParallaxImage>
           <div>
             <p className="label-mono text-mute">{[first.date, first.readTime].filter(Boolean).join(" · ")}</p>
             <h2 className="font-display mt-4 break-words text-[clamp(2.25rem,5vw,68px)] leading-[0.98] transition-colors group-hover:text-signal">{first.title}</h2>

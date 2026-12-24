@@ -2,7 +2,7 @@ import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/effects/CommandPalette";
 import { Preloader } from "@/components/effects/Preloader";
 import { SiteEffects } from "@/components/effects/SiteEffects";
-import { SmoothScroll } from "@/components/SmoothScroll";
+import { MotionRoot } from "@/components/motion/MotionRoot";
 import { getLanding, getSections, phoneFromWhatsapp } from "@/lib/content";
 import { LIST_PAGES, listPageEnabled, menuItems, navLinks } from "@/lib/sections";
 import { resolveSocials } from "@/lib/socials";
@@ -23,7 +23,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteEffects analytics={landing.analytics?.enabled !== false} />
       <CommandPalette contact={{ email, socials: socials.map((s) => ({ label: s.label, href: s.href })) }} nav={{ sections: menu, pages }} />
       <Toaster theme="dark" position="top-center" />
-      <SmoothScroll />
+      <MotionRoot />
       <Navbar contact={{ email, phone: phoneFromWhatsapp(wa), socials }} ctaHref="/#kontak" links={links} menu={menu} />
       {children}
     </>

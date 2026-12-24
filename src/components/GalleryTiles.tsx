@@ -43,11 +43,13 @@ export function GalleryTiles({ tiles }: { tiles: Tile[] }) {
       onMouseEnter={() => setActive(t.slug)}
       onFocus={() => setActive(t.slug)}
       onBlur={() => setActive(null)}
+      data-m="pimg"
       className={`group relative block min-h-[320px] flex-1 overflow-hidden rounded-3xl bg-ink-2 outline-offset-4 transition-shadow duration-300 ${
         active === t.slug ? "ring-2 ring-signal" : ""
       }`}
     >
       {t.src && !broken[t.slug] && (
+        <div className="m-pimg-inner">
         <Image
           src={t.src}
           alt={t.title}
@@ -55,8 +57,9 @@ export function GalleryTiles({ tiles }: { tiles: Tile[] }) {
           sizes="(min-width: 1024px) 33vw, 100vw"
           loading={priority ? "eager" : "lazy"}
           onError={() => setBroken((b) => ({ ...b, [t.slug]: true }))}
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
+          className="object-cover transition-transform duration-[350ms] group-hover:scale-105"
         />
+        </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" aria-hidden />
       <div className="absolute inset-x-0 bottom-0 p-6">

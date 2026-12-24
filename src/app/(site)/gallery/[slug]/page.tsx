@@ -5,6 +5,7 @@ import { MiniFooter } from "@/components/MiniFooter";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Tag } from "@/components/ui/Chip";
 import { JsonLd } from "@/components/ui/JsonLd";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { SplitHeading, type HeadingPart } from "@/components/ui/SplitHeading";
 import { getGallery } from "@/lib/content";
@@ -74,9 +75,9 @@ export default async function GalleryDetail({ params }: { params: Promise<Params
           )}
           {g.desc && <p className="mt-8 max-w-3xl text-lg leading-relaxed text-mute">{g.desc}</p>}
           {g.src && (
-            <div className="relative mt-12 aspect-[1328/700] overflow-hidden rounded-3xl bg-ink-2">
+            <ParallaxImage className="mt-12 aspect-[1328/700] rounded-3xl bg-ink-2">
               <SafeImage src={g.src} alt={`Visual ${title}`} fill priority sizes="(min-width: 1440px) 1328px, 100vw" className="object-cover" />
-            </div>
+            </ParallaxImage>
           )}
           {cols.length > 0 && (
             <div className="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-3 md:gap-12">

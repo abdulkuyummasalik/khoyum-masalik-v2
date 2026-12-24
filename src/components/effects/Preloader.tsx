@@ -23,6 +23,7 @@ export function Preloader() {
     const t0 = performance.now();
     let raf = 0;
     let timer = 0;
+    let heroTimer = 0;
     const tick = (t: number) => {
       const p = Math.min(1, (t - t0) / DURATION);
       const eased = 1 - Math.pow(1 - p, 3);
@@ -30,13 +31,18 @@ export function Preloader() {
       if (p < 1) raf = requestAnimationFrame(tick);
       else {
         root.current?.setAttribute("data-open", "true");
+        // Koreografi masuk hero (CSS murni, lihat "Fase 11" di globals.css) mulai tepat saat tirai terbuka.
+        html.dataset.heroIn = "1";
         timer = window.setTimeout(() => delete html.dataset.preload, 650);
+        heroTimer = window.setTimeout(() => delete html.dataset.heroIn, 3200);
       }
     };
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(timer);
+      clearTimeout(heroTimer);
+      delete html.dataset.heroIn;
       delete html.dataset.preload;
     };
   }, []);

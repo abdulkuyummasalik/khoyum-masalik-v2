@@ -14,6 +14,7 @@ export function ProjectRows({ rows }: { rows: ProjectRow[] }) {
   const canHover = useMediaQuery("(hover: hover) and (pointer: fine)");
   const [active, setActive] = useState<number | null>(null);
   const card = useRef<HTMLDivElement>(null);
+  const shot = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0, y: 0, raf: 0 });
 
   useEffect(() => {
@@ -29,6 +30,8 @@ export function ProjectRows({ rows }: { rows: ProjectRow[] }) {
       p.raf = requestAnimationFrame(() => {
         p.raf = 0;
         if (card.current) card.current.style.transform = `translate3d(${p.x + 28}px, ${p.y - 110}px, 0) rotate(4deg)`;
+        // Parallax pratinjau: gambar (dibesarkan 14%) bergeser berlawanan dengan posisi kursor di layar.
+        if (shot.current) shot.current.style.transform = `translate3d(${(0.5 - p.x / window.innerWidth) * 26}px, ${(0.5 - p.y / window.innerHeight) * 20}px, 0) scale(1.14)`;
       });
   };
 
@@ -36,9 +39,9 @@ export function ProjectRows({ rows }: { rows: ProjectRow[] }) {
 
   return (
     <div onMouseMove={canHover ? onMove : undefined} onMouseLeave={() => setActive(null)}>
-      <ul className="border-t border-line">
+      <ul data-m="reveal" className="border-t border-line">
         {rows.map((r, i) => (
-          <li key={r.slug} className="border-b border-line">
+          <li key={r.slug} data-m-item className="border-b border-line">
             <Link
               href={`/projects/${r.slug}`}
               data-cursor="LIHAT"
@@ -68,7 +71,9 @@ export function ProjectRows({ rows }: { rows: ProjectRow[] }) {
           style={{ opacity: current?.image ? 1 : 0, transform: "translate3d(-999px,-999px,0)" }}
         >
           {current?.image && (
-            <Image key={current.slug} src={current.image} alt="" fill sizes="320px" loading="lazy" className="object-cover" />
+            <div ref={shot} className="absolute inset-0 will-change-transform" style={{ transform: "scale(1.14)" }}>
+              <Image key={current.slug} src={current.image} alt="" fill sizes="320px" loading="lazy" className="object-cover" />
+            </div>
           )}
         </div>
       )}

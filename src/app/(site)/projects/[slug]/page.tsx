@@ -6,6 +6,7 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Chip";
 import { JsonLd } from "@/components/ui/JsonLd";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { SplitHeading, type HeadingPart } from "@/components/ui/SplitHeading";
 import { getProjects } from "@/lib/content";
@@ -103,9 +104,9 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
           )}
 
           {p.image && (
-            <div className="relative mt-12 aspect-[1328/640] overflow-hidden rounded-3xl bg-ink-2">
+            <ParallaxImage className="mt-12 aspect-[1328/640] rounded-3xl bg-ink-2">
               <SafeImage src={p.image} alt={`Tampilan utama proyek ${title}`} fill priority sizes="(min-width: 1440px) 1328px, 100vw" className="object-cover" />
-            </div>
+            </ParallaxImage>
           )}
 
           <div className="mt-16 md:mt-24">
@@ -162,9 +163,9 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
           {gallery.length > 0 && (
             <div className={`mt-4 grid gap-6 ${gallery.length > 1 ? "md:grid-cols-2" : ""}`}>
               {gallery.slice(0, 4).map((src, i) => (
-                <div key={src} className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-ink-2">
+                <ParallaxImage key={src} className="aspect-[16/10] rounded-3xl bg-ink-2">
                   <SafeImage src={src} alt={`Cuplikan ${i + 1} proyek ${title}`} fill loading="lazy" sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-                </div>
+                </ParallaxImage>
               ))}
             </div>
           )}

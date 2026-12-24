@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ProjectRows, type ProjectRow } from "@/components/ProjectRows";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { Chip } from "@/components/ui/Chip";
 import { useQueryParams } from "@/hooks/useQueryParams";
@@ -47,7 +48,14 @@ export function ProjectsBrowser({ items }: { items: ProjectCardData[] }) {
           {visible.map((p, idx) => (
             <li key={p.slug}>
               <Link href={`/projects/${p.slug}`} data-cursor="LIHAT" className="group block rounded-[20px] outline-offset-8">
-                <div className="relative aspect-[424/300] overflow-hidden rounded-[20px] bg-ink-2 transition-shadow duration-300 group-hover:shadow-[0_0_0_3px_var(--signal)] group-focus-visible:shadow-[0_0_0_3px_var(--signal)]">
+                <ParallaxImage
+                  className="aspect-[424/300] rounded-[20px] bg-ink-2 transition-shadow duration-300 group-hover:shadow-[0_0_0_3px_var(--signal)] group-focus-visible:shadow-[0_0_0_3px_var(--signal)]"
+                  overlay={
+                    <span className="label-mono absolute bottom-4 left-4 translate-y-2 rounded-full bg-signal px-3.5 py-2 text-ink opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                      Lihat studi kasus
+                    </span>
+                  }
+                >
                   {p.image && (
                     <SafeImage
                       src={p.image}
@@ -56,13 +64,10 @@ export function ProjectsBrowser({ items }: { items: ProjectCardData[] }) {
                       sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
                       priority={idx === 0}
                       loading={idx < 3 ? "eager" : "lazy"}
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="object-cover transition-transform duration-[350ms] group-hover:scale-105"
                     />
                   )}
-                  <span className="label-mono absolute bottom-4 left-4 translate-y-2 rounded-full bg-signal px-3.5 py-2 text-ink opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-                    Lihat studi kasus
-                  </span>
-                </div>
+                </ParallaxImage>
                 <div className="mt-5 flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="label-mono text-mute">{p.meta}</p>
