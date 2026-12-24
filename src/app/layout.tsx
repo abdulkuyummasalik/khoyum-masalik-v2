@@ -70,7 +70,7 @@ export const viewport: Viewport = { themeColor: "#0d0d0e", colorScheme: "dark" }
 // Terapkan aksen tersimpan sebelum paint (tanpa flash).
 const accentScript = `try{var P=/^\\/(admin|login)(\\/|$)/.test(location.pathname);var a=localStorage.getItem('km-accent');if(!P&&a&&${JSON.stringify(
   Object.keys(ACCENTS),
-)}.indexOf(a)>-1&&a!=='signal')document.documentElement.setAttribute('data-accent',a);if(!P&&!sessionStorage.getItem('km-pre')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.setAttribute('data-preload','1')}catch(e){}`;
+)}.indexOf(a)>-1&&a!=='signal')document.documentElement.setAttribute('data-accent',a);if(!P&&!sessionStorage.getItem('km-pre')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){if(location.pathname==='/')document.documentElement.setAttribute('data-preload','1');else sessionStorage.setItem('km-pre','1')}}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Gambar proyek datang dari Cloudinary: buka koneksi lebih awal. Gambar artikel/galeri bawaan ada di /content.
